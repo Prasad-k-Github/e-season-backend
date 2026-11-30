@@ -122,12 +122,19 @@ async function listFares(query = {}) {
   const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const from = `FROM fares f JOIN stations a ON a.id = f.from_station_id JOIN stations b ON b.id = f.to_station_id ${w}`;
 
+  const ORDER = {
+    route: 'a.name, b.name, f.ticket_class, f.period, f.effective_from DESC',
+    amount_asc: 'f.amount_lkr ASC, a.name, b.name',
+    amount_desc: 'f.amount_lkr DESC, a.name, b.name',
+  };
+  if (query.sort && !ORDER[query.sort]) throw bad(`Unknown sort: ${query.sort}`, 'bad_sort');
+  const orderBy = ORDER[query.sort || 'route'];
   const limit = Math.min(Math.max(parseInt(query.limit, 10) || 50, 1), 200);
   const offset = Math.max(parseInt(query.offset, 10) || 0, 0);
   const [{ n }] = await db.query(`SELECT COUNT(*) AS n ${from}`, args);
   const rows = await db.query(
     `SELECT f.id, f.ticket_class, f.period, f.passenger_type, f.amount_lkr, f.effective_from, a.name AS from_name, b.name AS to_name
-       ${from} ORDER BY a.name, b.name, f.ticket_class, f.period, f.effective_from DESC LIMIT ${limit} OFFSET ${offset}`, args);
+       ${from} ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`, args);
 
   const counts = async (col) => {
     const r = await db.query(`SELECT ${col} AS k, COUNT(*) AS n ${from} GROUP BY ${col}`, args);

@@ -561,6 +561,11 @@ test('admin: stations, fares and application windows (create + list)', async () 
   assert.equal(only.data.categories.period.monthly, 1);
   assert.equal((await api('GET', '/admin/fares?ticketClass=first&q=catalog%20a', { token: state.admin })).data.total, 0);
   assert.equal((await api('GET', '/admin/fares?period=daily', { token: state.admin })).status, 400);
+  assert.equal((await api('GET', '/admin/fares?sort=cheapest', { token: state.admin })).status, 400);
+  const asc = (await api('GET', '/admin/fares?sort=amount_asc&limit=200', { token: state.admin })).data.items.map((f) => f.amountLkr);
+  const desc = (await api('GET', '/admin/fares?sort=amount_desc&limit=200', { token: state.admin })).data.items.map((f) => f.amountLkr);
+  assert.deepEqual(asc, [...asc].sort((x, y) => x - y));
+  assert.deepEqual(desc, [...desc].sort((x, y) => y - x));
 
   // edit + delete
   assert.equal((await api('PATCH', `/admin/fares/${mine.id}`, { token: state.admin, json: { amountLkr: 1500 } })).status, 200);
