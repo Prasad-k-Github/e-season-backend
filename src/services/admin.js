@@ -302,19 +302,44 @@ async function createFare(admin, body) {
 }
 
 // ----- application windows -----
+// A month's season tickets can be bought from the 25th of the month before until the 5th of that month.
+const WINDOW_OPENS_DAY = 25;
+const WINDOW_CLOSES_DAY = 5;
+
+/** '2026-12' or '2026-12-01' -> { monthFor, opensOn, closesOn } following the rule above. */
+function windowDates(month) {
+  const m = /^(\d{4})-(\d{2})(?:-01)?$/.exec(String(month || '').trim());
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) throw bad('Choose a month like 2026-12', 'bad_month');
+  const year = Number(m[1]); const mon = Number(m[2]);
+  const prevYear = mon === 1 ? year - 1 : year; const prevMon = mon === 1 ? 12 : mon - 1;
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    monthFor: `${year}-${pad(mon)}-01`,
+    opensOn: `${prevYear}-${pad(prevMon)}-${WINDOW_OPENS_DAY}`,
+    closesOn: `${year}-${pad(mon)}-${pad(WINDOW_CLOSES_DAY)}`,
+  };
+}
+
 const windowSchema = z.object({
-  monthFor: z.string().refine(isIsoDate, 'Use YYYY-MM-01').refine((v) => v.endsWith('-01'), 'Use the first day of the month'),
-  opensOn: z.string().refine(isIsoDate),
-  closesOn: z.string().refine(isIsoDate),
-}).refine((v) => v.closesOn >= v.opensOn, { message: 'closesOn must be on or after opensOn', path: ['closesOn'] });
+  monthFor: z.string(),
+  opensOn: z.string().optional(),
+  closesOn: z.string().optional(),
+});
 
 async function createWindow(admin, body) {
   const d = windowSchema.parse(body);
+  const w = windowDates(d.monthFor);
+  if ((d.opensOn && d.opensOn !== w.opensOn) || (d.closesOn && d.closesOn !== w.closesOn)) {
+    throw bad(`Applications for a month open on the ${WINDOW_OPENS_DAY}th of the month before and close on the ${WINDOW_CLOSES_DAY}th of that month (${w.opensOn} to ${w.closesOn})`, 'bad_window');
+  }
+  if (await db.one('SELECT id FROM application_windows WHERE month_for = ?', [w.monthFor])) {
+    throw conflict('This month already has an application window', 'duplicate');
+  }
   const id = newId();
   await db.execute('INSERT INTO application_windows (id, month_for, opens_on, closes_on) VALUES (?, ?, ?, ?)',
-    [id, d.monthFor, d.opensOn, d.closesOn]);
+    [id, w.monthFor, w.opensOn, w.closesOn]);
   await audit({ staffId: admin.id, action: 'window.created', entity: 'application_window', entityId: id });
-  return { id };
+  return { id, ...w };
 }
 
 async function listWindows() {

@@ -593,7 +593,12 @@ test('admin: stations, fares and application windows (create + list)', async () 
 
   const w = { monthFor: '2031-01-01', opensOn: '2030-12-25', closesOn: '2031-01-05' };
   assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: w })).status, 201);
-  assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: { ...w, closesOn: '2030-12-01' } })).status, 400);
+  assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: { ...w, closesOn: '2030-12-01' } })).status, 400, 'dates must follow the 25th to 5th rule');
+  assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: w })).status, 409, 'one window per month');
+  const auto = await api('POST', '/admin/application-windows', { token: state.admin, json: { monthFor: '2031-03' } });
+  assert.equal(auto.status, 201);
+  assert.deepEqual([auto.data.opensOn, auto.data.closesOn], ['2031-02-25', '2031-03-05']);
+  assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: { monthFor: '2031-13' } })).status, 400);
   const wins = await api('GET', '/admin/application-windows', { token: state.admin });
   assert.equal(wins.status, 200);
   assert.ok(wins.data.some((x) => String(x.monthFor).startsWith('2031-01-01')));
