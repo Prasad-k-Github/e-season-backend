@@ -1078,6 +1078,12 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   assert.deepEqual([t.status, t.paymentStatus, t.amountLkr], ['active', 'success', 400]);
   assert.equal((await api('GET', '/admin/tickets?status=active&q=tool%20passenger', { token: state.admin })).data.total, 1);
   assert.equal((await api('GET', '/admin/tickets?status=revoked&q=tool%20passenger', { token: state.admin })).data.total, 0);
+  // failed payments list: the sandbox declines created one earlier
+  const failedPays = await api('GET', '/admin/payments', { token: state.admin });
+  assert.equal(failedPays.status, 200);
+  assert.ok(failedPays.data.length >= 1 && failedPays.data.every((x) => x.status === 'failed'));
+  assert.equal((await api('GET', '/admin/payments?status=weird', { token: state.admin })).status, 400);
+  assert.equal((await api('GET', '/admin/payments', { token: state.edu })).status, 403);
   assert.equal((await api('GET', '/admin/tickets?status=weird', { token: state.admin })).status, 400);
   assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.admin, json: {} })).status, 400);
   assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.edu, json: { reason: 'Duplicate' } })).status, 403);

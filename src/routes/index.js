@@ -261,6 +261,7 @@ router.get('/admin/passengers/:id', adminOnly, h(async (req, res) => res.json(aw
 router.post('/admin/passengers/:id/active', adminOnly, h(async (req, res) => res.json(await people.setPassengerDisabled(req.staff, req.params.id, req.body))));
 router.patch('/admin/passengers/:id', adminOnly, h(async (req, res) => res.json(await people.updatePassengerContact(req.staff, req.params.id, req.body))));
 router.post('/admin/passengers/:id/password', adminOnly, h(async (req, res) => res.json(await people.setPassengerPassword(req.staff, req.params.id, req.body))));
+router.get('/admin/payments', adminOnly, h(async (req, res) => res.json(await people.listPayments(req.query))));
 router.get('/admin/tickets', adminOnly, h(async (req, res) => res.json(await people.listTickets(req.query))));
 router.post('/admin/tickets/:id/cancel', adminOnly, h(async (req, res) => res.json(await people.cancelTicket(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions/:id/active', adminOnly, h(async (req, res) => res.json(await admin.setInstitutionActive(req.staff, req.params.id, req.body))));

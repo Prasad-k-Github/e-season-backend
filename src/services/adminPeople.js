@@ -141,4 +141,18 @@ async function cancelTicket(admin, id, body) {
   return { status: 'revoked', refunded: true };
 }
 
-module.exports = { getPassenger, setPassengerDisabled, updatePassengerContact, setPassengerPassword, listTickets, cancelTicket, TICKET_STATUS };
+/** Payments that did not go through (or were refunded), newest first. */
+async function listPayments({ status, limit } = {}) {
+  const st = status || 'failed';
+  if (!['failed', 'pending', 'refunded', 'success'].includes(st)) throw bad(`Unknown status: ${st}`, 'bad_filter');
+  const lim = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
+  const rows = await db.query(
+    `SELECT p.id, p.amount_lkr, p.status, p.created_at, u.full_name, u.phone, fs.name AS from_name, ts.name AS to_name
+       FROM payments p JOIN applications a ON a.id = p.application_id JOIN users u ON u.id = a.user_id
+       JOIN stations fs ON fs.id = a.from_station_id JOIN stations ts ON ts.id = a.to_station_id
+      WHERE p.status = ? ORDER BY p.created_at DESC LIMIT ${lim}`, [st]);
+  return rows.map((r) => ({ id: r.id, holderName: r.full_name, phone: r.phone, fromStation: r.from_name, toStation: r.to_name,
+    amountLkr: Number(r.amount_lkr), status: r.status, createdAt: r.created_at }));
+}
+
+module.exports = { listPayments, getPassenger, setPassengerDisabled, updatePassengerContact, setPassengerPassword, listTickets, cancelTicket, TICKET_STATUS };
