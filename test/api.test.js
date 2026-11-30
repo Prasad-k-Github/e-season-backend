@@ -590,6 +590,66 @@ test('live stream: a new notification reaches the open app straight away', async
   assert.equal(realtime.connections(me.id), 0, 'closing the app frees the connection');
 });
 
+test('push: devices register, notifications are sent through FCM, dead tokens are dropped', async () => {
+  const crypto = require('crypto');
+  const config = require('../src/config');
+  const push = require('../src/services/push');
+  const { notifyUser } = require('../src/services/notify');
+  const p = state.priv;
+  const me = (await api('GET', '/me', { token: p.token })).data;
+
+  // registering needs a sign-in and a plausible token
+  assert.equal((await api('POST', '/me/devices', { json: { token: 'x'.repeat(40) } })).status, 401);
+  assert.equal((await api('POST', '/me/devices', { token: p.token, json: { token: 'short' } })).status, 400);
+  const good = 'good-token-' + 'a'.repeat(40);
+  const dead = 'dead-token-' + 'b'.repeat(40);
+  assert.equal((await api('POST', '/me/devices', { token: p.token, json: { token: good } })).status, 200);
+  assert.equal((await api('POST', '/me/devices', { token: p.token, json: { token: good } })).status, 200, 'registering twice is fine');
+  assert.equal((await api('POST', '/me/devices', { token: p.token, json: { token: dead } })).status, 200);
+  assert.equal((await db.query('SELECT id FROM device_tokens WHERE user_id = ?', [me.id])).length, 2);
+
+  // a fake Firebase service account and a fake Google
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const file = require('path').join(uploadDir, '..', 'fcm-test.json');
+  fs.writeFileSync(file, JSON.stringify({ project_id: 'demo-proj', client_email: 'svc@demo-proj.iam.gserviceaccount.com',
+    private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }));
+  config.fcm.serviceAccountPath = file;
+  push._test.reset();
+  const sent = [];
+  push._test.setFetcher(async (url, opts) => {
+    if (url === 'https://oauth2.googleapis.com/token') return { ok: true, json: async () => ({ access_token: 'at', expires_in: 3600 }) };
+    const msg = JSON.parse(opts.body).message;
+    sent.push({ url, auth: opts.headers.authorization, msg });
+    if (msg.token === dead) return { ok: false, status: 404, text: async () => '{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}' };
+    return { ok: true, status: 200 };
+  });
+
+  assert.equal(await push.sendToUser(me.id, { title: 'Hi', body: 'There', data: { type: 'notification' } }), 1);
+  const ok = sent.find((x) => x.msg.token === good);
+  assert.equal(ok.url, 'https://fcm.googleapis.com/v1/projects/demo-proj/messages:send');
+  assert.equal(ok.auth, 'Bearer at');
+  assert.deepEqual(ok.msg.notification, { title: 'Hi', body: 'There' });
+  assert.equal(ok.msg.data.type, 'notification');
+  assert.equal((await db.query('SELECT id FROM device_tokens WHERE user_id = ?', [me.id])).length, 1, 'the unregistered token was removed');
+
+  // notifyUser pushes too
+  sent.length = 0;
+  await notifyUser(me.id, 'Pushed', ['body line']);
+  for (let i = 0; i < 40 && sent.length === 0; i++) await new Promise((r) => setTimeout(r, 25));
+  assert.equal(sent[0].msg.notification.title, 'Pushed');
+
+  // signing out of a phone removes its token; a Google outage never breaks anything
+  assert.equal((await api('POST', '/me/devices/remove', { token: p.token, json: { token: good } })).status, 200);
+  assert.equal((await db.query('SELECT id FROM device_tokens WHERE user_id = ?', [me.id])).length, 0);
+  await api('POST', '/me/devices', { token: p.token, json: { token: good } });
+  push._test.setFetcher(async () => { throw new Error('offline'); });
+  assert.equal(await push.sendToUser(me.id, { title: 'x', body: 'y' }), 0);
+
+  config.fcm.serviceAccountPath = null; push._test.reset(); // push off again for the other tests
+  push._test.setFetcher((u, o) => fetch(u, o));
+  await db.execute('DELETE FROM device_tokens WHERE user_id = ?', [me.id]);
+});
+
 test('account deletion anonymises the person, removes images and revokes tickets', async () => {
   const id = state.priv.userId;
   const mine = await api('GET', `/tickets/${state.privTicket.id}`, { token: state.priv.token });

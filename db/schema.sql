@@ -384,3 +384,16 @@ CREATE TABLE IF NOT EXISTS photo_changes (
   KEY idx_photo_changes_status (status, created_at),
   KEY idx_photo_changes_user (user_id, status)
 ) ENGINE=InnoDB;
+
+-- ========== PUSH NOTIFICATION DEVICES (Firebase Cloud Messaging tokens, one row per installed app) ==========
+CREATE TABLE IF NOT EXISTS device_tokens (
+  id           CHAR(36)     NOT NULL,
+  user_id      CHAR(36)     NOT NULL,
+  token        VARCHAR(300) NOT NULL,
+  platform     VARCHAR(20)  NOT NULL DEFAULT 'android',
+  created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_device_tokens_token (token),
+  KEY idx_device_tokens_user (user_id)
+) ENGINE=InnoDB;

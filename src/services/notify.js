@@ -4,6 +4,7 @@ const { sendPlainEmail } = require('./email');
 const { newId } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
 const realtime = require('./realtime');
+const push = require('./push');
 
 async function send(to, subject, lines) {
   if (!to) return false;
@@ -27,6 +28,7 @@ async function notifyUser(userId, subject, lines) {
     await db.execute('INSERT INTO notifications (id, user_id, title, body, created_at) VALUES (?, ?, ?, ?, ?)',
       [id, userId, subject, lines.join('\n'), createdAt]);
     realtime.publish(userId, 'notification', { id, title: subject, body: lines.join('\n'), createdAt });
+    push.sendToUser(userId, { title: subject, body: lines.join(' '), data: { type: 'notification', id } }); // fire and forget
   } catch (err) {
     console.error('[notify] could not save an in-app notification:', err.message);
   }

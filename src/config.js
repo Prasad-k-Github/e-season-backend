@@ -56,6 +56,10 @@ module.exports = {
       pass: env.SMTP_PASS,
     },
   },
+  // Push notifications (Firebase Cloud Messaging). Leave unset to switch push off; the in-app live stream still works.
+  fcm: {
+    serviceAccountPath: env.FCM_SERVICE_ACCOUNT_PATH ? path.resolve(env.FCM_SERVICE_ACCOUNT_PATH) : null,
+  },
   ticketKeys: {
     privatePath: path.resolve(env.TICKET_PRIVATE_KEY_PATH || './keys/ticket_private.pem'),
     publicPath: path.resolve(env.TICKET_PUBLIC_KEY_PATH || './keys/ticket_public.pem'),

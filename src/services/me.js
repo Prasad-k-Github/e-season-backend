@@ -110,6 +110,7 @@ async function deleteAccount(user) {
     const docs = await tx.query('SELECT file_url FROM verification_docs WHERE user_id = ?', [user.id]);
     docs.forEach((d) => files.push(d.file_url));
     await tx.execute('DELETE FROM verification_docs WHERE user_id = ?', [user.id]);
+    await tx.execute('DELETE FROM device_tokens WHERE user_id = ?', [user.id]);
     await tx.execute("UPDATE season_tickets SET status = 'revoked' WHERE user_id = ? AND status = 'active'", [user.id]);
     await tx.execute(
       "UPDATE applications SET status = 'cancelled' WHERE user_id = ? AND status IN ('draft','pending_institution_approval','approved_awaiting_payment')",
