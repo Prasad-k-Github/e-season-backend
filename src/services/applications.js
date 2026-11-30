@@ -6,7 +6,6 @@ const { isIsoDate } = require('../utils/validators');
 const { newId } = require('../utils/crypto');
 const { nowSql, todayLK, addDays, ticketEndDate } = require('../utils/time');
 const { audit } = require('./audit');
-const { decisionSchema } = require('./staff');
 
 const CLASSES = ['first', 'second', 'third'];
 const PERIODS = ['weekly', 'monthly', 'quarterly'];
@@ -105,6 +104,22 @@ async function checkWindow(startDate, today, runner) {
   if (!w) throw forbidden('Applications for that month are not open right now', 'window_closed');
 }
 
+/** Government concession needs an employment the institution still stands behind. */
+async function requireActiveEmployment(user, runner) {
+  const g = await db.one('SELECT employment_status FROM gov_profiles WHERE user_id = ?', [user.id], runner);
+  if (!g || g.employment_status !== 'active') {
+    throw forbidden('Your institution has removed you as an employee. Send your employment details again to rejoin',
+      'employment_removed');
+  }
+  const moving = await db.one(
+    `SELECT c.id FROM employment_changes c JOIN gov_profiles p ON p.user_id = c.user_id
+      WHERE c.user_id = ? AND c.status = 'pending' AND c.to_institution_id <> p.institution_id`, [user.id], runner);
+  if (moving) {
+    throw forbidden('Your move to another institution is waiting for approval. You can apply once it is decided',
+      'employment_change_pending');
+  }
+}
+
 async function createApplication(user, body) {
   if (user.verification_status !== 'verified') {
     throw forbidden('Your identity must be verified before you can apply', 'not_verified');
@@ -118,9 +133,12 @@ async function createApplication(user, body) {
 
   const { fareMonths, duration } = resolveTerm(user.passenger_type, d.period, d.durationMonths);
   const newEnd = ticketEndDate(d.startDate, d.period, duration);
-  const status = user.passenger_type === 'government' ? 'pending_institution_approval' : 'approved_awaiting_payment';
+  // The institution confirmed the employee when they registered (and again on every change), so officers
+  // no longer approve each application: everyone goes straight to payment.
+  const status = 'approved_awaiting_payment';
 
   return db.transaction(async (tx) => {
+    if (user.passenger_type === 'government') await requireActiveEmployment(user, tx);
     if (!(await stationsExist([d.fromStationId, d.toStationId], tx))) throw notFound('Station not found');
     await checkWindow(d.startDate, today, tx);
 
@@ -175,43 +193,7 @@ async function cancelMine(user, id) {
   return { status: 'cancelled' };
 }
 
-// ---------- Institution officer ----------
-
-async function listForOfficer(officer) {
-  const rows = await db.query(
-    `${APP_SELECT.replace('SELECT a.*,', 'SELECT a.*, u.full_name AS holder_name,')}
-       JOIN users u ON u.id = a.user_id
-       JOIN gov_profiles g ON g.user_id = u.id
-      WHERE g.institution_id = ? AND a.status = 'pending_institution_approval'
-      ORDER BY a.created_at`, [officer.institution_id]);
-  return rows.map(formatApplication);
-}
-
-async function decideApplication(officer, applicationId, body) {
-  const { decision, reason } = decisionSchema.parse(body);
-  const now = nowSql();
-  await db.transaction(async (tx) => {
-    const a = await db.one(
-      `SELECT a.id, a.status, g.institution_id FROM applications a
-         JOIN gov_profiles g ON g.user_id = a.user_id WHERE a.id = ?`, [applicationId], tx);
-    if (!a) throw notFound('Application not found');
-    if (a.institution_id !== officer.institution_id) throw forbidden('This application belongs to a different institution');
-    if (a.status !== 'pending_institution_approval') {
-      throw conflict(`Application is not waiting for approval (status: ${a.status})`, 'wrong_status');
-    }
-    const next = decision === 'approved' ? 'approved_awaiting_payment' : 'rejected';
-    const upd = await tx.execute(
-      `UPDATE applications SET status = ?, rejection_reason = ?, institution_approved_by = ?, institution_approved_at = ?
-        WHERE id = ? AND status = 'pending_institution_approval'`,
-      [next, decision === 'rejected' ? reason : null, officer.id, now, applicationId]);
-    if (upd.affectedRows !== 1) throw conflict('Application was already reviewed', 'wrong_status');
-    await audit({ staffId: officer.id, action: `application.${decision}`, entity: 'application',
-      entityId: applicationId }, tx);
-  });
-  return { status: decision === 'approved' ? 'approved_awaiting_payment' : 'rejected' };
-}
-
 module.exports = {
-  quote, createApplication, listMine, getMine, cancelMine, listForOfficer, decideApplication,
+  quote, createApplication, listMine, getMine, cancelMine,
   findFare, formatApplication,
 };

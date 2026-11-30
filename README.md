@@ -34,6 +34,9 @@ Set `SEED_STAFF_PASSWORD` to choose another password. The fares in the seed are 
 **Upgrading an existing database:** run `npm run db:add-passenger-password` once. It adds `users.password_hash`.
 Passengers created before that have no password; they sign in with the OTP and set one via `PUT /me/password`.
 
+**Upgrading for e-mail verification:** run `npm run db:add-email-verification` once. It adds `users.email_verified_at`
+and the `email_verifications` table. Safe to run twice. Accounts created earlier show `emailVerified: false`.
+
 ### Real SMS OTP (Text.lk)
 
 Set `OTP_PROVIDER=textlk`, `TEXTLK_API_TOKEN` (from your Text.lk dashboard) and `TEXTLK_SENDER_ID`
@@ -42,6 +45,44 @@ With `OTP_PROVIDER=mock` no SMS is sent and the code is returned in the response
 
 If Text.lk rejects the message, the API returns `502 sms_failed` and the reason is logged on the server.
 
+### E-mail verification
+
+During registration the passenger confirms their e-mail address with a 6-digit code, after the phone OTP step:
+
+```
+POST /auth/otp/verify     ─► registrationToken
+POST /auth/email/request  {email}        (Bearer registrationToken)  ─► a code is e-mailed
+POST /auth/email/verify   {email, code}  (Bearer registrationToken)  ─► { emailToken }
+POST /register  (… email, emailToken)                                 ─► account with emailVerified: true
+```
+
+- The code expires after 10 minutes (`EMAIL_CODE_TTL_MINUTES`), locks after 5 wrong attempts, is stored hashed, and works once.
+- The `emailToken` is valid for 30 minutes and is tied to **one e-mail address and one phone number**. If the person changes
+  the e-mail after verifying, or someone else's token is used, `/register` answers `400 email_token_mismatch`.
+- `REQUIRE_EMAIL_VERIFICATION=false` (default): `/register` still accepts a missing e-mail, so the current app keeps working.
+  A token that is sent is always checked. Set it to **`true`** once the app has the e-mail step: then `/register` refuses a
+  missing or unverified e-mail (`400 email_not_verified`).
+- `GET /me` returns `emailVerified`.
+- Requesting a code for an address that already has an account returns `409 email_in_use` (a prototype trade-off: it tells a
+  stranger the address is registered, but it saves the person from filling in the whole form first).
+
+**Sending real e-mail (SMTP).** With `EMAIL_PROVIDER=mock` (default) nothing is sent: the code is printed in the server log and
+returned in the response as `devCode` (development only; the server refuses `mock` when `NODE_ENV=production`). For real e-mail:
+
+```
+EMAIL_PROVIDER=smtp
+EMAIL_FROM="E-Season <youraddress@gmail.com>"
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=youraddress@gmail.com
+SMTP_PASS=your-16-character-app-password
+```
+
+For Gmail, turn on 2-step verification and create an **App Password** at https://myaccount.google.com/apppasswords (your normal
+password will not work). Services such as Brevo or Mailtrap work the same way with their own host and credentials.
+If the mail server fails, the API returns `502 email_failed` and the person can retry straight away.
+
 ## How the flow works
 
 ```
@@ -49,12 +90,13 @@ Passenger app                                        Staff / officers
 ─────────────                                        ────────────────
 POST /auth/otp/request  ─► code (mock)
 POST /auth/otp/verify   ─► registrationToken (new)  or  token (existing account)
-POST /register (multipart: details + 3 images)
+POST /auth/email/request, /auth/email/verify  ─► emailToken (e-mail confirmed)
+POST /register (multipart: details + emailToken + 3 images)
    private    ─► pending_verification ───────────► admin: verification-decision ─► verified
    government ─► pending_institution_approval ───► officer: institution-decision ─► pending_verification ─► (admin) ─► verified
 POST /fares/quote, POST /applications
    private    ─► approved_awaiting_payment
-   government ─► pending_institution_approval ───► officer: applications/:id/decision ─► approved_awaiting_payment
+   government ─► approved_awaiting_payment too (the officer confirmed the employee already; admin can see/stop them)
 POST /applications/:id/pay (sandbox) ─► paid + signed season ticket (qrToken)
 Inspector app: POST /staff/tickets/scan {token}  ─►  valid | expired | revoked | invalid
 ```
@@ -67,7 +109,8 @@ All paths are under `/api`. Errors look like `{ "error": { "code", "message", "d
 
 **Public**: `GET /health`, `GET /stations`, `GET /institutions` (names only), `GET /ticket-public-key`
 
-**Auth**: `POST /auth/otp/request {phone}`, `POST /auth/otp/verify {phone, code}`, `POST /auth/login {phone, password}` (passenger), `POST /auth/staff/login {email, password}`
+**Auth**: `POST /auth/otp/request {phone}`, `POST /auth/otp/verify {phone, code}`, `POST /auth/login {phone, password}` (passenger), `POST /auth/staff/login {email, password}`,
+`POST /auth/email/request {email}` and `POST /auth/email/verify {email, code}` (both with `Bearer <registrationToken>`; see *E-mail verification*)
 
 **Registration** (`Authorization: Bearer <registrationToken>`): `POST /register` as `multipart/form-data`
 
@@ -76,7 +119,8 @@ All paths are under `/api`. Errors look like `{ "error": { "code", "message", "d
 | `passengerType` | `government`, `private` or `general` (the Flutter app's name for private) |
 | `password` | required, 8 to 128 characters (stored as a bcrypt hash) |
 | `fullName`, `nic`, `address` | required. NIC: 9 digits + V/X, or 12 digits |
-| `email`, `dateOfBirth`, `preferredLanguage` | optional (`en`, `si`, `ta`) |
+| `email`, `dateOfBirth`, `preferredLanguage` | optional (`en`, `si`, `ta`). The e-mail becomes required when `REQUIRE_EMAIL_VERIFICATION=true` |
+| `emailToken` | from `POST /auth/email/verify`. Must match `email` and the verified phone, otherwise `400 email_token_mismatch` |
 | `consent` | must be `true` |
 | `photo` (or `profilePhoto`), `nicFront`, `nicBack` | JPEG/PNG files, max 5 MB each |
 | government only | `institutionId` or `institution` (name), `orgAuthCode`, optional `employeeNo`, `designation` |
@@ -95,13 +139,30 @@ The phone number comes from the verified OTP, not from the form.
 | `GET /staff/users/pending`, `GET /staff/users/:id`, `GET /staff/users/:id/docs/:type` | station staff, institution officer (own institution only), admin |
 | `POST /staff/users/:id/institution-decision {decision, reason?}` | institution officer |
 | `POST /staff/users/:id/verification-decision {decision, reason?}` | admin |
-| `GET /staff/applications/pending`, `POST /staff/applications/:id/decision` | institution officer |
+| `GET /staff/employees?status=active\|removed`, `POST /staff/employees/:id/remove {reason}` | institution officer (own institution) |
+| `GET /staff/employment-changes`, `POST /staff/employment-changes/:id/decision {decision, reason?}` | institution officer (requests addressed to their institution) |
+| `GET /staff/me`, `PATCH /staff/me {fullName?, email?, currentPassword?, newPassword?}` | every staff role |
 | `POST /staff/tickets/scan {token}` | station staff, admin |
 
 `decision` is `approved` or `rejected`. A reason is required when rejecting.
 
-**Admin**: `GET|POST /admin/institutions`, `GET|POST /admin/staff`, `POST /admin/stations`, `POST /admin/fares`,
+**Admin**: `GET|POST /admin/institutions`, `GET|POST /admin/staff`, `POST /admin/staff/:id/decision {decision, reason?}` (approve a self-registered officer),
+`GET /admin/overview`, `GET /admin/passengers?q=&status=`, `POST /admin/staff/:id/active {isActive}`, `GET /admin/applications?status=`, `POST /admin/applications/:id/reject {reason}`, `POST /admin/stations`, `POST /admin/fares`,
 `POST /admin/application-windows`, `GET /admin/audit`
+
+### Officer workflow
+
+- **Officer sign-up**: `POST /auth/staff/register-officer {fullName, email, password, institutionId}` creates a *pending* account. Login answers
+  `403 pending_approval` (or `registration_rejected`) until an admin decides in `POST /admin/staff/:id/decision`.
+- **Employee changes** (government passengers, `Bearer <user token>`): `GET /me/employment`, `POST /me/employment-change {institutionId?, designation?, employeeNo?}`,
+  `POST /me/employment-change/cancel`. One open request at a time. It goes **only to the officer(s) of the institution the person wants to be in**
+  (their own, for a designation change). The old institution's officers never see a move request; once it is approved the person leaves the old
+  roster and the old officers can no longer open the profile. While a move is open the person cannot start a new application.
+- **Removing an employee**: the officer gives a reason; unpaid applications are cancelled, new ones are blocked (`employment_removed`) until
+  an officer confirms them again through a new employment change. Season tickets already paid for are not revoked.
+- **Season applications**: no officer step any more. After the identity check everyone goes straight to payment.
+
+Upgrading an existing database: `npm run db:add-officer-workflow` (or `npm run db:reset` for a clean start).
 
 ## Rules implemented
 
@@ -120,6 +181,7 @@ The phone number comes from the verified OTP, not from the form.
 - Tickets are ES256-signed tokens. The inspector app can verify them offline with the public key from `GET /ticket-public-key`. Tokens contain the holder's name and route, never the NIC.
 - `DELETE /me` removes images, anonymises the record and revokes tickets (the row stays so payment and audit history keep working).
 - OTP codes are stored hashed, expire after 5 minutes, lock after 5 wrong attempts, and the OTP, login and registration endpoints are rate-limited.
+- E-mail codes follow the same rules (10 minutes, 5 attempts, hashed, single use) with a per-address cooldown, and are bound to the registering phone number.
 - The institution/organisation-code check returns one generic error, so it doesn't reveal which part was wrong.
 - Payments store a sandbox reference only. No card data is accepted anywhere.
 
@@ -129,8 +191,10 @@ The phone number comes from the verified OTP, not from the form.
 npm test      # needs Node 22.13+ (uses the built-in node:sqlite)
 ```
 
-25 tests cover the validators, the signed tickets (tampering, wrong key, `alg: none`, expiry) and the full API flow:
-registration, both approval paths, role scoping, applications, payment, ticket scanning, resubmission and account deletion.
+37 tests cover the validators, the signed tickets (tampering, wrong key, `alg: none`, expiry) and the full API flow:
+registration, both approval paths, role scoping, applications, payment, ticket scanning, resubmission and account deletion,
+plus the e-mail verification flow (`test/email.test.js`): wrong and expired codes, lockout, cooldown, the flag on and off,
+tokens for another e-mail or phone, SMTP sending and failure, and account deletion.
 
 **Important limitation:** the development machine had no MySQL server, so the tests run the same `db/schema.sql`
 (converted automatically to SQLite syntax) through a SQLite adapter. That checks the business logic, but **not MySQL
@@ -144,3 +208,15 @@ itself**. Run `npm run db:init`, `npm run db:seed` and one manual pass through t
 - Real railway fare tables, and any integration with Pravesha or the Railways systems.
 - A separate "inspector" role. Station staff do the scanning because the schema has no inspector role.
 - Migrations and an ORM. The schema is a single SQL file, and there is no `down` script.
+
+### E-mail-first registration (no phone verification)
+
+The passenger app now verifies the **e-mail address** instead of the mobile number:
+
+1. `POST /api/auth/email/request` `{ "email" }` (no token needed): a 6-digit code is e-mailed.
+2. `POST /api/auth/email/verify` `{ "email", "code" }` returns `{ "registrationToken" }`.
+3. `POST /api/register` (Bearer `registrationToken`, multipart): `phone` is required but only a contact number
+   (not verified); the account is created with a verified e-mail.
+
+Passengers sign in with `POST /api/auth/login` `{ "identifier": "<e-mail or phone>", "password" }` (`email` or `phone` also work).
+The older phone-first flow (`/auth/otp/*`, then `/auth/email/*` with the registration token) still works.

@@ -8,16 +8,18 @@ const { bad } = require('../utils/httpError');
 const { normalizePhone } = require('../utils/validators');
 const { getPublicKeyPem } = require('../utils/ticketToken');
 const {
-  requireUser, requireRegistration, requireStaff,
+  requireUser, requireRegistration, optionalRegistration, requireStaff,
 } = require('../middleware/auth');
 const { registrationFiles, pickDocs, removeUploaded } = require('../middleware/upload');
 
 const otp = require('../services/otp');
+const emailVerification = require('../services/emailVerification');
 const passengerAuth = require('../services/passengerAuth');
 const registration = require('../services/registration');
 const me = require('../services/me');
 const staffSvc = require('../services/staff');
 const applications = require('../services/applications');
+const employment = require('../services/employment');
 const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 
@@ -68,23 +70,48 @@ router.post('/auth/otp/verify', limiter(15, 20), h(async (req, res) => {
   res.json(await otp.verifyOtp(req.body.phone, req.body.code));
 }));
 
+// E-mail verification during registration. Without a token it is the e-mail-first flow (the result is
+// a registrationToken); with the registration token from the phone OTP step it is the older phone-first flow.
+router.post('/auth/email/request', optionalRegistration, limiter(60, 10), h(async (req, res) => {
+  res.json(await emailVerification.requestEmailCode(req.registration && req.registration.phone, req.body.email));
+}));
+
+router.post('/auth/email/verify', optionalRegistration, limiter(15, 20), h(async (req, res) => {
+  res.json(await emailVerification.verifyEmailCode(req.registration && req.registration.phone, req.body.email, req.body.code));
+}));
+
 router.post('/auth/login', limiter(15, 20), h(async (req, res) => {
-  res.json(await passengerAuth.login(req.body.phone, req.body.password));
+  res.json(await passengerAuth.login(req.body.identifier || req.body.email || req.body.phone, req.body.password));
 }));
 
 router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
   res.json(await staffSvc.login(req.body.email, req.body.password));
 }));
 
+// Institution officers sign themselves up; an admin has to approve the account before it can log in.
+router.post('/auth/staff/register-officer', limiter(60, 10), h(async (req, res) => {
+  res.status(201).json(await staffSvc.registerOfficer(req.body));
+}));
+
 // ---------------------------------------------------------------- registration
 router.post('/register', requireRegistration, withUploads, h(async (req, res) => {
   try {
-    if (req.body.phone && normalizePhone(req.body.phone) !== req.registration.phone) {
-      throw bad('Phone number does not match the verified number', 'phone_mismatch');
+    let result;
+    if (req.registration.phone) {
+      if (req.body.phone && normalizePhone(req.body.phone) !== req.registration.phone) {
+        throw bad('Phone number does not match the verified number', 'phone_mismatch');
+      }
+      result = await registration.registerPassenger({
+        phone: req.registration.phone, body: req.body, docs: pickDocs(req),
+      });
+    } else {
+      // E-mail-first: the e-mail is the verified proof; the phone is just a contact number.
+      const phone = normalizePhone(req.body.phone);
+      if (!phone) throw bad('Enter a valid Sri Lankan mobile number (07XXXXXXXX)', 'bad_phone');
+      result = await registration.registerPassenger({
+        phone, verifiedEmail: req.registration.email, body: req.body, docs: pickDocs(req),
+      });
     }
-    const result = await registration.registerPassenger({
-      phone: req.registration.phone, body: req.body, docs: pickDocs(req),
-    });
     res.status(201).json(result);
   } catch (err) {
     removeUploaded(req); // never keep ID images for a failed registration
@@ -111,6 +138,15 @@ router.post('/me/resubmit', requireUser, withUploads, h(async (req, res) => {
     removeUploaded(req);
     throw err;
   }
+}));
+
+// Government employees: job details and moving between institutions (an officer of the target institution decides).
+router.get('/me/employment', requireUser, h(async (req, res) => res.json(await employment.getEmployment(req.user))));
+router.post('/me/employment-change', requireUser, h(async (req, res) => {
+  res.status(201).json(await employment.requestChange(req.user, req.body));
+}));
+router.post('/me/employment-change/cancel', requireUser, h(async (req, res) => {
+  res.json(await employment.cancelChange(req.user));
 }));
 
 router.post('/fares/quote', requireUser, h(async (req, res) => res.json(await applications.quote(req.user, req.body))));
@@ -159,12 +195,24 @@ router.post('/staff/users/:id/verification-decision', requireStaff('admin'), h(a
   res.json(await staffSvc.decideVerification(req.staff, req.params.id, req.body));
 }));
 
-router.get('/staff/applications/pending', requireStaff('institution_officer'), h(async (req, res) => {
-  res.json(await applications.listForOfficer(req.staff));
+// Officer: confirm employees, handle their profile changes / transfers, remove people who left.
+const officerOnly = requireStaff('institution_officer');
+router.get('/staff/employees', officerOnly, h(async (req, res) => {
+  res.json(await employment.listEmployees(req.staff, req.query.status));
 }));
-router.post('/staff/applications/:id/decision', requireStaff('institution_officer'), h(async (req, res) => {
-  res.json(await applications.decideApplication(req.staff, req.params.id, req.body));
+router.post('/staff/employees/:id/remove', officerOnly, h(async (req, res) => {
+  res.json(await employment.removeEmployee(req.staff, req.params.id, req.body));
 }));
+router.get('/staff/employment-changes', officerOnly, h(async (req, res) => {
+  res.json(await employment.listChangesForOfficer(req.staff));
+}));
+router.post('/staff/employment-changes/:id/decision', officerOnly, h(async (req, res) => {
+  res.json(await employment.decideChange(req.staff, req.params.id, req.body));
+}));
+
+// Every staff role: own account.
+router.get('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.getOwnAccount(req.staff))));
+router.patch('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.updateOwnAccount(req.staff, req.body))));
 
 router.post('/staff/tickets/scan', requireStaff('station_staff', 'admin'), h(async (req, res) => {
   res.json(await tickets.scanTicket(req.staff, req.body));
@@ -179,6 +227,18 @@ router.post('/admin/institutions', adminOnly, h(async (req, res) => {
 router.get('/admin/staff', adminOnly, h(async (req, res) => res.json(await admin.listStaff())));
 router.post('/admin/staff', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStaff(req.staff, req.body));
+}));
+router.post('/admin/staff/:id/decision', adminOnly, h(async (req, res) => {
+  res.json(await admin.decideOfficer(req.staff, req.params.id, req.body));
+}));
+router.get('/admin/overview', adminOnly, h(async (req, res) => res.json(await admin.overview())));
+router.get('/admin/passengers', adminOnly, h(async (req, res) => res.json(await admin.listPassengers(req.query))));
+router.post('/admin/staff/:id/active', adminOnly, h(async (req, res) => {
+  res.json(await admin.setStaffActive(req.staff, req.params.id, req.body));
+}));
+router.get('/admin/applications', adminOnly, h(async (req, res) => res.json(await admin.listApplications(req.query.status))));
+router.post('/admin/applications/:id/reject', adminOnly, h(async (req, res) => {
+  res.json(await admin.rejectApplication(req.staff, req.params.id, req.body));
 }));
 router.post('/admin/stations', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStation(req.staff, req.body));

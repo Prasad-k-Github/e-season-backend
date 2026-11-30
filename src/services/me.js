@@ -13,6 +13,7 @@ function publicUser(u, extra = {}) {
     fullName: u.full_name,
     phone: u.phone,
     email: u.email,
+    emailVerified: !!u.email_verified_at,
     nicLast4: u.nic_last4,
     address: u.address,
     preferredLanguage: u.preferred_language,
@@ -27,9 +28,14 @@ async function getMe(user) {
   let extra = {};
   if (user.passenger_type === 'government') {
     const g = await db.one(
-      `SELECT g.employee_no, g.designation, i.name AS institution
+      `SELECT g.employee_no, g.designation, g.institution_id, g.employment_status, i.name AS institution
          FROM gov_profiles g JOIN institutions i ON i.id = g.institution_id WHERE g.user_id = ?`, [user.id]);
-    if (g) extra = { institution: g.institution, employeeNo: g.employee_no, designation: g.designation };
+    if (g) {
+      extra = {
+        institutionId: g.institution_id, institution: g.institution, employeeNo: g.employee_no,
+        designation: g.designation, employmentStatus: g.employment_status,
+      };
+    }
   } else {
     const p = await db.one('SELECT employer_name FROM private_profiles WHERE user_id = ?', [user.id]);
     if (p) extra = { employerName: p.employer_name };
@@ -99,10 +105,11 @@ async function deleteAccount(user) {
       [user.id]);
     const stub = newId().replace(/-/g, '');
     await tx.execute(
-      `UPDATE users SET full_name = 'Deleted user', nic_hash = ?, nic_last4 = NULL, phone = ?, email = NULL,
+      `UPDATE users SET full_name = 'Deleted user', nic_hash = ?, nic_last4 = NULL, phone = ?, email = NULL, email_verified_at = NULL,
               date_of_birth = NULL, address = NULL, rejection_reason = NULL, deleted_at = ?, updated_at = ?
        WHERE id = ?`,
       [`deleted-${stub}`, `del${stub.slice(0, 12)}`, now, now, user.id]);
+    await tx.execute("UPDATE employment_changes SET status = 'cancelled' WHERE user_id = ? AND status = 'pending'", [user.id]);
     await tx.execute('DELETE FROM gov_profiles WHERE user_id = ?', [user.id]);
     await tx.execute('DELETE FROM private_profiles WHERE user_id = ?', [user.id]);
     await audit({ userId: user.id, action: 'user.deleted', entity: 'user', entityId: user.id }, tx);

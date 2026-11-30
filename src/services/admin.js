@@ -7,6 +7,7 @@ const { newId, randomToken } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
 const { audit } = require('./audit');
 const { isDuplicateError } = require('./registration');
+const { decisionSchema } = require('./staff');
 
 async function insertOrConflict(fn, message) {
   try { return await fn(); } catch (err) {
@@ -66,11 +67,133 @@ async function createStaff(admin, body) {
 
 async function listStaff() {
   const rows = await db.query(
-    'SELECT id, full_name, email, role, station_id, institution_id, is_active FROM staff_users ORDER BY created_at');
+    `SELECT s.id, s.full_name, s.email, s.role, s.station_id, s.institution_id, s.is_active, s.approval_status,
+            s.rejection_reason, s.created_at, i.name AS institution
+       FROM staff_users s LEFT JOIN institutions i ON i.id = s.institution_id ORDER BY s.created_at`);
   return rows.map((r) => ({
     id: r.id, fullName: r.full_name, email: r.email, role: r.role,
-    stationId: r.station_id, institutionId: r.institution_id, isActive: !!r.is_active,
+    stationId: r.station_id, institutionId: r.institution_id, institution: r.institution || null,
+    isActive: !!r.is_active, approvalStatus: r.approval_status, rejectionReason: r.rejection_reason,
+    createdAt: r.created_at,
   }));
+}
+
+/** Approve or reject an institution officer who registered themselves. */
+async function decideOfficer(admin, staffId, body) {
+  const { decision, reason } = decisionSchema.parse(body);
+  const target = await db.one('SELECT id, role, approval_status FROM staff_users WHERE id = ?', [staffId]);
+  if (!target || target.role !== 'institution_officer') throw notFound('Officer not found');
+  if (target.approval_status !== 'pending') {
+    throw conflict(`This registration was already handled (status: ${target.approval_status})`, 'wrong_status');
+  }
+  const approved = decision === 'approved';
+  const upd = await db.execute(
+    `UPDATE staff_users SET approval_status = ?, is_active = ?, rejection_reason = ?
+      WHERE id = ? AND approval_status = 'pending'`,
+    [approved ? 'approved' : 'rejected', approved ? 1 : 0, approved ? null : reason, staffId]);
+  if (upd.affectedRows !== 1) throw conflict('This registration was already handled', 'wrong_status');
+  await audit({ staffId: admin.id, action: `officer.${decision}`, entity: 'staff', entityId: staffId });
+  return { approvalStatus: approved ? 'approved' : 'rejected' };
+}
+
+// ----- season applications (admin sees everyone's) -----
+async function listApplications(status) {
+  const rows = await db.query(
+    `SELECT a.id, a.status, a.ticket_class, a.period, a.duration_months, a.start_date, a.fare_lkr, a.created_at,
+            a.rejection_reason, u.full_name, u.passenger_type, fs.name AS from_name, ts.name AS to_name,
+            i.name AS institution
+       FROM applications a
+       JOIN users u ON u.id = a.user_id
+       JOIN stations fs ON fs.id = a.from_station_id
+       JOIN stations ts ON ts.id = a.to_station_id
+       LEFT JOIN gov_profiles g ON g.user_id = u.id
+       LEFT JOIN institutions i ON i.id = g.institution_id
+      ${status ? 'WHERE a.status = ?' : ''}
+      ORDER BY a.created_at DESC LIMIT 200`, status ? [String(status)] : []);
+  return rows.map((r) => ({
+    id: r.id, status: r.status, holderName: r.full_name, passengerType: r.passenger_type,
+    institution: r.institution || null, fromStation: r.from_name, toStation: r.to_name,
+    ticketClass: r.ticket_class, period: r.period, durationMonths: r.duration_months,
+    startDate: r.start_date, fareLkr: Number(r.fare_lkr), rejectionReason: r.rejection_reason,
+    createdAt: r.created_at,
+  }));
+}
+
+/** Admin stops an application that has not been paid yet. */
+async function rejectApplication(admin, applicationId, body) {
+  const { reason } = rejectSchema.parse(body);
+  const upd = await db.execute(
+    `UPDATE applications SET status = 'rejected', rejection_reason = ?
+      WHERE id = ? AND status IN ('pending_institution_approval','approved_awaiting_payment')`,
+    [reason, applicationId]);
+  if (upd.affectedRows !== 1) {
+    if (!(await db.one('SELECT id FROM applications WHERE id = ?', [applicationId]))) throw notFound('Application not found');
+    throw conflict('Only applications that are not paid yet can be rejected', 'wrong_status');
+  }
+  await audit({ staffId: admin.id, action: 'application.rejected', entity: 'application', entityId: applicationId });
+  return { status: 'rejected' };
+}
+const rejectSchema = z.object({ reason: z.string().trim().min(3).max(500) });
+
+// ----- overview, passengers, enable/disable -----
+async function overview() {
+  const n = async (sql, params = []) => Number((await db.one(sql, params)).n);
+  return {
+    identityChecks: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'pending_verification' AND deleted_at IS NULL"),
+    waitingForOfficer: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'pending_institution_approval' AND deleted_at IS NULL"),
+    officerRegistrations: await n("SELECT COUNT(*) AS n FROM staff_users WHERE approval_status = 'pending'"),
+    employmentChanges: await n("SELECT COUNT(*) AS n FROM employment_changes WHERE status = 'pending'"),
+    passengers: await n('SELECT COUNT(*) AS n FROM users WHERE deleted_at IS NULL'),
+    verifiedPassengers: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'verified' AND deleted_at IS NULL"),
+    rejectedPassengers: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'rejected' AND deleted_at IS NULL"),
+    applicationsAwaitingPayment: await n("SELECT COUNT(*) AS n FROM applications WHERE status = 'approved_awaiting_payment'"),
+    activeTickets: await n("SELECT COUNT(*) AS n FROM season_tickets WHERE status = 'active'"),
+    staffAccounts: await n("SELECT COUNT(*) AS n FROM staff_users WHERE approval_status = 'approved'"),
+  };
+}
+
+const PASSENGER_STATUSES = ['pending_institution_approval', 'pending_verification', 'verified', 'rejected'];
+
+/** Search passengers by name, phone, e-mail or the last 4 digits of the NIC. Latest 100. */
+async function listPassengers({ q, status } = {}) {
+  const where = ['u.deleted_at IS NULL'];
+  const params = [];
+  if (status && PASSENGER_STATUSES.includes(String(status))) { where.push('u.verification_status = ?'); params.push(String(status)); }
+  const text = String(q || '').trim().slice(0, 100);
+  if (text) {
+    const like = `%${text.toLowerCase().replace(/[%_]/g, '')}%`;
+    where.push('(LOWER(u.full_name) LIKE ? OR u.phone LIKE ? OR LOWER(COALESCE(u.email, \'\')) LIKE ? OR u.nic_last4 = ?)');
+    params.push(like, like, like, text);
+  }
+  const rows = await db.query(
+    `SELECT u.id, u.full_name, u.passenger_type, u.verification_status, u.phone, u.email, u.nic_last4, u.created_at,
+            i.name AS institution, g.employment_status
+       FROM users u
+       LEFT JOIN gov_profiles g ON g.user_id = u.id
+       LEFT JOIN institutions i ON i.id = g.institution_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY u.created_at DESC LIMIT 100`, params);
+  return rows.map((r) => ({
+    id: r.id, fullName: r.full_name, passengerType: r.passenger_type, verificationStatus: r.verification_status,
+    phone: r.phone, email: r.email, nicLast4: r.nic_last4, institution: r.institution || null,
+    employmentStatus: r.employment_status || null, createdAt: r.created_at,
+  }));
+}
+
+const activeSchema = z.object({ isActive: z.boolean() });
+
+/** Turn a staff account off or on. Admins cannot switch themselves off. */
+async function setStaffActive(admin, staffId, body) {
+  const { isActive } = activeSchema.parse(body);
+  if (staffId === admin.id) throw conflict('You cannot disable your own account', 'self_disable');
+  const target = await db.one('SELECT id, approval_status FROM staff_users WHERE id = ?', [staffId]);
+  if (!target) throw notFound('Staff account not found');
+  if (target.approval_status !== 'approved') {
+    throw conflict('This account has not been approved yet', 'wrong_status');
+  }
+  await db.execute('UPDATE staff_users SET is_active = ? WHERE id = ?', [isActive ? 1 : 0, staffId]);
+  await audit({ staffId: admin.id, action: isActive ? 'staff.enabled' : 'staff.disabled', entity: 'staff', entityId: staffId });
+  return { isActive };
 }
 
 // ----- stations & fares -----
@@ -162,5 +285,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, listInstitutions, createStaff, listStaff, createStation, createFare, createWindow, listFares, listWindows, listAudit,
+  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive,
+  listApplications, rejectApplication, createStation, createFare, createWindow, listFares, listWindows, listAudit,
 };

@@ -2,7 +2,7 @@ const { z } = require('zod');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { bad, unauthorized } = require('../utils/httpError');
-const { normalizePhone } = require('../utils/validators');
+const { normalizePhone, normalizeEmail } = require('../utils/validators');
 const { nowSql } = require('../utils/time');
 const { signUserToken } = require('../middleware/auth');
 const { audit } = require('./audit');
@@ -10,13 +10,19 @@ const { audit } = require('./audit');
 // Compared against when the phone is unknown so response time doesn't reveal which phones exist.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
-async function login(rawPhone, password) {
-  const phone = normalizePhone(rawPhone);
-  const user = phone
-    ? await db.one('SELECT * FROM users WHERE phone = ? AND deleted_at IS NULL', [phone])
-    : null;
+/** `identifier` is an e-mail address or a Sri Lankan mobile number. */
+async function login(identifier, password) {
+  const text = String(identifier || '').trim();
+  let user = null;
+  if (text.includes('@')) {
+    const email = normalizeEmail(text);
+    user = email ? await db.one('SELECT * FROM users WHERE email = ? AND deleted_at IS NULL', [email]) : null;
+  } else {
+    const phone = normalizePhone(text);
+    user = phone ? await db.one('SELECT * FROM users WHERE phone = ? AND deleted_at IS NULL', [phone]) : null;
+  }
   const ok = await bcrypt.compare(String(password || ''), user && user.password_hash ? user.password_hash : DUMMY_HASH);
-  if (!user || !user.password_hash || !ok) throw unauthorized('Incorrect phone number or password');
+  if (!user || !user.password_hash || !ok) throw unauthorized('Incorrect e-mail, phone number or password');
   return { token: signUserToken(user.id), verificationStatus: user.verification_status };
 }
 
