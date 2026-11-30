@@ -31,6 +31,7 @@ const notifications = require('../services/notify');
 const reports = require('../services/reports');
 const news = require('../services/news');
 const announcements = require('../services/announcements');
+const profileChanges = require('../services/profileChanges');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -175,6 +176,16 @@ router.get('/me/photo', requireUser, h(async (req, res) => {
   res.set('Cache-Control', 'private, no-cache');
   res.sendFile(file);
 }));
+router.post('/me/photo', requireUser, withUploads, h(async (req, res) => {
+  try {
+    res.status(201).json(await profileChanges.requestPhotoChange(req.user, pickDocs(req).photo));
+  } catch (err) {
+    removeUploaded(req);
+    throw err;
+  }
+}));
+router.post('/me/email/request', requireUser, h(async (req, res) => res.json(await profileChanges.requestEmailChange(req.user, req.body))));
+router.post('/me/email/confirm', requireUser, h(async (req, res) => res.json(await profileChanges.confirmEmailChange(req.user, req.body))));
 router.patch('/me', requireUser, h(async (req, res) => res.json(await me.updateProfile(req.user, req.body))));
 router.put('/me/password', requireUser, h(async (req, res) => {
   res.json(await passengerAuth.changePassword(req.user, req.body));
@@ -319,6 +330,13 @@ router.post('/admin/stations', adminOnly, h(async (req, res) => {
 }));
 router.patch('/admin/stations/:id', adminOnly, h(async (req, res) => res.json(await admin.updateStation(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions/import', adminOnly, h(async (req, res) => res.json(await institutionImport.importInstitutions(req.staff, req.body))));
+router.get('/admin/photo-changes', adminOnly, h(async (req, res) => res.json(await profileChanges.listPhotoChanges())));
+router.get('/admin/photo-changes/:id/image', adminOnly, h(async (req, res) => {
+  const file = await profileChanges.photoChangePath(req.params.id);
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(file);
+}));
+router.post('/admin/photo-changes/:id/decision', adminOnly, h(async (req, res) => res.json(await profileChanges.decidePhotoChange(req.staff, req.params.id, req.body))));
 router.get('/admin/announcements', adminOnly, h(async (req, res) => res.json(await announcements.listAll())));
 router.post('/admin/announcements', adminOnly, h(async (req, res) => res.status(201).json(await announcements.create(req.staff, req.body))));
 router.put('/admin/announcements/:id', adminOnly, h(async (req, res) => res.json(await announcements.update(req.staff, req.params.id, req.body))));

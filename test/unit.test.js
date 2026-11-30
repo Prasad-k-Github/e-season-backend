@@ -67,7 +67,7 @@ test('NIC hash is stable, keyed and never the raw NIC', () => {
 const sample = (over = {}) => ({
   ticketId: '11111111-1111-1111-1111-111111111111',
   holderName: 'Kasun Perera', fromStation: 'Colombo Fort', toStation: 'Galle',
-  ticketClass: 'second', validFrom: '2026-11-01', validTo: '2026-11-30', ...over,
+  ticketClass: 'second', validFrom: '2026-11-01', validTo: '2099-12-31', ...over,
 });
 
 test('ticket token: signs, verifies, and carries no NIC', () => {

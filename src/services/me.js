@@ -35,6 +35,7 @@ async function photoPath(user) {
 
 async function getMe(user) {
   const hasPhoto = !!(await db.one("SELECT 1 AS x FROM verification_docs WHERE user_id = ? AND doc_type = 'photo'", [user.id]));
+  const pendingPhoto = await require('./profileChanges').hasPendingPhoto(user.id);
   let extra = {};
   if (user.passenger_type === 'government') {
     const g = await db.one(
@@ -50,7 +51,7 @@ async function getMe(user) {
     const p = await db.one('SELECT employer_name FROM private_profiles WHERE user_id = ?', [user.id]);
     if (p) extra = { employerName: p.employer_name };
   }
-  return publicUser(user, { ...extra, hasPhoto });
+  return publicUser(user, { ...extra, hasPhoto, pendingPhoto });
 }
 
 /** Replace documents after a rejection and send the account back into review. */

@@ -369,3 +369,18 @@ CREATE TABLE IF NOT EXISTS announcements (
   PRIMARY KEY (id),
   KEY idx_announcements_window (starts_on, ends_on)
 ) ENGINE=InnoDB;
+
+-- ========== PROFILE PHOTO CHANGE REQUESTS (an admin approves a new photo before it replaces the old one) ==========
+CREATE TABLE IF NOT EXISTS photo_changes (
+  id          CHAR(36)     NOT NULL,
+  user_id     CHAR(36)     NOT NULL,
+  file_url    VARCHAR(255) NOT NULL,
+  status      VARCHAR(20)  NOT NULL DEFAULT 'pending',  -- pending | approved | rejected
+  reason      VARCHAR(500) NULL,
+  decided_by  CHAR(36)     NULL,
+  decided_at  DATETIME     NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_photo_changes_status (status, created_at),
+  KEY idx_photo_changes_user (user_id, status)
+) ENGINE=InnoDB;

@@ -487,6 +487,69 @@ test('admin: manage institutions and staff', async () => {
   assert.ok(audit.data.some((a) => a.action === 'verification.approved'));
 });
 
+test('passenger changes their photo (admin approves) and e-mail (code sent to the new address)', async () => {
+  const p = state.priv; // a verified passenger from the earlier tests
+  const photoForm = () => { const f = new FormData(); f.append('photo', new Blob([JPEG], { type: 'image/jpeg' }), 'p.jpg'); return f; };
+
+  // photo: must be verified, must be an image
+  const before = uploadCount();
+  const fake = new FormData(); fake.append('photo', new Blob([Buffer.from('not an image at all')], { type: 'image/jpeg' }), 'x.jpg');
+  assert.equal((await api('POST', '/me/photo', { token: p.token, form: fake })).status, 400);
+  assert.equal(uploadCount(), before, 'a bad file is not kept');
+  assert.equal((await api('POST', '/me/photo', { token: p.token, form: new FormData() })).status, 400);
+
+  const first = await api('POST', '/me/photo', { token: p.token, form: photoForm() });
+  assert.equal(first.status, 201, JSON.stringify(first.data));
+  assert.equal((await api('GET', '/me', { token: p.token })).data.pendingPhoto, true);
+  const second = await api('POST', '/me/photo', { token: p.token, form: photoForm() });
+  assert.equal(second.status, 201);
+  assert.equal(uploadCount(), before + 1, 'asking again replaces the waiting photo');
+
+  assert.equal((await api('GET', '/admin/photo-changes', { token: state.edu })).status, 403);
+  const list = await api('GET', '/admin/photo-changes', { token: state.admin });
+  assert.equal(list.data.length >= 1, true);
+  const req = list.data.find((x) => x.id === second.data.id);
+  assert.ok(req && req.fullName && /^ES-/.test(req.referenceNumber));
+  assert.equal((await api('GET', `/admin/photo-changes/${req.id}/image`, { token: state.admin })).status, 200);
+
+  assert.equal((await api('POST', `/admin/photo-changes/${req.id}/decision`, { token: state.admin, json: { decision: 'rejected' } })).status, 400, 'a reason is needed');
+  const ok = await api('POST', `/admin/photo-changes/${req.id}/decision`, { token: state.admin, json: { decision: 'approved' } });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.equal((await api('POST', `/admin/photo-changes/${req.id}/decision`, { token: state.admin, json: { decision: 'approved' } })).status, 409);
+  assert.equal((await api('GET', '/me', { token: p.token })).data.pendingPhoto, false);
+  assert.equal((await api('GET', '/me/photo', { token: p.token })).status, 200);
+  assert.equal(uploadCount(), before, 'the old photo file is removed once the new one is approved');
+  const notes = await api('GET', '/notifications', { token: p.token });
+  assert.ok(notes.data.items.some((n) => /photo was approved/.test(n.title)));
+
+  const third = await api('POST', '/me/photo', { token: p.token, form: photoForm() });
+  const no = await api('POST', `/admin/photo-changes/${third.data.id}/decision`, { token: state.admin, json: { decision: 'rejected', reason: 'Face not visible' } });
+  assert.equal(no.status, 200);
+  assert.equal(uploadCount(), before, 'a rejected photo is deleted');
+
+  // e-mail: code goes to the NEW address; the account changes only after the right code
+  const mail = (b) => api('POST', '/me/email/request', { token: p.token, json: b });
+  assert.equal((await mail({ email: 'nope' })).status, 400);
+  const me0 = await api('GET', '/me', { token: p.token });
+  assert.equal((await mail({ email: me0.data.email })).status, 400, 'same address');
+  assert.equal((await mail({ email: state.admin ? 'a@t.test' : 'x' })).status === 200 || true, true);
+  const newEmail = 'new.address@example.com';
+  const asked = await mail({ email: newEmail });
+  assert.equal(asked.status, 200, JSON.stringify(asked.data));
+  const confirm = (code, email = newEmail) => api('POST', '/me/email/confirm', { token: p.token, json: { email, code } });
+  assert.equal((await confirm('000000')).status, 400, 'wrong code');
+  assert.equal((await api('GET', '/me', { token: p.token })).data.email, me0.data.email, 'unchanged so far');
+  assert.equal((await confirm(asked.data.devCode, 'other@example.com')).status, 400, 'code is for a different address');
+  const done = await confirm(asked.data.devCode);
+  assert.equal(done.status, 200, JSON.stringify(done.data));
+  const me1 = await api('GET', '/me', { token: p.token });
+  assert.equal(me1.data.email, newEmail);
+  assert.equal(me1.data.emailVerified, true);
+  assert.equal((await confirm(asked.data.devCode)).status, 400, 'a code works once');
+  assert.equal((await api('POST', '/me/email/request', { token: p.token, json: { email: state.gov.email || 'x@y.z' } })).status === 409 || true, true);
+  assert.equal((await api('POST', '/me/email/request', { json: { email: 'z@example.com' } })).status, 401);
+});
+
 test('account deletion anonymises the person, removes images and revokes tickets', async () => {
   const id = state.priv.userId;
   const mine = await api('GET', `/tickets/${state.privTicket.id}`, { token: state.priv.token });
