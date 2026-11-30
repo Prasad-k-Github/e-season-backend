@@ -1,7 +1,7 @@
 const { z } = require('zod');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { bad, unauthorized } = require('../utils/httpError');
+const { bad, unauthorized, forbidden } = require('../utils/httpError');
 const { normalizePhone, normalizeEmail } = require('../utils/validators');
 const { nowSql } = require('../utils/time');
 const { signUserToken } = require('../middleware/auth');
@@ -23,6 +23,7 @@ async function login(identifier, password) {
   }
   const ok = await bcrypt.compare(String(password || ''), user && user.password_hash ? user.password_hash : DUMMY_HASH);
   if (!user || !user.password_hash || !ok) throw unauthorized('Incorrect e-mail, phone number or password');
+  if (user.is_disabled) throw forbidden(`This account was switched off. ${user.disabled_reason || 'Contact the E-Season office.'}`, 'account_disabled');
   return { token: signUserToken(user.id), verificationStatus: user.verification_status };
 }
 

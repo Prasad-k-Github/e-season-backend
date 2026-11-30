@@ -46,6 +46,7 @@ const requireUser = wrap(async (req) => {
   const p = readBearer(req, 'user');
   const user = await db.one('SELECT * FROM users WHERE id = ? AND deleted_at IS NULL', [p.sub]);
   if (!user) throw unauthorized('Account not found');
+  if (user.is_disabled) throw forbidden('This account was switched off. Contact the E-Season office.', 'account_disabled');
   req.user = user;
 });
 

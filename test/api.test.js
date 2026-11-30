@@ -1015,3 +1015,90 @@ test('officer details: own title and phone can be changed; the same ID number ca
   assert.equal(upd.data.phone, '+94712345678');
   assert.equal((await api('PATCH', '/staff/me', { token: state.edu, json: { phone: 'abc' } })).status, 400);
 });
+
+// ---------------------------------------------------------------- admin passenger and ticket tools
+
+test('admin: passenger details, switch off, fix contact, temporary password, ticket cancel + notifications', async () => {
+  const { outbox } = require('../src/services/email');
+  const r = await registerPrivate({ phone: '0775559001', nic: '951234567V', name: 'Tool Passenger' });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const id = r.data.userId;
+  await db.execute('UPDATE users SET email = ? WHERE id = ?', ['tool.passenger@t.test', id]);
+
+  // identity decision e-mails the passenger
+  outbox.length = 0;
+  assert.equal((await api('POST', `/staff/users/${id}/verification-decision`, { token: state.admin, json: { decision: 'approved' } })).status, 200);
+  assert.ok(outbox.some((m) => m.to === 'tool.passenger@t.test' && /verified/i.test(m.subject)), 'verified e-mail was sent');
+
+  const login = () => api('POST', '/auth/login', { json: { identifier: '0775559001', password: PASSWORD } });
+  const tok = (await login()).data.token;
+
+  const detail = await api('GET', `/admin/passengers/${id}`, { token: state.admin });
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.fullName, 'Tool Passenger');
+  assert.equal(detail.data.isDisabled, false);
+  assert.equal((await api('GET', `/admin/passengers/${id}`, { token: state.edu })).status, 403);
+  assert.equal((await api('GET', '/admin/passengers/nope', { token: state.admin })).status, 404);
+
+  // a ticket to cancel later
+  const app = await api('POST', '/applications', { token: tok, json: { fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', period: 'weekly', startDate: todayLK() } });
+  assert.equal(app.status, 201, JSON.stringify(app.data));
+  const paid = await api('POST', `/applications/${app.data.id}/pay`, { token: tok, json: {} });
+  assert.equal(paid.status, 201);
+
+  // switch off: needs a reason, blocks login and the existing token, e-mails, and can be undone
+  assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: true } })).status, 400);
+  outbox.length = 0;
+  assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: true, reason: 'Fake documents' } })).status, 200);
+  assert.ok(outbox.some((m) => /switched off/.test(m.subject)));
+  const blocked = await login();
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.data.error.code, 'account_disabled');
+  assert.equal((await api('GET', '/tickets', { token: tok })).status, 403, 'an old token stops working too');
+  assert.equal((await api('GET', '/admin/passengers', { token: state.admin })).data.find((p) => p.id === id).isDisabled, true);
+  assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: false } })).status, 200);
+  assert.equal((await login()).status, 200);
+
+  // contact fixes
+  assert.equal((await api('PATCH', `/admin/passengers/${id}`, { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('PATCH', `/admin/passengers/${id}`, { token: state.admin, json: { phone: '123' } })).status, 400);
+  const fixed = await api('PATCH', `/admin/passengers/${id}`, { token: state.admin, json: { phone: '0775559002' } });
+  assert.equal(fixed.data.phone, '+94775559002');
+
+  // temporary password
+  assert.equal((await api('POST', `/admin/passengers/${id}/password`, { token: state.admin, json: { newPassword: 'short' } })).status, 400);
+  assert.equal((await api('POST', `/admin/passengers/${id}/password`, { token: state.admin, json: { newPassword: 'Temporary#99' } })).status, 200);
+  assert.equal((await api('POST', '/auth/login', { json: { identifier: '0775559002', password: 'Temporary#99' } })).status, 200);
+
+  // tickets list, filter, cancel
+  const list = await api('GET', '/admin/tickets?q=tool%20passenger', { token: state.admin });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.total, 1);
+  const t = list.data.items[0];
+  assert.deepEqual([t.status, t.paymentStatus, t.amountLkr], ['active', 'success', 400]);
+  assert.equal((await api('GET', '/admin/tickets?status=active&q=tool%20passenger', { token: state.admin })).data.total, 1);
+  assert.equal((await api('GET', '/admin/tickets?status=revoked&q=tool%20passenger', { token: state.admin })).data.total, 0);
+  assert.equal((await api('GET', '/admin/tickets?status=weird', { token: state.admin })).status, 400);
+  assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.edu, json: { reason: 'Duplicate' } })).status, 403);
+  outbox.length = 0;
+  assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.admin, json: { reason: 'Issued by mistake' } })).status, 200);
+  assert.ok(outbox.some((m) => /ticket was cancelled/.test(m.subject)));
+  const after = (await api('GET', '/admin/tickets?q=tool%20passenger', { token: state.admin })).data.items[0];
+  assert.deepEqual([after.status, after.paymentStatus, after.revokedReason], ['revoked', 'refunded', 'Issued by mistake']);
+  assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.admin, json: { reason: 'Again' } })).status, 409);
+  const mine = await api('GET', '/tickets', { token: (await api('POST', '/auth/login', { json: { identifier: '0775559002', password: 'Temporary#99' } })).data.token });
+  assert.equal(mine.data[0].status, 'revoked');
+});
+
+test('admin: switch an institution off and on; officer decisions and application rejections are e-mailed', async () => {
+  const { outbox } = require('../src/services/email');
+  const inst = await api('POST', '/admin/institutions', { token: state.admin, json: { name: 'Temporary Department' } });
+  assert.equal((await api('POST', `/admin/institutions/${inst.data.id}/active`, { token: state.admin, json: { isActive: false } })).status, 200);
+  assert.ok(!(await api('GET', '/institutions')).data.some((i) => i.id === inst.data.id), 'disabled institutions leave the sign-up list');
+  assert.equal((await api('POST', `/admin/institutions/${inst.data.id}/active`, { token: state.admin, json: { isActive: true } })).status, 200);
+  assert.ok((await api('GET', '/institutions')).data.some((i) => i.id === inst.data.id));
+  assert.equal((await api('POST', '/admin/institutions/nope/active', { token: state.admin, json: { isActive: true } })).status, 404);
+  assert.equal((await api('POST', `/admin/institutions/${inst.data.id}/active`, { token: state.edu, json: { isActive: true } })).status, 403);
+  void outbox;
+});

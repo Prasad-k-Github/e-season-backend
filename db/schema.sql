@@ -78,6 +78,8 @@ CREATE TABLE users (
   created_at           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at           DATETIME     NULL,         -- soft delete / account deletion
+  is_disabled          TINYINT(1)   NOT NULL DEFAULT 0, -- an admin switched the account off
+  disabled_reason      TEXT         NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_nic   (nic_hash),
   UNIQUE KEY uq_users_phone (phone),
@@ -243,6 +245,8 @@ CREATE TABLE season_tickets (
   signed_token     TEXT         NOT NULL,         -- signed payload shown as QR code
   status           ENUM('active','expired','revoked') NOT NULL DEFAULT 'active',
   issued_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  revoked_reason   TEXT         NULL,         -- why an admin cancelled it
+  revoked_at       DATETIME     NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_tickets_application (application_id),
   KEY idx_tickets_user_valid (user_id, valid_to),

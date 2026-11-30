@@ -12,6 +12,7 @@ const { audit } = require('./audit');
 const { isDuplicateError } = require('./registration');
 const { normalizePhone } = require('../utils/validators');
 const officerSignupEmail = require('./officerSignupEmail');
+const { notifyUser } = require('./notify');
 
 // Compared against when the e-mail is unknown, so response time doesn't reveal valid accounts.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
@@ -263,6 +264,8 @@ async function decideVerification(staff, userId, body) {
     await audit({ staffId: staff.id, action: `verification.${decision}`, entity: 'user', entityId: userId }, tx);
   });
   filesToDelete.forEach(removeFile);
+  await notifyUser(userId, decision === 'approved' ? 'Your identity is verified' : 'Your identity check was not approved',
+    decision === 'approved' ? ['Your identity was verified. You can now apply for a season ticket in the app.'] : [`Reason: ${reason}`, 'Open the app to correct your details and send them again.']);
   return { status: decision === 'approved' ? 'verified' : 'rejected' };
 }
 

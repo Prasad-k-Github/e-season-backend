@@ -9,6 +9,7 @@ const { isIsoDate } = require('../utils/validators');
 const { newId, randomToken } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
 const { audit } = require('./audit');
+const { notifyUser, notifyStaff } = require('./notify');
 const { isDuplicateError } = require('./registration');
 const { decisionSchema } = require('./staff');
 
@@ -41,6 +42,14 @@ async function updateInstitution(admin, id, body) {
     'Another institution already has this official number');
   await audit({ staffId: admin.id, action: 'institution.updated', entity: 'institution', entityId: id });
   return { id, officialRef: d.officialRef };
+}
+
+async function setInstitutionActive(admin, id, body) {
+  const { isActive } = z.object({ isActive: z.boolean() }).parse(body);
+  const r = await db.execute('UPDATE institutions SET is_active = ? WHERE id = ?', [isActive ? 1 : 0, id]);
+  if (!r.affectedRows) throw notFound('Institution not found');
+  await audit({ staffId: admin.id, action: isActive ? 'institution.enabled' : 'institution.disabled', entity: 'institution', entityId: id });
+  return { isActive };
 }
 
 async function listInstitutions() {
@@ -118,6 +127,8 @@ async function decideOfficer(admin, staffId, body) {
   await db.execute('UPDATE staff_users SET id_card_path = NULL WHERE id = ?', [staffId]);
   removeFile(target.id_card_path);
   await audit({ staffId: admin.id, action: `officer.${decision}`, entity: 'staff', entityId: staffId });
+  await notifyStaff(staffId, approved ? 'Your E-Season officer account is approved' : 'Your E-Season officer registration was not approved',
+    approved ? ['An administrator approved your account. You can now sign in on the Institution tab.'] : [`Reason: ${reason}`]);
   return { approvalStatus: approved ? 'approved' : 'rejected' };
 }
 
@@ -156,6 +167,8 @@ async function rejectApplication(admin, applicationId, body) {
     throw conflict('Only applications that are not paid yet can be rejected', 'wrong_status');
   }
   await audit({ staffId: admin.id, action: 'application.rejected', entity: 'application', entityId: applicationId });
+  const owner = await db.one('SELECT user_id FROM applications WHERE id = ?', [applicationId]);
+  if (owner) await notifyUser(owner.user_id, 'Your season ticket application was rejected', [`Reason: ${reason}`, 'You can send a new application from the app.']);
   return { status: 'rejected' };
 }
 const rejectSchema = z.object({ reason: z.string().trim().min(3).max(500) });
@@ -192,7 +205,7 @@ async function listPassengers({ q, status } = {}) {
   }
   const rows = await db.query(
     `SELECT u.id, u.full_name, u.passenger_type, u.verification_status, u.phone, u.email, u.nic_last4, u.created_at,
-            i.name AS institution, g.employment_status
+            u.is_disabled, i.name AS institution, g.employment_status
        FROM users u
        LEFT JOIN gov_profiles g ON g.user_id = u.id
        LEFT JOIN institutions i ON i.id = g.institution_id
@@ -201,7 +214,7 @@ async function listPassengers({ q, status } = {}) {
   return rows.map((r) => ({
     id: r.id, fullName: r.full_name, passengerType: r.passenger_type, verificationStatus: r.verification_status,
     phone: r.phone, email: r.email, nicLast4: r.nic_last4, institution: r.institution || null,
-    employmentStatus: r.employment_status || null, createdAt: r.created_at,
+    employmentStatus: r.employment_status || null, isDisabled: !!r.is_disabled, createdAt: r.created_at,
   }));
 }
 
@@ -307,6 +320,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  getOfficerIdCardPath, createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
+  setInstitutionActive, getOfficerIdCardPath, createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
   listApplications, rejectApplication, createStation, createFare, createWindow, listWindows, listAudit,
 };

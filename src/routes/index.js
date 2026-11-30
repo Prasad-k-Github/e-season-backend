@@ -24,6 +24,7 @@ const passwordReset = require('../services/passwordReset');
 const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 const fares = require('../services/fares');
+const people = require('../services/adminPeople');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -256,6 +257,13 @@ router.get('/admin/staff/:id/id-card', adminOnly, h(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.sendFile(file);
 }));
+router.get('/admin/passengers/:id', adminOnly, h(async (req, res) => res.json(await people.getPassenger(req.params.id))));
+router.post('/admin/passengers/:id/active', adminOnly, h(async (req, res) => res.json(await people.setPassengerDisabled(req.staff, req.params.id, req.body))));
+router.patch('/admin/passengers/:id', adminOnly, h(async (req, res) => res.json(await people.updatePassengerContact(req.staff, req.params.id, req.body))));
+router.post('/admin/passengers/:id/password', adminOnly, h(async (req, res) => res.json(await people.setPassengerPassword(req.staff, req.params.id, req.body))));
+router.get('/admin/tickets', adminOnly, h(async (req, res) => res.json(await people.listTickets(req.query))));
+router.post('/admin/tickets/:id/cancel', adminOnly, h(async (req, res) => res.json(await people.cancelTicket(req.staff, req.params.id, req.body))));
+router.post('/admin/institutions/:id/active', adminOnly, h(async (req, res) => res.json(await admin.setInstitutionActive(req.staff, req.params.id, req.body))));
 router.get('/admin/institutions', adminOnly, h(async (req, res) => res.json(await admin.listInstitutions())));
 router.patch('/admin/institutions/:id', adminOnly, h(async (req, res) => res.json(await admin.updateInstitution(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions', adminOnly, h(async (req, res) => {

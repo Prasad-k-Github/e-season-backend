@@ -67,4 +67,18 @@ async function sendPasswordResetEmail(to, code, ttlMinutes) {
   });
 }
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, setTransport };
+// Mock mode keeps what would have been sent, so tests (and a demo) can see it. Nothing leaves the server.
+const outbox = [];
+
+/** A plain notification e-mail. Mock mode records it instead of sending. */
+async function sendPlainEmail({ to, subject, text }) {
+  if (config.email.provider === 'mock') {
+    outbox.push({ to, subject, text });
+    if (outbox.length > 50) outbox.shift();
+    console.log(`[mock e-mail] "${subject}" to ${String(to).replace(/^(.{2}).*(@.*)$/, '$1***$2')}`);
+    return;
+  }
+  await sendMail({ to, subject, text, html: `<p>${String(text).replace(/\n/g, '<br>')}</p>`, logLabel: 'notification' });
+}
+
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPlainEmail, outbox, setTransport };
