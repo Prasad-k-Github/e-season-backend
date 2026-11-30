@@ -594,10 +594,16 @@ test('admin: stations, fares and application windows (create + list)', async () 
 
 // ---------------------------------------------------------------- officer workflow
 
+function officerForm(fields, card = true) {
+  const form = new FormData();
+  const all = { password: 'Password#123', designation: 'Establishment Officer', phone: '0771230001', ...fields };
+  for (const [k, v] of Object.entries(all)) if (v !== undefined) form.append(k, v);
+  if (card) form.append('idCard', new Blob([JPEG], { type: 'image/jpeg' }), 'id.jpg');
+  return form;
+}
+
 test('officer registers herself, an admin must approve before she can log in', async () => {
-  const reg = (extra = {}) => api('POST', '/auth/staff/register-officer', {
-    json: { fullName: 'Kamala Fernando', email: 'Kamala@T.test', password: 'Password#123', institutionId: 'inst-edu', ...extra },
-  });
+  const reg = (extra = {}, card = true) => api('POST', '/auth/staff/register-officer', { form: officerForm({ fullName: 'Kamala Fernando', email: 'Kamala@T.test', institutionId: 'inst-edu', employeeNo: 'EDU-7001', ...extra }, card) });
   // e-mail check first: no code, wrong code, then the e-mailed code
   assert.equal((await reg({ code: undefined })).status, 400, 'a code is required');
   assert.equal((await reg({ code: '123456' })).status, 400, 'no code was asked for yet');
@@ -606,6 +612,9 @@ test('officer registers herself, an admin must approve before she can log in', a
   assert.equal(asked.status, 200, JSON.stringify(asked.data));
   assert.match(asked.data.devCode, /^\d{6}$/);
   const wrong = asked.data.devCode === '000000' ? '111111' : '000000';
+  assert.equal((await reg({ code: asked.data.devCode }, false)).data.error.code, 'id_card_required');
+  assert.equal((await reg({ code: asked.data.devCode, phone: '123' })).status, 400);
+  assert.equal((await reg({ code: asked.data.devCode, designation: undefined })).status, 400);
   const badCode = await reg({ code: wrong });
   assert.equal(badCode.status, 400);
   assert.equal(badCode.data.error.code, 'email_code_invalid');
@@ -627,11 +636,19 @@ test('officer registers herself, an admin must approve before she can log in', a
   const row = list.data.find((s) => s.email === 'kamala@t.test');
   assert.equal(row.approvalStatus, 'pending');
   assert.equal(row.institution, 'Ministry of Education');
+  assert.equal(row.designation, 'Establishment Officer');
+  assert.equal(row.employeeNo, 'EDU-7001');
+  assert.equal(row.phone, '+94771230001');
+  assert.equal(row.hasIdCard, true);
+  const card = await api('GET', `/admin/staff/${row.id}/id-card`, { token: state.admin });
+  assert.equal(card.status, 200);
+  assert.equal((await api('GET', `/admin/staff/${row.id}/id-card`, { token: state.edu })).status, 403, 'admin only');
 
   assert.equal((await api('POST', `/admin/staff/${row.id}/decision`, { token: state.edu, json: { decision: 'approved' } })).status, 403);
   assert.equal((await api('POST', `/admin/staff/${row.id}/decision`, { token: state.admin, json: { decision: 'rejected' } })).status, 400, 'reason needed');
   const rejected = await api('POST', `/admin/staff/${row.id}/decision`, { token: state.admin, json: { decision: 'rejected', reason: 'Not on our list' } });
   assert.equal(rejected.data.approvalStatus, 'rejected');
+  assert.equal((await api('GET', `/admin/staff/${row.id}/id-card`, { token: state.admin })).status, 404, 'photo deleted after the decision');
   const rej = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'Password#123' } });
   assert.equal(rej.data.error.code, 'registration_rejected');
   assert.match(rej.data.error.message, /Not on our list/);
@@ -960,7 +977,7 @@ test('staff forgot password and admin temporary password', async () => {
 test('officer sign-up e-mail code locks after too many wrong tries and a new code replaces the old one', async () => {
   const email = 'lock.officer@t.test';
   const ask = () => api('POST', '/auth/staff/register-officer/email-code', { json: { email } });
-  const body = (code) => ({ json: { fullName: 'Lock Officer', email, password: 'Password#123', institutionId: 'inst-edu', code } });
+  const body = (code) => ({ form: officerForm({ fullName: 'Lock Officer', email, institutionId: 'inst-edu', employeeNo: 'EDU-9002', code }) });
   const first = (await ask()).data.devCode;
   const second = (await ask()).data.devCode; // cooldown is 0 in tests; only the newest code counts
   const wrong = second === '999999' ? '888888' : '999999';
@@ -971,4 +988,22 @@ test('officer sign-up e-mail code locks after too many wrong tries and a new cod
   assert.equal(locked.data.error.code, 'email_code_locked');
   const fresh = (await ask()).data.devCode;
   assert.equal((await api('POST', '/auth/staff/register-officer', body(fresh))).status, 201);
+});
+
+test('officer details: own title and phone can be changed; the same ID number cannot be used twice at an institution', async () => {
+  const email = 'dup.officer@t.test';
+  const code = async (e) => (await api('POST', '/auth/staff/register-officer/email-code', { json: { email: e } })).data.devCode;
+  const send = async (e, employeeNo) => api('POST', '/auth/staff/register-officer', {
+    form: officerForm({ fullName: 'Dup Officer', email: e, institutionId: 'inst-edu', employeeNo, code: await code(e) }),
+  });
+  assert.equal((await send(email, 'EDU-5555')).status, 201);
+  const clash = await send('dup2.officer@t.test', 'EDU-5555');
+  assert.equal(clash.status, 409);
+  assert.equal(clash.data.error.code, 'duplicate_employee_no');
+
+  const upd = await api('PATCH', '/staff/me', { token: state.edu, json: { designation: 'Senior Officer', phone: '0712345678' } });
+  assert.equal(upd.status, 200, JSON.stringify(upd.data));
+  assert.equal(upd.data.designation, 'Senior Officer');
+  assert.equal(upd.data.phone, '+94712345678');
+  assert.equal((await api('PATCH', '/staff/me', { token: state.edu, json: { phone: 'abc' } })).status, 400);
 });

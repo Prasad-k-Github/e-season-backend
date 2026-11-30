@@ -10,7 +10,7 @@ const { getPublicKeyPem } = require('../utils/ticketToken');
 const {
   requireUser, requireRegistration, optionalRegistration, requireStaff,
 } = require('../middleware/auth');
-const { registrationFiles, pickDocs, removeUploaded } = require('../middleware/upload');
+const { registrationFiles, officerFiles, pickDocs, removeUploaded } = require('../middleware/upload');
 
 const otp = require('../services/otp');
 const emailVerification = require('../services/emailVerification');
@@ -108,9 +108,18 @@ router.post('/auth/staff/password/reset', limiter(15, 20), h(async (req, res) =>
 router.post('/auth/staff/register-officer/email-code', limiter(60, 10), h(async (req, res) => {
   res.json(await require('../services/officerSignupEmail').requestCode(req.body.email));
 }));
-router.post('/auth/staff/register-officer', limiter(60, 10), h(async (req, res) => {
-  res.status(201).json(await staffSvc.registerOfficer(req.body));
+router.post('/auth/staff/register-officer', limiter(60, 10), (req, res, next) => {
+  officerFiles(req, res, (err) => { if (err) { removeUploaded(req); return next(err); } next(); });
+}, h(async (req, res) => {
+  const file = req.files && req.files.idCard && req.files.idCard[0];
+  try {
+    res.status(201).json(await staffSvc.registerOfficer(req.body, file));
+  } catch (err) {
+    removeUploaded(req); // nothing was saved, so the photo must not stay on disk
+    throw err;
+  }
 }));
+
 
 // ---------------------------------------------------------------- registration
 router.post('/register', requireRegistration, withUploads, h(async (req, res) => {
@@ -239,6 +248,11 @@ router.post('/staff/tickets/scan', requireStaff('station_staff', 'admin'), h(asy
 
 // ---------------------------------------------------------------- admin (system management only)
 const adminOnly = requireStaff('admin');
+router.get('/admin/staff/:id/id-card', adminOnly, h(async (req, res) => {
+  const file = await admin.getOfficerIdCardPath(req.staff, req.params.id);
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(file);
+}));
 router.get('/admin/institutions', adminOnly, h(async (req, res) => res.json(await admin.listInstitutions())));
 router.patch('/admin/institutions/:id', adminOnly, h(async (req, res) => res.json(await admin.updateInstitution(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions', adminOnly, h(async (req, res) => {

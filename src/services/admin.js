@@ -1,4 +1,7 @@
+const path = require('path');
 const bcrypt = require('bcryptjs');
+const config = require('../config');
+const { removeFile } = require('../middleware/upload');
 const { z } = require('zod');
 const db = require('../db');
 const { bad, conflict, notFound } = require('../utils/httpError');
@@ -78,20 +81,29 @@ async function createStaff(admin, body) {
 async function listStaff() {
   const rows = await db.query(
     `SELECT s.id, s.full_name, s.email, s.role, s.station_id, s.institution_id, s.is_active, s.approval_status,
-            s.rejection_reason, s.created_at, i.name AS institution
+            s.rejection_reason, s.created_at, s.designation, s.employee_no, s.phone, s.id_card_path, i.name AS institution
        FROM staff_users s LEFT JOIN institutions i ON i.id = s.institution_id ORDER BY s.created_at`);
   return rows.map((r) => ({
     id: r.id, fullName: r.full_name, email: r.email, role: r.role,
     stationId: r.station_id, institutionId: r.institution_id, institution: r.institution || null,
     isActive: !!r.is_active, approvalStatus: r.approval_status, rejectionReason: r.rejection_reason,
+    designation: r.designation || null, employeeNo: r.employee_no || null, phone: r.phone || null, hasIdCard: !!r.id_card_path,
     createdAt: r.created_at,
   }));
+}
+
+/** The officer's ID card photo, for the admin who is deciding. */
+async function getOfficerIdCardPath(admin, staffId) {
+  const row = await db.one("SELECT id_card_path FROM staff_users WHERE id = ? AND role = 'institution_officer'", [staffId]);
+  if (!row || !row.id_card_path) throw notFound('No ID card photo on file (it is deleted once the registration is decided)');
+  await audit({ staffId: admin.id, action: 'officer.id_card_viewed', entity: 'staff', entityId: staffId });
+  return path.join(config.uploadDir, path.basename(row.id_card_path));
 }
 
 /** Approve or reject an institution officer who registered themselves. */
 async function decideOfficer(admin, staffId, body) {
   const { decision, reason } = decisionSchema.parse(body);
-  const target = await db.one('SELECT id, role, approval_status FROM staff_users WHERE id = ?', [staffId]);
+  const target = await db.one('SELECT id, role, approval_status, id_card_path FROM staff_users WHERE id = ?', [staffId]);
   if (!target || target.role !== 'institution_officer') throw notFound('Officer not found');
   if (target.approval_status !== 'pending') {
     throw conflict(`This registration was already handled (status: ${target.approval_status})`, 'wrong_status');
@@ -102,6 +114,9 @@ async function decideOfficer(admin, staffId, body) {
       WHERE id = ? AND approval_status = 'pending'`,
     [approved ? 'approved' : 'rejected', approved ? 1 : 0, approved ? null : reason, staffId]);
   if (upd.affectedRows !== 1) throw conflict('This registration was already handled', 'wrong_status');
+  // The ID card photo is only needed for the decision: delete it now, like passenger NIC photos.
+  await db.execute('UPDATE staff_users SET id_card_path = NULL WHERE id = ?', [staffId]);
+  removeFile(target.id_card_path);
   await audit({ staffId: admin.id, action: `officer.${decision}`, entity: 'staff', entityId: staffId });
   return { approvalStatus: approved ? 'approved' : 'rejected' };
 }
@@ -292,6 +307,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
+  getOfficerIdCardPath, createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
   listApplications, rejectApplication, createStation, createFare, createWindow, listWindows, listAudit,
 };

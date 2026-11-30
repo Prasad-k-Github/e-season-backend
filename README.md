@@ -162,6 +162,7 @@ The phone number comes from the verified OTP, not from the form.
 - Upgrade an existing database with `npm run db:add-password-reset`.
 - Institutions can store an optional official number (gazette or Treasury reference). Upgrade an existing database with `npm run db:add-institution-ref`.
 - Officer self-sign-up needs an e-mailed 6-digit code (`POST /auth/staff/register-officer/email-code`, then `register-officer` with `code`). No migration needed.
+- Officers also give a job title, institutional ID number, phone and a photo of their institutional ID card (instead of a NIC). The photo is visible to admins only and is deleted when the registration is approved or rejected. Upgrade an existing database with `npm run db:add-officer-details`.
 
 ### Officer workflow
 

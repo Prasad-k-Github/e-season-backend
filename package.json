@@ -20,6 +20,7 @@
     "db:add-officer-workflow": "node scripts/add-officer-workflow.js",
     "db:add-password-reset": "node scripts/add-password-reset.js",
     "db:add-institution-ref": "node scripts/add-institution-ref.js",
+    "db:add-officer-details": "node scripts/add-officer-details.js",
     "keys": "node scripts/gen-keys.js",
     "test": "node --test \"test/**/*.test.js\""
   },

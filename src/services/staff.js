@@ -6,10 +6,11 @@ const config = require('../config');
 const { bad, conflict, forbidden, notFound, unauthorized } = require('../utils/httpError');
 const { nowSql } = require('../utils/time');
 const { newId } = require('../utils/crypto');
-const { removeFile } = require('../middleware/upload');
+const { removeFile, looksLikeImage } = require('../middleware/upload');
 const { signStaffToken } = require('../middleware/auth');
 const { audit } = require('./audit');
 const { isDuplicateError } = require('./registration');
+const { normalizePhone } = require('../utils/validators');
 const officerSignupEmail = require('./officerSignupEmail');
 
 // Compared against when the e-mail is unknown, so response time doesn't reveal valid accounts.
@@ -40,24 +41,38 @@ const registerOfficerSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
   password: z.string().min(8).max(128),
   institutionId: z.string().trim().min(1).max(36),
+  designation: z.string().trim().min(2, 'Enter your job title').max(150),
+  employeeNo: z.string().trim().min(1, 'Enter your institutional ID number').max(100),
+  phone: z.string().trim().min(1, 'Enter your phone number'),
   code: z.string().trim().min(1, 'Enter the code that was e-mailed to you').max(10),
 });
 
-/** An institution officer signs themselves up. The account stays unusable until an admin approves it. */
-async function registerOfficer(body) {
+/**
+ * An institution officer signs themselves up with their job title, institutional ID number and a photo of the
+ * ID card. The account stays unusable until an admin approves it. `file` is the multer file for the ID card.
+ */
+async function registerOfficer(body, file) {
   const d = registerOfficerSchema.parse(body);
+  const phone = normalizePhone(d.phone);
+  if (!phone) throw bad('Enter a valid Sri Lankan mobile number', 'bad_phone');
+  if (!file) throw bad('Upload a photo of your institutional ID card', 'id_card_required');
+  if (!looksLikeImage(file.path)) throw bad('The ID card must be a JPEG or PNG photo', 'bad_file_type');
   const inst = await db.one('SELECT id FROM institutions WHERE id = ? AND is_active = 1', [d.institutionId]);
   if (!inst) throw bad('Choose your institution from the list', 'bad_institution');
   if (await db.one('SELECT id FROM staff_users WHERE email = ?', [d.email])) throw conflict('A staff account with this e-mail already exists', 'duplicate');
+  if (await db.one('SELECT id FROM staff_users WHERE institution_id = ? AND employee_no = ?', [inst.id, d.employeeNo])) {
+    throw conflict('This ID number is already registered for that institution', 'duplicate_employee_no');
+  }
   const markUsed = await officerSignupEmail.checkCode(d.email, d.code); // the e-mail address must be proven first
   const id = newId();
   try {
     await db.execute(
-      `INSERT INTO staff_users (id, full_name, email, password_hash, role, institution_id, is_active, approval_status, created_at)
-       VALUES (?, ?, ?, ?, 'institution_officer', ?, 0, 'pending', ?)`,
-      [id, d.fullName, d.email, await bcrypt.hash(d.password, 10), inst.id, nowSql()]);
+      `INSERT INTO staff_users (id, full_name, email, password_hash, role, institution_id, is_active, approval_status,
+                                designation, employee_no, phone, id_card_path, created_at)
+       VALUES (?, ?, ?, ?, 'institution_officer', ?, 0, 'pending', ?, ?, ?, ?, ?)`,
+      [id, d.fullName, d.email, await bcrypt.hash(d.password, 10), inst.id, d.designation, d.employeeNo, phone, file.filename, nowSql()]);
   } catch (err) {
-    if (isDuplicateError(err)) throw conflict('A staff account with this e-mail already exists', 'duplicate');
+    if (isDuplicateError(err)) throw conflict('A staff account with this e-mail or ID number already exists', 'duplicate');
     throw err;
   }
   await markUsed();
@@ -70,6 +85,7 @@ async function getOwnAccount(staff) {
     ? await db.one('SELECT id, name FROM institutions WHERE id = ?', [staff.institution_id]) : null;
   return {
     id: staff.id, fullName: staff.full_name, email: staff.email, role: staff.role,
+    designation: staff.designation || null, employeeNo: staff.employee_no || null, phone: staff.phone || null,
     institution: inst ? { id: inst.id, name: inst.name } : null,
   };
 }
@@ -79,6 +95,8 @@ const ownAccountSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255).optional(),
   currentPassword: z.string().max(128).optional(),
   newPassword: z.string().min(8).max(128).optional(),
+  designation: z.string().trim().min(2).max(150).optional(),
+  phone: z.string().trim().max(30).optional(),
 });
 
 /** Staff update their own name, e-mail and password. The institution and role can only be changed by an admin. */
@@ -95,6 +113,12 @@ async function updateOwnAccount(staff, body) {
   if (d.fullName) { sets.push('full_name = ?'); params.push(d.fullName); }
   if (emailChanged) { sets.push('email = ?'); params.push(d.email); }
   if (d.newPassword) { sets.push('password_hash = ?'); params.push(await bcrypt.hash(d.newPassword, 10)); }
+  if (d.designation) { sets.push('designation = ?'); params.push(d.designation); }
+  if (d.phone) {
+    const phone = normalizePhone(d.phone);
+    if (!phone) throw bad('Enter a valid Sri Lankan mobile number', 'bad_phone');
+    sets.push('phone = ?'); params.push(phone);
+  }
   if (!sets.length) throw bad('Nothing to update', 'no_change');
   try {
     await db.execute(`UPDATE staff_users SET ${sets.join(', ')} WHERE id = ?`, [...params, staff.id]);

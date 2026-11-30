@@ -43,9 +43,14 @@ CREATE TABLE staff_users (
   is_active       TINYINT(1)   NOT NULL DEFAULT 1,
   approval_status ENUM('approved','pending','rejected') NOT NULL DEFAULT 'approved', -- officers who register themselves wait for an admin
   rejection_reason TEXT,
+  designation     VARCHAR(150) NULL,              -- officers: job title
+  employee_no     VARCHAR(100) NULL,              -- officers: institutional ID card / employee number
+  phone           VARCHAR(20)  NULL,              -- officers: contact number
+  id_card_path    VARCHAR(255) NULL,              -- officers: photo of the institutional ID card; deleted once an admin decides
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_staff_email (email),
+  UNIQUE KEY uq_staff_inst_empno (institution_id, employee_no),
   CONSTRAINT fk_staff_station     FOREIGN KEY (station_id)     REFERENCES stations(id),
   CONSTRAINT fk_staff_institution FOREIGN KEY (institution_id) REFERENCES institutions(id),
   CONSTRAINT chk_staff_officer_inst

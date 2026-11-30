@@ -31,6 +31,9 @@ const registrationFiles = upload.fields([
   { name: 'nicBack', maxCount: 1 },
 ]);
 
+// Institution officers upload one photo of their institutional ID card.
+const officerFiles = upload.fields([{ name: 'idCard', maxCount: 1 }]);
+
 /** Check the real file signature, not just the declared MIME type. */
 function looksLikeImage(filePath) {
   const fd = fs.openSync(filePath, 'r');
@@ -69,4 +72,4 @@ function removeUploaded(req) {
   allUploadedFiles(req).forEach((f) => removeFile(f.filename));
 }
 
-module.exports = { registrationFiles, looksLikeImage, pickDocs, removeFile, removeUploaded };
+module.exports = { registrationFiles, officerFiles, looksLikeImage, pickDocs, removeFile, removeUploaded };
