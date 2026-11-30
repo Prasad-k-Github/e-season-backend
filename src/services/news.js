@@ -21,6 +21,18 @@ const pick = (xml, tag) => {
   return m ? decode(m[1]).trim() : null;
 };
 
+const attr = (block, re) => { const m = block.match(re); return m ? decode(m[1]).trim() : null; };
+const isHttp = (u) => !!u && /^https?:\/\//i.test(u) && u.length <= 500;
+
+/** The picture an RSS item carries, if any: media:content / media:thumbnail / an image enclosure / an <img> in the text. */
+function feedImage(block) {
+  const found = attr(block, /<media:(?:content|thumbnail)\b[^>]*\burl=["']([^"']+)["']/i)
+    || attr(block, /<enclosure\b[^>]*\btype=["']image\/[^"']*["'][^>]*\burl=["']([^"']+)["']/i)
+    || attr(block, /<enclosure\b[^>]*\burl=["']([^"']+)["'][^>]*\btype=["']image\//i)
+    || attr(decode(block), /<img\b[^>]*\bsrc=["']([^"']+)["']/i);
+  return isHttp(found) ? found : null;
+}
+
 /** RSS 2.0 text -> [{title, link, source, publishedAt}], newest first. Items without a title or an http(s) link are dropped. */
 function parseFeed(xml) {
   const items = [];
@@ -38,10 +50,32 @@ function parseFeed(xml) {
       title = title.slice(0, dash);
     }
     const when = Date.parse(pick(block, 'pubDate') || '');
-    items.push({ title: title.slice(0, 200), link, source: source ? source.slice(0, 80) : null,
+    items.push({ title: title.slice(0, 200), link, source: source ? source.slice(0, 80) : null, image: feedImage(block),
       publishedAt: Number.isNaN(when) ? null : new Date(when).toISOString() });
   }
   return items.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '')).slice(0, MAX_ITEMS);
+}
+
+// Hosts we never fetch pages from (the feed is public, but be careful what the server is asked to open).
+const privateHost = (h) => /^(localhost|.*\.local|.*\.internal)$/i.test(h) || /^[\d.]+$/.test(h) || h.includes(':');
+
+/** For an item without a picture: open the article and read its og:image. Quietly gives up (null) on any problem. */
+async function pageImage(link) {
+  try {
+    const u = new URL(link);
+    if (privateHost(u.hostname)) return null;
+    const res = await fetcher(link, { signal: AbortSignal.timeout(3000), headers: { 'user-agent': 'e-season/1.0' } });
+    if (!res.ok) return null;
+    const html = String(await res.text()).slice(0, 200000);
+    const found = attr(html, /<meta\b[^>]*\bproperty=["']og:image["'][^>]*\bcontent=["']([^"']+)["']/i)
+      || attr(html, /<meta\b[^>]*\bcontent=["']([^"']+)["'][^>]*\bproperty=["']og:image["']/i);
+    return isHttp(found) ? found : null;
+  } catch { return null; }
+}
+
+async function withImages(items) {
+  await Promise.all(items.slice(0, 6).map(async (it) => { if (!it.image) it.image = await pageImage(it.link); }));
+  return items;
 }
 
 async function latest() {
@@ -49,7 +83,7 @@ async function latest() {
   try {
     const res = await fetcher(FEED_URL(), { signal: AbortSignal.timeout(8000), headers: { 'user-agent': 'e-season/1.0' } });
     if (!res.ok) throw new Error(`feed answered ${res.status}`);
-    cache = { at: Date.now(), items: parseFeed(await res.text()) };
+    cache = { at: Date.now(), items: await withImages(parseFeed(await res.text())) };
   } catch (err) {
     console.warn('news feed unavailable:', err.message);
     cache = { at: Date.now() - TTL_MS + 60 * 1000, items: cache.items }; // retry in a minute, keep serving the old list
