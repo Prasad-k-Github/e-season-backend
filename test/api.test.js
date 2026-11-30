@@ -1253,3 +1253,35 @@ test('timetable: import from CSV, search by route/date/time, sample flag', async
   const used = parseCsv(sample).slice(1).flatMap((r) => [r[0], r[1]]);
   assert.deepEqual([...new Set(used)].filter((n) => !seeded.has(n)), []);
 });
+
+test('announcements: admin writes them, passengers see only the ones running today (pinned first)', async () => {
+  const { todayLK, addDays } = require('../src/utils/time');
+  const today = todayLK();
+  const mk = (json) => api('POST', '/admin/announcements', { token: state.admin, json });
+  assert.equal((await mk({ title: 'Ab', body: 'x' })).status, 400, 'too short');
+  assert.equal((await mk({ title: 'Bad dates', body: 'Dates are wrong', startsOn: today, endsOn: addDays(today, -1) })).status, 400);
+  assert.equal((await api('POST', '/admin/announcements', { token: state.edu, json: { title: 'Nope nope', body: 'Not an admin' } })).status, 403);
+
+  const live = await mk({ title: 'Coastal line delays', body: 'Trains are 20 minutes late.' });
+  assert.equal(live.status, 201, JSON.stringify(live.data));
+  const pinned = await mk({ title: 'Poson special trains', body: 'Extra trains to Anuradhapura.', pinned: true });
+  await mk({ title: 'Future notice', body: 'Starts next week.', startsOn: addDays(today, 7) });
+  await mk({ title: 'Old notice', body: 'Already finished.', startsOn: addDays(today, -10), endsOn: addDays(today, -1) });
+
+  const pub = await api('GET', '/announcements');
+  assert.equal(pub.status, 200);
+  assert.deepEqual(pub.data.items.map((x) => x.title), ['Poson special trains', 'Coastal line delays']);
+  assert.equal(pub.data.items[0].pinned, true);
+
+  const all = await api('GET', '/admin/announcements', { token: state.admin });
+  assert.deepEqual(all.data.items.map((x) => x.state).sort(), ['ended', 'live', 'live', 'scheduled']);
+
+  const up = await api('PUT', `/admin/announcements/${live.data.id}`, { token: state.admin,
+    json: { title: 'Coastal line delays cleared', body: 'Back to normal.', endsOn: addDays(today, -1), startsOn: addDays(today, -3) } });
+  assert.equal(up.status, 200);
+  assert.deepEqual((await api('GET', '/announcements')).data.items.map((x) => x.title), ['Poson special trains']);
+
+  assert.equal((await api('DELETE', `/admin/announcements/${pinned.data.id}`, { token: state.admin })).status, 200);
+  assert.equal((await api('DELETE', `/admin/announcements/${pinned.data.id}`, { token: state.admin })).status, 404);
+  assert.equal((await api('GET', '/announcements')).data.items.length, 0);
+});

@@ -355,3 +355,17 @@ CREATE TABLE IF NOT EXISTS train_times (
   UNIQUE KEY uq_train_times (train_no, from_station_id, to_station_id),
   KEY idx_train_times_route (from_station_id, to_station_id, departs)
 ) ENGINE=InnoDB;
+
+-- ========== ANNOUNCEMENTS (written by admins, shown on the passenger app's home screen) ==========
+CREATE TABLE IF NOT EXISTS announcements (
+  id          CHAR(36)     NOT NULL,
+  title       VARCHAR(150) NOT NULL,
+  body        TEXT         NOT NULL,
+  pinned      TINYINT(1)   NOT NULL DEFAULT 0,
+  starts_on   DATE         NOT NULL,
+  ends_on     DATE         NULL,          -- NULL = until removed
+  created_by  CHAR(36)     NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_announcements_window (starts_on, ends_on)
+) ENGINE=InnoDB;

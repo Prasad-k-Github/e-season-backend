@@ -30,6 +30,7 @@ const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const reports = require('../services/reports');
 const news = require('../services/news');
+const announcements = require('../services/announcements');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -55,6 +56,10 @@ function withUploads(req, res, next) {
 // ---------------------------------------------------------------- public
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 
+router.get('/announcements', h(async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json(await announcements.listActive());
+}));
 router.get('/news', h(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   res.json(await news.latest());
@@ -314,6 +319,10 @@ router.post('/admin/stations', adminOnly, h(async (req, res) => {
 }));
 router.patch('/admin/stations/:id', adminOnly, h(async (req, res) => res.json(await admin.updateStation(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions/import', adminOnly, h(async (req, res) => res.json(await institutionImport.importInstitutions(req.staff, req.body))));
+router.get('/admin/announcements', adminOnly, h(async (req, res) => res.json(await announcements.listAll())));
+router.post('/admin/announcements', adminOnly, h(async (req, res) => res.status(201).json(await announcements.create(req.staff, req.body))));
+router.put('/admin/announcements/:id', adminOnly, h(async (req, res) => res.json(await announcements.update(req.staff, req.params.id, req.body))));
+router.delete('/admin/announcements/:id', adminOnly, h(async (req, res) => res.json(await announcements.remove(req.staff, req.params.id))));
 router.get('/admin/timetable', adminOnly, h(async (req, res) => res.json(await timetable.summary())));
 router.post('/admin/timetable/import', adminOnly, h(async (req, res) => res.json(await timetable.importTimetable(req.staff, req.body))));
 router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await fares.listFares(req.query))));
