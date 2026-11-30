@@ -11,6 +11,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node scripts/db-init.js",
+    "db:reset": "node scripts/db-reset.js",
+    "start:fresh": "node scripts/db-reset.js && node src/server.js",
     "db:seed": "node scripts/seed.js",
     "db:add-passenger-password": "node scripts/add-passenger-password.js",
     "db:add-email-verification": "node scripts/add-email-verification.js",
