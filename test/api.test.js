@@ -271,6 +271,13 @@ test('government flow: institution approves, then admin verifies', async () => {
 
   const queue = await api('GET', '/staff/users/pending', { token: state.station });
   assert.equal(queue.data.length, 2);
+  // the admin sees which institution officer approved the employee, and when
+  const govRow = queue.data.find((u) => u.id === gid);
+  assert.ok(govRow.institutionApprovedBy && govRow.institutionApprovedAt);
+  assert.equal(queue.data.find((u) => u.id !== gid).institutionApprovedBy, null);
+  // the officer can open the employee's photo and NIC images before deciding
+  const officerView = await api('GET', `/staff/users/${gid}`, { token: state.edu });
+  assert.deepEqual(officerView.data.documents.map((d) => d.type).sort(), ['nic_back', 'nic_front', 'photo']);
 });
 
 test('station staff can view documents; approval deletes the NIC images', async () => {

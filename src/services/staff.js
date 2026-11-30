@@ -149,13 +149,16 @@ const userRow = (r) => ({
   employeeNo: r.employee_no || null,
   designation: r.designation || null,
   submittedAt: r.created_at,
+  institutionApprovedBy: r.approved_by_name || null,
+  institutionApprovedAt: r.approved_at || null,
 });
 
 const USER_SELECT = `
   SELECT u.id, u.full_name, u.passenger_type, u.phone, u.nic_last4, u.verification_status, u.created_at,
-         g.employee_no, g.designation, g.institution_id, i.name AS institution
+         g.employee_no, g.designation, g.institution_id, g.approved_at, a.full_name AS approved_by_name, i.name AS institution
     FROM users u
     LEFT JOIN gov_profiles g ON g.user_id = u.id
+    LEFT JOIN staff_users a ON a.id = g.approved_by
     LEFT JOIN institutions i ON i.id = g.institution_id`;
 
 /** Work queue: officers see their institution's employees; station staff / admins see identity checks. */
