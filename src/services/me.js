@@ -117,4 +117,12 @@ async function deleteAccount(user) {
   files.forEach(removeFile);
 }
 
-module.exports = { getMe, resubmit, deleteAccount, publicUser };
+/** Passengers can change their own address. Phone, e-mail and name stay with the office. */
+async function updateProfile(user, body) {
+  const { z } = require('zod');
+  const b = z.object({ address: z.string().trim().min(3).max(500) }).parse(body);
+  await db.execute('UPDATE users SET address = ?, updated_at = ? WHERE id = ?', [b.address, nowSql(), user.id]);
+  return { address: b.address };
+}
+
+module.exports = { updateProfile, getMe, resubmit, deleteAccount, publicUser };

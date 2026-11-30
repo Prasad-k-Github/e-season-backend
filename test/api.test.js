@@ -1054,6 +1054,10 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   assert.equal((await api('GET', '/notifications', { token: tok })).data.unread, 0);
   assert.equal((await api('GET', '/notifications')).status, 401);
 
+  assert.equal((await api('PATCH', '/me', { token: tok, json: { address: 'x' } })).status, 400);
+  assert.equal((await api('PATCH', '/me', { token: tok, json: { address: '12 Galle Road, Colombo' } })).status, 200);
+  assert.equal((await api('GET', '/me', { token: tok })).data.address, '12 Galle Road, Colombo');
+
   // switch off: needs a reason, blocks login and the existing token, e-mails, and can be undone
   assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: true } })).status, 400);
   outbox.length = 0;

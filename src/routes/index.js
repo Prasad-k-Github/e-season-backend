@@ -156,6 +156,7 @@ router.post('/register', requireRegistration, withUploads, h(async (req, res) =>
 // ---------------------------------------------------------------- passenger
 router.get('/me', requireUser, h(async (req, res) => res.json(await me.getMe(req.user))));
 
+router.patch('/me', requireUser, h(async (req, res) => res.json(await me.updateProfile(req.user, req.body))));
 router.put('/me/password', requireUser, h(async (req, res) => {
   res.json(await passengerAuth.changePassword(req.user, req.body));
 }));
