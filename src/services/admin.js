@@ -17,22 +17,32 @@ async function insertOrConflict(fn, message) {
 }
 
 // ----- institutions -----
-const institutionSchema = z.object({ name: z.string().trim().min(3).max(255) });
+const refField = z.string().trim().max(100).optional().transform((v) => v || null);
+const institutionSchema = z.object({ name: z.string().trim().min(3).max(255), officialRef: refField });
 
 async function createInstitution(admin, body) {
-  const { name } = institutionSchema.parse(body);
+  const { name, officialRef } = institutionSchema.parse(body);
   const id = newId();
   const code = `ORG-${randomToken(4).toUpperCase()}`;
   await insertOrConflict(() => db.execute(
-    'INSERT INTO institutions (id, name, org_auth_code, is_active, registered_at) VALUES (?, ?, ?, 1, ?)',
-    [id, name, code, nowSql()]), 'An institution with this name already exists');
+    'INSERT INTO institutions (id, name, org_auth_code, official_ref, is_active, registered_at) VALUES (?, ?, ?, ?, 1, ?)',
+    [id, name, code, officialRef, nowSql()]), 'An institution with this name or official number already exists');
   await audit({ staffId: admin.id, action: 'institution.created', entity: 'institution', entityId: id });
-  return { id, name, orgAuthCode: code }; // shown to the admin so they can hand it to the institution
+  return { id, name, officialRef, orgAuthCode: code }; // shown to the admin so they can hand it to the institution
+}
+
+async function updateInstitution(admin, id, body) {
+  const d = z.object({ officialRef: refField }).parse(body);
+  if (!(await db.one('SELECT id FROM institutions WHERE id = ?', [id]))) throw notFound('Institution not found');
+  await insertOrConflict(() => db.execute('UPDATE institutions SET official_ref = ? WHERE id = ?', [d.officialRef, id]),
+    'Another institution already has this official number');
+  await audit({ staffId: admin.id, action: 'institution.updated', entity: 'institution', entityId: id });
+  return { id, officialRef: d.officialRef };
 }
 
 async function listInstitutions() {
-  const rows = await db.query('SELECT id, name, org_auth_code, is_active FROM institutions ORDER BY name');
-  return rows.map((r) => ({ id: r.id, name: r.name, orgAuthCode: r.org_auth_code, isActive: !!r.is_active }));
+  const rows = await db.query('SELECT id, name, org_auth_code, official_ref, is_active FROM institutions ORDER BY name');
+  return rows.map((r) => ({ id: r.id, name: r.name, orgAuthCode: r.org_auth_code, officialRef: r.official_ref, isActive: !!r.is_active }));
 }
 
 // ----- staff -----
@@ -282,6 +292,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
+  createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
   listApplications, rejectApplication, createStation, createFare, createWindow, listWindows, listAudit,
 };

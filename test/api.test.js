@@ -439,6 +439,18 @@ test('admin: manage institutions and staff', async () => {
   assert.match(inst.data.orgAuthCode, /^ORG-[0-9A-F]{8}$/);
   assert.equal((await api('POST', '/admin/institutions', { token: state.admin, json: { name: 'Ministry of Finance' } })).status, 409);
 
+  // official number: optional, unique, editable
+  const withRef = await api('POST', '/admin/institutions', { token: state.admin, json: { name: 'Department of Pensions', officialRef: 'GZ-2024-01' } });
+  assert.equal(withRef.status, 201);
+  assert.equal(withRef.data.officialRef, 'GZ-2024-01');
+  assert.equal((await api('POST', '/admin/institutions', { token: state.admin, json: { name: 'Another Dept', officialRef: 'GZ-2024-01' } })).status, 409);
+  assert.equal((await api('PATCH', `/admin/institutions/${inst.data.id}`, { token: state.admin, json: { officialRef: 'GZ-2024-01' } })).status, 409);
+  assert.equal((await api('PATCH', `/admin/institutions/${inst.data.id}`, { token: state.admin, json: { officialRef: ' T-230 ' } })).status, 200);
+  const listed = (await api('GET', '/admin/institutions', { token: state.admin })).data;
+  assert.equal(listed.find((i) => i.id === inst.data.id).officialRef, 'T-230');
+  assert.equal(listed.find((i) => i.id === withRef.data.id).officialRef, 'GZ-2024-01');
+  assert.equal((await api('PATCH', '/admin/institutions/nope', { token: state.admin, json: { officialRef: 'x' } })).status, 404);
+
   const noInst = await api('POST', '/admin/staff', {
     token: state.admin, json: { fullName: 'New Officer', email: 'new@t.test', password: 'Password#123', role: 'institution_officer' },
   });

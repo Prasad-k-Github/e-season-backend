@@ -160,6 +160,7 @@ The phone number comes from the verified OTP, not from the form.
   (accounts without one cannot reset by e-mail). Existing tokens stay valid until they expire.
 - **Admin sets a temporary password** for any staff account: `POST /admin/staff/:id/password {newPassword}`.
 - Upgrade an existing database with `npm run db:add-password-reset`.
+- Institutions can store an optional official number (gazette or Treasury reference). Upgrade an existing database with `npm run db:add-institution-ref`.
 
 ### Officer workflow
 

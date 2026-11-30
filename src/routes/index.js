@@ -237,6 +237,7 @@ router.post('/staff/tickets/scan', requireStaff('station_staff', 'admin'), h(asy
 // ---------------------------------------------------------------- admin (system management only)
 const adminOnly = requireStaff('admin');
 router.get('/admin/institutions', adminOnly, h(async (req, res) => res.json(await admin.listInstitutions())));
+router.patch('/admin/institutions/:id', adminOnly, h(async (req, res) => res.json(await admin.updateInstitution(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createInstitution(req.staff, req.body));
 }));

@@ -12,11 +12,13 @@ CREATE TABLE institutions (
   id             CHAR(36)     NOT NULL DEFAULT (UUID()),
   name           VARCHAR(255) NOT NULL,
   org_auth_code  VARCHAR(100) NOT NULL,   -- Organisation Authentication Code (hash in production)
+  official_ref   VARCHAR(100) NULL,       -- official number, e.g. gazette or Treasury reference (optional)
   is_active      TINYINT(1)   NOT NULL DEFAULT 1,
   registered_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_institutions_name (name),
-  UNIQUE KEY uq_institutions_code (org_auth_code)
+  UNIQUE KEY uq_institutions_code (org_auth_code),
+  UNIQUE KEY uq_institutions_ref (official_ref)
 ) ENGINE=InnoDB;
 
 -- ========== STATIONS ==========
