@@ -29,6 +29,7 @@ const timetable = require('../services/timetable');
 const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const reports = require('../services/reports');
+const news = require('../services/news');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -54,6 +55,10 @@ function withUploads(req, res, next) {
 // ---------------------------------------------------------------- public
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 
+router.get('/news', h(async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json(await news.latest());
+}));
 router.get('/stations', h(async (req, res) => {
   const rows = await db.query('SELECT id, name, line, has_seat_reservation FROM stations ORDER BY name');
   res.json(rows.map((s) => ({ id: s.id, name: s.name, line: s.line, hasSeatReservation: !!s.has_seat_reservation })));
