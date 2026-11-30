@@ -1046,6 +1046,14 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   const paid = await api('POST', `/applications/${app.data.id}/pay`, { token: tok, json: {} });
   assert.equal(paid.status, 201);
 
+  // in-app notifications: the verification decision above was saved for the passenger
+  const inbox = await api('GET', '/notifications', { token: tok });
+  assert.equal(inbox.status, 200);
+  assert.ok(inbox.data.unread >= 1 && inbox.data.items.some((n) => /verified/i.test(n.title)));
+  assert.equal((await api('POST', '/notifications/read', { token: tok, json: {} })).status, 200);
+  assert.equal((await api('GET', '/notifications', { token: tok })).data.unread, 0);
+  assert.equal((await api('GET', '/notifications')).status, 401);
+
   // switch off: needs a reason, blocks login and the existing token, e-mails, and can be undone
   assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: true } })).status, 400);
   outbox.length = 0;

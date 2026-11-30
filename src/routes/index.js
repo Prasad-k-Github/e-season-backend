@@ -25,6 +25,7 @@ const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 const fares = require('../services/fares');
 const people = require('../services/adminPeople');
+const notifications = require('../services/notify');
 const reports = require('../services/reports');
 
 const router = express.Router();
@@ -201,6 +202,8 @@ router.post('/applications/:id/pay', requireUser, h(async (req, res) => {
   res.status(result.paid ? 201 : 402).json(result);
 }));
 
+router.get('/notifications', requireUser, h(async (req, res) => res.json(await notifications.listMine(req.user))));
+router.post('/notifications/read', requireUser, h(async (req, res) => res.json(await notifications.markAllRead(req.user))));
 router.get('/payments', requireUser, h(async (req, res) => res.json(await tickets.listPayments(req.user))));
 router.get('/tickets', requireUser, h(async (req, res) => res.json(await tickets.listMine(req.user))));
 router.get('/tickets/:id', requireUser, h(async (req, res) => res.json(await tickets.getMine(req.user, req.params.id))));

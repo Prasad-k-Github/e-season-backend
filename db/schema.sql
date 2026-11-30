@@ -326,3 +326,15 @@ CREATE TABLE IF NOT EXISTS password_resets (
   PRIMARY KEY (id),
   KEY idx_pwreset_account (audience, account_id, created_at)
 ) ENGINE=InnoDB;
+
+-- ========== IN-APP NOTIFICATIONS (passengers) ==========
+CREATE TABLE IF NOT EXISTS notifications (
+  id          CHAR(36)     NOT NULL,
+  user_id     CHAR(36)     NOT NULL,
+  title       VARCHAR(255) NOT NULL,
+  body        TEXT         NOT NULL,
+  read_at     DATETIME     NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_notif_user (user_id, created_at)
+) ENGINE=InnoDB;

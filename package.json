@@ -22,6 +22,7 @@
     "db:add-institution-ref": "node scripts/add-institution-ref.js",
     "db:add-officer-details": "node scripts/add-officer-details.js",
     "db:add-admin-tools": "node scripts/add-admin-tools.js",
+    "db:add-notifications": "node scripts/add-notifications.js",
     "keys": "node scripts/gen-keys.js",
     "test": "node --test \"test/**/*.test.js\""
   },
