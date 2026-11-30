@@ -25,6 +25,7 @@ const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 const fares = require('../services/fares');
 const people = require('../services/adminPeople');
+const reports = require('../services/reports');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -292,6 +293,7 @@ router.post('/admin/applications/:id/reject', adminOnly, h(async (req, res) => {
 router.post('/admin/stations', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStation(req.staff, req.body));
 }));
+router.patch('/admin/stations/:id', adminOnly, h(async (req, res) => res.json(await admin.updateStation(req.staff, req.params.id, req.body))));
 router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await fares.listFares(req.query))));
 router.post('/admin/fares/import', adminOnly, h(async (req, res) => res.json(await fares.importFares(req.staff, req.body))));
 router.patch('/admin/fares/:id', adminOnly, h(async (req, res) => res.json(await fares.updateFare(req.staff, req.params.id, req.body))));
@@ -303,6 +305,11 @@ router.post('/admin/fares', adminOnly, h(async (req, res) => {
 router.post('/admin/application-windows', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createWindow(req.staff, req.body));
 }));
-router.get('/admin/audit', adminOnly, h(async (req, res) => res.json(await admin.listAudit(req.query.limit))));
+router.get('/admin/reports/summary', adminOnly, h(async (req, res) => res.json(await reports.summary(req.query))));
+router.get('/admin/reports/export.csv', adminOnly, h(async (req, res) => {
+  res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', 'attachment; filename="e-season-sales.csv"');
+  res.send(await reports.salesCsv(req.query));
+}));
+router.get('/admin/audit', adminOnly, h(async (req, res) => res.json(await admin.listAudit(req.query.limit, req.query))));
 
 module.exports = router;

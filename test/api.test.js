@@ -1108,3 +1108,33 @@ test('admin: switch an institution off and on; officer decisions and application
   assert.equal((await api('POST', `/admin/institutions/${inst.data.id}/active`, { token: state.edu, json: { isActive: true } })).status, 403);
   void outbox;
 });
+
+test('admin: reports, CSV export, audit filters, station edit', async () => {
+  const sum = await api('GET', '/admin/reports/summary', { token: state.admin });
+  assert.equal(sum.status, 200);
+  assert.ok(sum.data.payments >= 1 && sum.data.paidLkr > 0);
+  assert.equal(sum.data.netLkr, sum.data.paidLkr - sum.data.refundedLkr);
+  assert.ok(sum.data.refundedLkr >= 400, 'the cancelled ticket is counted as refunded');
+  assert.ok(sum.data.topRoutes.length >= 1);
+  assert.equal((await api('GET', '/admin/reports/summary?from=oops', { token: state.admin })).status, 400);
+  assert.equal((await api('GET', '/admin/reports/summary', { token: state.edu })).status, 403);
+  assert.equal((await api('GET', '/admin/reports/summary?from=2000-01-01&to=2000-01-02', { token: state.admin })).data.payments, 0);
+
+  const csv = await api('GET', '/admin/reports/export.csv', { token: state.admin });
+  assert.equal(csv.status, 200);
+  assert.match(csv.res.headers.get('content-type'), /text\/csv/);
+  assert.equal((await api('GET', '/admin/reports/export.csv', { token: state.edu })).status, 403);
+
+  const logs = await api('GET', '/admin/audit?action=ticket.cancelled', { token: state.admin });
+  assert.ok(logs.data.length >= 1 && logs.data.every((l) => l.action.includes('ticket.cancelled')));
+  assert.equal((await api('GET', '/admin/audit?entity=nothing', { token: state.admin })).data.length, 0);
+  assert.equal((await api('GET', '/admin/audit?from=2000-01-01&to=2000-01-02', { token: state.admin })).data.length, 0);
+
+  const st = await api('POST', '/admin/stations', { token: state.admin, json: { name: 'Edit Me Junction' } });
+  assert.equal((await api('PATCH', `/admin/stations/${st.data.id}`, { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('PATCH', `/admin/stations/${st.data.id}`, { token: state.admin, json: { name: 'Edited Junction', line: 'Main' } })).status, 200);
+  assert.ok((await api('GET', '/stations')).data.some((s) => s.name === 'Edited Junction' && s.line === 'Main'));
+  assert.equal((await api('PATCH', `/admin/stations/${st.data.id}`, { token: state.admin, json: { name: 'Edited Junction' } })).status === 200, true);
+  assert.equal((await api('PATCH', '/admin/stations/nope', { token: state.admin, json: { name: 'Zzz Town' } })).status, 404);
+  assert.equal((await api('PATCH', `/admin/stations/${st.data.id}`, { token: state.edu, json: { name: 'Nope Town' } })).status, 403);
+});

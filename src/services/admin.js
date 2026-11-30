@@ -263,6 +263,20 @@ async function createStation(admin, body) {
   return { id, name: d.name };
 }
 
+async function updateStation(admin, id, body) {
+  const d = stationSchema.partial().parse(body);
+  const sets = []; const params = [];
+  if (d.name !== undefined) { sets.push('name = ?'); params.push(d.name); }
+  if (d.line !== undefined) { sets.push('line = ?'); params.push(d.line || null); }
+  if (d.hasSeatReservation !== undefined) { sets.push('has_seat_reservation = ?'); params.push(d.hasSeatReservation ? 1 : 0); }
+  if (!sets.length) throw bad('Nothing to change', 'no_change');
+  const r = await insertOrConflict(() => db.execute(`UPDATE stations SET ${sets.join(', ')} WHERE id = ?`, [...params, id]),
+    'A station with this name already exists');
+  if (!r || !r.affectedRows) throw notFound('Station not found');
+  await audit({ staffId: admin.id, action: 'station.updated', entity: 'station', entityId: id });
+  return { id };
+}
+
 const fareSchema = z.object({
   fromStationId: z.string(),
   toStationId: z.string(),
@@ -308,11 +322,19 @@ async function listWindows() {
   return rows.map((r) => ({ id: r.id, monthFor: r.month_for, opensOn: r.opens_on, closesOn: r.closes_on }));
 }
 
-async function listAudit(limit = 50) {
+async function listAudit(limit = 50, filters = {}) {
   const n = Math.min(Math.max(Number(limit) || 50, 1), 200);
+  const where = []; const params = [];
+  const act = String(filters.action || '').trim().slice(0, 60).replace(/[%_]/g, '');
+  if (act) { where.push('action LIKE ?'); params.push(`%${act}%`); }
+  const ent = String(filters.entity || '').trim().slice(0, 40);
+  if (ent) { where.push('entity = ?'); params.push(ent); }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(filters.from || '')) { where.push('created_at >= ?'); params.push(`${filters.from} 00:00:00`); }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(filters.to || '')) { where.push('created_at <= ?'); params.push(`${filters.to} 23:59:59`); }
+  const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const rows = await db.query(
     `SELECT id, actor_user_id, actor_staff_id, action, entity, entity_id, created_at
-       FROM audit_logs ORDER BY id DESC LIMIT ${n}`);
+       FROM audit_logs ${w} ORDER BY id DESC LIMIT ${n}`, params);
   return rows.map((r) => ({
     id: Number(r.id), userId: r.actor_user_id, staffId: r.actor_staff_id, action: r.action,
     entity: r.entity, entityId: r.entity_id, createdAt: r.created_at,
@@ -321,5 +343,5 @@ async function listAudit(limit = 50) {
 
 module.exports = {
   setInstitutionActive, getOfficerIdCardPath, createInstitution, updateInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
-  listApplications, rejectApplication, createStation, createFare, createWindow, listWindows, listAudit,
+  listApplications, rejectApplication, createStation, updateStation, createFare, createWindow, listWindows, listAudit,
 };
