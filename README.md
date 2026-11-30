@@ -163,6 +163,7 @@ The phone number comes from the verified OTP, not from the form.
 - Institutions can store an optional official number (gazette or Treasury reference). Upgrade an existing database with `npm run db:add-institution-ref`.
 - Officer self-sign-up needs an e-mailed 6-digit code (`POST /auth/staff/register-officer/email-code`, then `register-officer` with `code`). No migration needed.
 - Officers also give a job title, institutional ID number, phone and a photo of their institutional ID card (instead of a NIC). The photo is visible to admins only and is deleted when the registration is approved or rejected. Upgrade an existing database with `npm run db:add-officer-details`.
+- Admin tools: switch a passenger off/on, fix phone or e-mail, set a temporary password, cancel a season ticket (payment marked refunded), switch an institution off/on. Passengers and officers get an e-mail when their request is decided (mock mode logs and keeps them in memory). Upgrade an existing database with `npm run db:add-admin-tools`.
 
 ### Officer workflow
 
