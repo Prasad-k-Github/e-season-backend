@@ -25,6 +25,7 @@ const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 const fares = require('../services/fares');
 const people = require('../services/adminPeople');
+const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const reports = require('../services/reports');
 
@@ -299,6 +300,7 @@ router.post('/admin/stations', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStation(req.staff, req.body));
 }));
 router.patch('/admin/stations/:id', adminOnly, h(async (req, res) => res.json(await admin.updateStation(req.staff, req.params.id, req.body))));
+router.post('/admin/institutions/import', adminOnly, h(async (req, res) => res.json(await institutionImport.importInstitutions(req.staff, req.body))));
 router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await fares.listFares(req.query))));
 router.post('/admin/fares/import', adminOnly, h(async (req, res) => res.json(await fares.importFares(req.staff, req.body))));
 router.patch('/admin/fares/:id', adminOnly, h(async (req, res) => res.json(await fares.updateFare(req.staff, req.params.id, req.body))));

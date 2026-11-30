@@ -1164,3 +1164,32 @@ test('admin: reports, CSV export, audit filters, station edit', async () => {
   assert.equal((await api('PATCH', '/admin/stations/nope', { token: state.admin, json: { name: 'Zzz Town' } })).status, 404);
   assert.equal((await api('PATCH', `/admin/stations/${st.data.id}`, { token: state.edu, json: { name: 'Nope Town' } })).status, 403);
 });
+
+test('admin: import institutions from CSV (no hard-coded list)', async () => {
+  const csv = 'Name,Official number\nDepartment of Testing,GOV-T-1\n"Ministry of Tests, Special",\nab,\nDepartment of Clash,GOV-T-1\n';
+  const r = await api('POST', '/admin/institutions/import', { token: state.admin, json: { csv } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.added, 2);
+  assert.equal(r.data.errors.length, 2, 'a too-short name and a duplicate official number are skipped');
+  const list = (await api('GET', '/admin/institutions', { token: state.admin })).data;
+  const t = list.find((i) => i.name === 'Department of Testing');
+  assert.equal(t.officialRef, 'GOV-T-1');
+  assert.ok(list.some((i) => i.name === 'Ministry of Tests, Special'));
+  assert.ok((await api('GET', '/institutions')).data.some((i) => i.name === 'Department of Testing'));
+
+  const again = await api('POST', '/admin/institutions/import', { token: state.admin, json: { csv: 'Name,Official number\nDepartment of Testing,\n\"Ministry of Tests, Special\",\n' } });
+  assert.equal(again.data.added, 0);
+  const upd = await api('POST', '/admin/institutions/import', { token: state.admin, json: { rows: [{ name: 'Ministry of Tests, Special', ref: 'GOV-T-2' }] } });
+  assert.equal(upd.data.updated, 1);
+
+  assert.equal((await api('POST', '/admin/institutions/import', { token: state.admin, json: { csv: 'Foo\nbar' } })).status, 400);
+  assert.equal((await api('POST', '/admin/institutions/import', { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('POST', '/admin/institutions/import', { token: state.edu, json: { csv } })).status, 403);
+
+  // the real sample file loads cleanly
+  const fs = require('node:fs');
+  const sample = fs.readFileSync(require('node:path').join(__dirname, '..', 'db', 'sample-institutions.csv'), 'utf8');
+  const big = await api('POST', '/admin/institutions/import', { token: state.admin, json: { csv: sample } });
+  assert.equal(big.data.errors.length, 0);
+  assert.ok(big.data.added > 100);
+});
