@@ -231,6 +231,11 @@ router.post('/admin/staff', adminOnly, h(async (req, res) => {
 router.post('/admin/staff/:id/decision', adminOnly, h(async (req, res) => {
   res.json(await admin.decideOfficer(req.staff, req.params.id, req.body));
 }));
+router.get('/admin/overview', adminOnly, h(async (req, res) => res.json(await admin.overview())));
+router.get('/admin/passengers', adminOnly, h(async (req, res) => res.json(await admin.listPassengers(req.query))));
+router.post('/admin/staff/:id/active', adminOnly, h(async (req, res) => {
+  res.json(await admin.setStaffActive(req.staff, req.params.id, req.body));
+}));
 router.get('/admin/applications', adminOnly, h(async (req, res) => res.json(await admin.listApplications(req.query.status))));
 router.post('/admin/applications/:id/reject', adminOnly, h(async (req, res) => {
   res.json(await admin.rejectApplication(req.staff, req.params.id, req.body));

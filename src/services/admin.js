@@ -135,6 +135,67 @@ async function rejectApplication(admin, applicationId, body) {
 }
 const rejectSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
+// ----- overview, passengers, enable/disable -----
+async function overview() {
+  const n = async (sql, params = []) => Number((await db.one(sql, params)).n);
+  return {
+    identityChecks: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'pending_verification' AND deleted_at IS NULL"),
+    waitingForOfficer: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'pending_institution_approval' AND deleted_at IS NULL"),
+    officerRegistrations: await n("SELECT COUNT(*) AS n FROM staff_users WHERE approval_status = 'pending'"),
+    employmentChanges: await n("SELECT COUNT(*) AS n FROM employment_changes WHERE status = 'pending'"),
+    passengers: await n('SELECT COUNT(*) AS n FROM users WHERE deleted_at IS NULL'),
+    verifiedPassengers: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'verified' AND deleted_at IS NULL"),
+    rejectedPassengers: await n("SELECT COUNT(*) AS n FROM users WHERE verification_status = 'rejected' AND deleted_at IS NULL"),
+    applicationsAwaitingPayment: await n("SELECT COUNT(*) AS n FROM applications WHERE status = 'approved_awaiting_payment'"),
+    activeTickets: await n("SELECT COUNT(*) AS n FROM season_tickets WHERE status = 'active'"),
+    staffAccounts: await n("SELECT COUNT(*) AS n FROM staff_users WHERE approval_status = 'approved'"),
+  };
+}
+
+const PASSENGER_STATUSES = ['pending_institution_approval', 'pending_verification', 'verified', 'rejected'];
+
+/** Search passengers by name, phone, e-mail or the last 4 digits of the NIC. Latest 100. */
+async function listPassengers({ q, status } = {}) {
+  const where = ['u.deleted_at IS NULL'];
+  const params = [];
+  if (status && PASSENGER_STATUSES.includes(String(status))) { where.push('u.verification_status = ?'); params.push(String(status)); }
+  const text = String(q || '').trim().slice(0, 100);
+  if (text) {
+    const like = `%${text.toLowerCase().replace(/[%_]/g, '')}%`;
+    where.push('(LOWER(u.full_name) LIKE ? OR u.phone LIKE ? OR LOWER(COALESCE(u.email, \'\')) LIKE ? OR u.nic_last4 = ?)');
+    params.push(like, like, like, text);
+  }
+  const rows = await db.query(
+    `SELECT u.id, u.full_name, u.passenger_type, u.verification_status, u.phone, u.email, u.nic_last4, u.created_at,
+            i.name AS institution, g.employment_status
+       FROM users u
+       LEFT JOIN gov_profiles g ON g.user_id = u.id
+       LEFT JOIN institutions i ON i.id = g.institution_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY u.created_at DESC LIMIT 100`, params);
+  return rows.map((r) => ({
+    id: r.id, fullName: r.full_name, passengerType: r.passenger_type, verificationStatus: r.verification_status,
+    phone: r.phone, email: r.email, nicLast4: r.nic_last4, institution: r.institution || null,
+    employmentStatus: r.employment_status || null, createdAt: r.created_at,
+  }));
+}
+
+const activeSchema = z.object({ isActive: z.boolean() });
+
+/** Turn a staff account off or on. Admins cannot switch themselves off. */
+async function setStaffActive(admin, staffId, body) {
+  const { isActive } = activeSchema.parse(body);
+  if (staffId === admin.id) throw conflict('You cannot disable your own account', 'self_disable');
+  const target = await db.one('SELECT id, approval_status FROM staff_users WHERE id = ?', [staffId]);
+  if (!target) throw notFound('Staff account not found');
+  if (target.approval_status !== 'approved') {
+    throw conflict('This account has not been approved yet', 'wrong_status');
+  }
+  await db.execute('UPDATE staff_users SET is_active = ? WHERE id = ?', [isActive ? 1 : 0, staffId]);
+  await audit({ staffId: admin.id, action: isActive ? 'staff.enabled' : 'staff.disabled', entity: 'staff', entityId: staffId });
+  return { isActive };
+}
+
 // ----- stations & fares -----
 const stationSchema = z.object({
   name: z.string().trim().min(2).max(150),
@@ -204,6 +265,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, listApplications, rejectApplication,
+  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, listApplications, rejectApplication,
   createStation, createFare, createWindow, listAudit,
 };

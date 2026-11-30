@@ -750,3 +750,38 @@ test('admin can see and stop applications', async () => {
   assert.equal(mine.data.status, 'rejected');
   assert.equal(mine.data.rejectionReason, 'Duplicate request');
 });
+
+test('admin overview, passenger search and disabling staff', async () => {
+  const o = await api('GET', '/admin/overview', { token: state.admin });
+  assert.equal(o.status, 200);
+  assert.ok(o.data.passengers >= 3);
+  assert.ok(o.data.verifiedPassengers >= 1);
+  assert.equal(typeof o.data.officerRegistrations, 'number');
+  assert.equal((await api('GET', '/admin/overview', { token: state.edu })).status, 403);
+
+  const all = await api('GET', '/admin/passengers', { token: state.admin });
+  assert.ok(all.data.length >= 3);
+  assert.equal(JSON.stringify(all.data).includes('nic_hash'), false);
+  const byName = await api('GET', '/admin/passengers?q=nimali', { token: state.admin });
+  assert.deepEqual(byName.data.map((p) => p.fullName), ['Nimali Silva']);
+  assert.equal(byName.data[0].institution, 'Ministry of Education');
+  const byNic = await api('GET', '/admin/passengers?q=5678', { token: state.admin });
+  assert.ok(byNic.data.some((p) => p.fullName === 'Nimali Silva'));
+  const verified = await api('GET', '/admin/passengers?status=verified', { token: state.admin });
+  assert.ok(verified.data.every((p) => p.verificationStatus === 'verified'));
+  assert.deepEqual((await api('GET', "/admin/passengers?q=%25", { token: state.admin })).status, 200, 'wildcards are not special');
+  assert.equal((await api('GET', '/admin/passengers', { token: state.station })).status, 403);
+
+  const staff = (await api('GET', '/admin/staff', { token: state.admin })).data;
+  const health = staff.find((s) => s.email === 'health@t.test');
+  const admin = staff.find((s) => s.email === 'admin@t.test');
+  assert.equal((await api('POST', `/admin/staff/${admin.id}/active`, { token: state.admin, json: { isActive: false } })).status, 409, 'not yourself');
+  assert.equal((await api('POST', `/admin/staff/${health.id}/active`, { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('POST', `/admin/staff/${health.id}/active`, { token: state.edu, json: { isActive: false } })).status, 403);
+  assert.equal((await api('POST', `/admin/staff/${health.id}/active`, { token: state.admin, json: { isActive: false } })).data.isActive, false);
+  assert.equal((await api('GET', '/staff/me', { token: state.health })).status, 401, 'the old token stops working');
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'health@t.test', password: 'Staff#12345' } })).status, 401);
+  assert.equal((await api('POST', `/admin/staff/${health.id}/active`, { token: state.admin, json: { isActive: true } })).data.isActive, true);
+  assert.equal((await api('GET', '/staff/me', { token: state.health })).status, 200);
+  assert.equal((await api('POST', '/admin/staff/nope/active', { token: state.admin, json: { isActive: true } })).status, 404);
+});

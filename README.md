@@ -147,7 +147,7 @@ The phone number comes from the verified OTP, not from the form.
 `decision` is `approved` or `rejected`. A reason is required when rejecting.
 
 **Admin**: `GET|POST /admin/institutions`, `GET|POST /admin/staff`, `POST /admin/staff/:id/decision {decision, reason?}` (approve a self-registered officer),
-`GET /admin/applications?status=`, `POST /admin/applications/:id/reject {reason}`, `POST /admin/stations`, `POST /admin/fares`,
+`GET /admin/overview`, `GET /admin/passengers?q=&status=`, `POST /admin/staff/:id/active {isActive}`, `GET /admin/applications?status=`, `POST /admin/applications/:id/reject {reason}`, `POST /admin/stations`, `POST /admin/fares`,
 `POST /admin/application-windows`, `GET /admin/audit`
 
 ### Officer workflow
