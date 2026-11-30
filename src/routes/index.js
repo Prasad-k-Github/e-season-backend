@@ -25,6 +25,7 @@ const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 const fares = require('../services/fares');
 const people = require('../services/adminPeople');
+const timetable = require('../services/timetable');
 const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const reports = require('../services/reports');
@@ -57,6 +58,8 @@ router.get('/stations', h(async (req, res) => {
   const rows = await db.query('SELECT id, name, line, has_seat_reservation FROM stations ORDER BY name');
   res.json(rows.map((s) => ({ id: s.id, name: s.name, line: s.line, hasSeatReservation: !!s.has_seat_reservation })));
 }));
+
+router.get('/timetable', h(async (req, res) => res.json(await timetable.search(req.query))));
 
 // Names only. The organisation code stays secret, so this is safe to show in the sign-up dropdown.
 router.get('/institutions', h(async (req, res) => {
@@ -301,6 +304,8 @@ router.post('/admin/stations', adminOnly, h(async (req, res) => {
 }));
 router.patch('/admin/stations/:id', adminOnly, h(async (req, res) => res.json(await admin.updateStation(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions/import', adminOnly, h(async (req, res) => res.json(await institutionImport.importInstitutions(req.staff, req.body))));
+router.get('/admin/timetable', adminOnly, h(async (req, res) => res.json(await timetable.summary())));
+router.post('/admin/timetable/import', adminOnly, h(async (req, res) => res.json(await timetable.importTimetable(req.staff, req.body))));
 router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await fares.listFares(req.query))));
 router.post('/admin/fares/import', adminOnly, h(async (req, res) => res.json(await fares.importFares(req.staff, req.body))));
 router.patch('/admin/fares/:id', adminOnly, h(async (req, res) => res.json(await fares.updateFare(req.staff, req.params.id, req.body))));

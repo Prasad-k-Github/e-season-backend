@@ -1,0 +1,775 @@
+From,To,Train no,Train name,Type,Departs,Arrives,Runs on,Source
+Colombo Fort,Bambalapitiya,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:06,Daily,sample
+Colombo Fort,Wellawatte,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:10,Daily,sample
+Colombo Fort,Dehiwala,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:14,Daily,sample
+Colombo Fort,Mount Lavinia,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:18,Daily,sample
+Colombo Fort,Moratuwa,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:27,Daily,sample
+Colombo Fort,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:38,Daily,sample
+Colombo Fort,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:00,06:55,Daily,sample
+Colombo Fort,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:00,07:15,Daily,sample
+Colombo Fort,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:00,07:45,Daily,sample
+Colombo Fort,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:00,08:05,Daily,sample
+Bambalapitiya,Wellawatte,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:10,Daily,sample
+Bambalapitiya,Dehiwala,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:14,Daily,sample
+Bambalapitiya,Mount Lavinia,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:18,Daily,sample
+Bambalapitiya,Moratuwa,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:27,Daily,sample
+Bambalapitiya,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:38,Daily,sample
+Bambalapitiya,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:06,06:55,Daily,sample
+Bambalapitiya,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:06,07:15,Daily,sample
+Bambalapitiya,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:06,07:45,Daily,sample
+Bambalapitiya,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:06,08:05,Daily,sample
+Wellawatte,Dehiwala,SC01D,Sample Coastal 1 (down),Commuter,06:10,06:14,Daily,sample
+Wellawatte,Mount Lavinia,SC01D,Sample Coastal 1 (down),Commuter,06:10,06:18,Daily,sample
+Wellawatte,Moratuwa,SC01D,Sample Coastal 1 (down),Commuter,06:10,06:27,Daily,sample
+Wellawatte,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:10,06:38,Daily,sample
+Wellawatte,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:10,06:55,Daily,sample
+Wellawatte,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:10,07:15,Daily,sample
+Wellawatte,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:10,07:45,Daily,sample
+Wellawatte,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:10,08:05,Daily,sample
+Dehiwala,Mount Lavinia,SC01D,Sample Coastal 1 (down),Commuter,06:14,06:18,Daily,sample
+Dehiwala,Moratuwa,SC01D,Sample Coastal 1 (down),Commuter,06:14,06:27,Daily,sample
+Dehiwala,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:14,06:38,Daily,sample
+Dehiwala,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:14,06:55,Daily,sample
+Dehiwala,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:14,07:15,Daily,sample
+Dehiwala,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:14,07:45,Daily,sample
+Dehiwala,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:14,08:05,Daily,sample
+Mount Lavinia,Moratuwa,SC01D,Sample Coastal 1 (down),Commuter,06:18,06:27,Daily,sample
+Mount Lavinia,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:18,06:38,Daily,sample
+Mount Lavinia,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:18,06:55,Daily,sample
+Mount Lavinia,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:18,07:15,Daily,sample
+Mount Lavinia,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:18,07:45,Daily,sample
+Mount Lavinia,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:18,08:05,Daily,sample
+Moratuwa,Panadura,SC01D,Sample Coastal 1 (down),Commuter,06:27,06:38,Daily,sample
+Moratuwa,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:27,06:55,Daily,sample
+Moratuwa,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:27,07:15,Daily,sample
+Moratuwa,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:27,07:45,Daily,sample
+Moratuwa,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:27,08:05,Daily,sample
+Panadura,Kalutara South,SC01D,Sample Coastal 1 (down),Commuter,06:38,06:55,Daily,sample
+Panadura,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:38,07:15,Daily,sample
+Panadura,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:38,07:45,Daily,sample
+Panadura,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:38,08:05,Daily,sample
+Kalutara South,Aluthgama,SC01D,Sample Coastal 1 (down),Commuter,06:55,07:15,Daily,sample
+Kalutara South,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,06:55,07:45,Daily,sample
+Kalutara South,Galle,SC01D,Sample Coastal 1 (down),Commuter,06:55,08:05,Daily,sample
+Aluthgama,Hikkaduwa,SC01D,Sample Coastal 1 (down),Commuter,07:15,07:45,Daily,sample
+Aluthgama,Galle,SC01D,Sample Coastal 1 (down),Commuter,07:15,08:05,Daily,sample
+Hikkaduwa,Galle,SC01D,Sample Coastal 1 (down),Commuter,07:45,08:05,Daily,sample
+Galle,Hikkaduwa,SC01U,Sample Coastal 1 (up),Commuter,06:00,06:20,Daily,sample
+Galle,Aluthgama,SC01U,Sample Coastal 1 (up),Commuter,06:00,06:50,Daily,sample
+Galle,Kalutara South,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:10,Daily,sample
+Galle,Panadura,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:27,Daily,sample
+Galle,Moratuwa,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:38,Daily,sample
+Galle,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:47,Daily,sample
+Galle,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:51,Daily,sample
+Galle,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:55,Daily,sample
+Galle,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,06:00,07:59,Daily,sample
+Galle,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,06:00,08:05,Daily,sample
+Hikkaduwa,Aluthgama,SC01U,Sample Coastal 1 (up),Commuter,06:20,06:50,Daily,sample
+Hikkaduwa,Kalutara South,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:10,Daily,sample
+Hikkaduwa,Panadura,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:27,Daily,sample
+Hikkaduwa,Moratuwa,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:38,Daily,sample
+Hikkaduwa,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:47,Daily,sample
+Hikkaduwa,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:51,Daily,sample
+Hikkaduwa,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:55,Daily,sample
+Hikkaduwa,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,06:20,07:59,Daily,sample
+Hikkaduwa,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,06:20,08:05,Daily,sample
+Aluthgama,Kalutara South,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:10,Daily,sample
+Aluthgama,Panadura,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:27,Daily,sample
+Aluthgama,Moratuwa,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:38,Daily,sample
+Aluthgama,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:47,Daily,sample
+Aluthgama,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:51,Daily,sample
+Aluthgama,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:55,Daily,sample
+Aluthgama,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,06:50,07:59,Daily,sample
+Aluthgama,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,06:50,08:05,Daily,sample
+Kalutara South,Panadura,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:27,Daily,sample
+Kalutara South,Moratuwa,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:38,Daily,sample
+Kalutara South,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:47,Daily,sample
+Kalutara South,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:51,Daily,sample
+Kalutara South,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:55,Daily,sample
+Kalutara South,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:10,07:59,Daily,sample
+Kalutara South,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:10,08:05,Daily,sample
+Panadura,Moratuwa,SC01U,Sample Coastal 1 (up),Commuter,07:27,07:38,Daily,sample
+Panadura,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,07:27,07:47,Daily,sample
+Panadura,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,07:27,07:51,Daily,sample
+Panadura,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,07:27,07:55,Daily,sample
+Panadura,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:27,07:59,Daily,sample
+Panadura,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:27,08:05,Daily,sample
+Moratuwa,Mount Lavinia,SC01U,Sample Coastal 1 (up),Commuter,07:38,07:47,Daily,sample
+Moratuwa,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,07:38,07:51,Daily,sample
+Moratuwa,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,07:38,07:55,Daily,sample
+Moratuwa,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:38,07:59,Daily,sample
+Moratuwa,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:38,08:05,Daily,sample
+Mount Lavinia,Dehiwala,SC01U,Sample Coastal 1 (up),Commuter,07:47,07:51,Daily,sample
+Mount Lavinia,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,07:47,07:55,Daily,sample
+Mount Lavinia,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:47,07:59,Daily,sample
+Mount Lavinia,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:47,08:05,Daily,sample
+Dehiwala,Wellawatte,SC01U,Sample Coastal 1 (up),Commuter,07:51,07:55,Daily,sample
+Dehiwala,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:51,07:59,Daily,sample
+Dehiwala,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:51,08:05,Daily,sample
+Wellawatte,Bambalapitiya,SC01U,Sample Coastal 1 (up),Commuter,07:55,07:59,Daily,sample
+Wellawatte,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:55,08:05,Daily,sample
+Bambalapitiya,Colombo Fort,SC01U,Sample Coastal 1 (up),Commuter,07:59,08:05,Daily,sample
+Colombo Fort,Bambalapitiya,SC02D,Sample Coastal 2 (down),Express,08:15,08:21,Daily,sample
+Colombo Fort,Wellawatte,SC02D,Sample Coastal 2 (down),Express,08:15,08:25,Daily,sample
+Colombo Fort,Dehiwala,SC02D,Sample Coastal 2 (down),Express,08:15,08:29,Daily,sample
+Colombo Fort,Mount Lavinia,SC02D,Sample Coastal 2 (down),Express,08:15,08:33,Daily,sample
+Colombo Fort,Moratuwa,SC02D,Sample Coastal 2 (down),Express,08:15,08:42,Daily,sample
+Colombo Fort,Panadura,SC02D,Sample Coastal 2 (down),Express,08:15,08:53,Daily,sample
+Colombo Fort,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:15,09:10,Daily,sample
+Colombo Fort,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:15,09:30,Daily,sample
+Colombo Fort,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:15,10:00,Daily,sample
+Colombo Fort,Galle,SC02D,Sample Coastal 2 (down),Express,08:15,10:20,Daily,sample
+Bambalapitiya,Wellawatte,SC02D,Sample Coastal 2 (down),Express,08:21,08:25,Daily,sample
+Bambalapitiya,Dehiwala,SC02D,Sample Coastal 2 (down),Express,08:21,08:29,Daily,sample
+Bambalapitiya,Mount Lavinia,SC02D,Sample Coastal 2 (down),Express,08:21,08:33,Daily,sample
+Bambalapitiya,Moratuwa,SC02D,Sample Coastal 2 (down),Express,08:21,08:42,Daily,sample
+Bambalapitiya,Panadura,SC02D,Sample Coastal 2 (down),Express,08:21,08:53,Daily,sample
+Bambalapitiya,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:21,09:10,Daily,sample
+Bambalapitiya,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:21,09:30,Daily,sample
+Bambalapitiya,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:21,10:00,Daily,sample
+Bambalapitiya,Galle,SC02D,Sample Coastal 2 (down),Express,08:21,10:20,Daily,sample
+Wellawatte,Dehiwala,SC02D,Sample Coastal 2 (down),Express,08:25,08:29,Daily,sample
+Wellawatte,Mount Lavinia,SC02D,Sample Coastal 2 (down),Express,08:25,08:33,Daily,sample
+Wellawatte,Moratuwa,SC02D,Sample Coastal 2 (down),Express,08:25,08:42,Daily,sample
+Wellawatte,Panadura,SC02D,Sample Coastal 2 (down),Express,08:25,08:53,Daily,sample
+Wellawatte,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:25,09:10,Daily,sample
+Wellawatte,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:25,09:30,Daily,sample
+Wellawatte,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:25,10:00,Daily,sample
+Wellawatte,Galle,SC02D,Sample Coastal 2 (down),Express,08:25,10:20,Daily,sample
+Dehiwala,Mount Lavinia,SC02D,Sample Coastal 2 (down),Express,08:29,08:33,Daily,sample
+Dehiwala,Moratuwa,SC02D,Sample Coastal 2 (down),Express,08:29,08:42,Daily,sample
+Dehiwala,Panadura,SC02D,Sample Coastal 2 (down),Express,08:29,08:53,Daily,sample
+Dehiwala,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:29,09:10,Daily,sample
+Dehiwala,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:29,09:30,Daily,sample
+Dehiwala,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:29,10:00,Daily,sample
+Dehiwala,Galle,SC02D,Sample Coastal 2 (down),Express,08:29,10:20,Daily,sample
+Mount Lavinia,Moratuwa,SC02D,Sample Coastal 2 (down),Express,08:33,08:42,Daily,sample
+Mount Lavinia,Panadura,SC02D,Sample Coastal 2 (down),Express,08:33,08:53,Daily,sample
+Mount Lavinia,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:33,09:10,Daily,sample
+Mount Lavinia,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:33,09:30,Daily,sample
+Mount Lavinia,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:33,10:00,Daily,sample
+Mount Lavinia,Galle,SC02D,Sample Coastal 2 (down),Express,08:33,10:20,Daily,sample
+Moratuwa,Panadura,SC02D,Sample Coastal 2 (down),Express,08:42,08:53,Daily,sample
+Moratuwa,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:42,09:10,Daily,sample
+Moratuwa,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:42,09:30,Daily,sample
+Moratuwa,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:42,10:00,Daily,sample
+Moratuwa,Galle,SC02D,Sample Coastal 2 (down),Express,08:42,10:20,Daily,sample
+Panadura,Kalutara South,SC02D,Sample Coastal 2 (down),Express,08:53,09:10,Daily,sample
+Panadura,Aluthgama,SC02D,Sample Coastal 2 (down),Express,08:53,09:30,Daily,sample
+Panadura,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,08:53,10:00,Daily,sample
+Panadura,Galle,SC02D,Sample Coastal 2 (down),Express,08:53,10:20,Daily,sample
+Kalutara South,Aluthgama,SC02D,Sample Coastal 2 (down),Express,09:10,09:30,Daily,sample
+Kalutara South,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,09:10,10:00,Daily,sample
+Kalutara South,Galle,SC02D,Sample Coastal 2 (down),Express,09:10,10:20,Daily,sample
+Aluthgama,Hikkaduwa,SC02D,Sample Coastal 2 (down),Express,09:30,10:00,Daily,sample
+Aluthgama,Galle,SC02D,Sample Coastal 2 (down),Express,09:30,10:20,Daily,sample
+Hikkaduwa,Galle,SC02D,Sample Coastal 2 (down),Express,10:00,10:20,Daily,sample
+Galle,Hikkaduwa,SC02U,Sample Coastal 2 (up),Express,08:15,08:35,Daily,sample
+Galle,Aluthgama,SC02U,Sample Coastal 2 (up),Express,08:15,09:05,Daily,sample
+Galle,Kalutara South,SC02U,Sample Coastal 2 (up),Express,08:15,09:25,Daily,sample
+Galle,Panadura,SC02U,Sample Coastal 2 (up),Express,08:15,09:42,Daily,sample
+Galle,Moratuwa,SC02U,Sample Coastal 2 (up),Express,08:15,09:53,Daily,sample
+Galle,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,08:15,10:02,Daily,sample
+Galle,Dehiwala,SC02U,Sample Coastal 2 (up),Express,08:15,10:06,Daily,sample
+Galle,Wellawatte,SC02U,Sample Coastal 2 (up),Express,08:15,10:10,Daily,sample
+Galle,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,08:15,10:14,Daily,sample
+Galle,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,08:15,10:20,Daily,sample
+Hikkaduwa,Aluthgama,SC02U,Sample Coastal 2 (up),Express,08:35,09:05,Daily,sample
+Hikkaduwa,Kalutara South,SC02U,Sample Coastal 2 (up),Express,08:35,09:25,Daily,sample
+Hikkaduwa,Panadura,SC02U,Sample Coastal 2 (up),Express,08:35,09:42,Daily,sample
+Hikkaduwa,Moratuwa,SC02U,Sample Coastal 2 (up),Express,08:35,09:53,Daily,sample
+Hikkaduwa,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,08:35,10:02,Daily,sample
+Hikkaduwa,Dehiwala,SC02U,Sample Coastal 2 (up),Express,08:35,10:06,Daily,sample
+Hikkaduwa,Wellawatte,SC02U,Sample Coastal 2 (up),Express,08:35,10:10,Daily,sample
+Hikkaduwa,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,08:35,10:14,Daily,sample
+Hikkaduwa,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,08:35,10:20,Daily,sample
+Aluthgama,Kalutara South,SC02U,Sample Coastal 2 (up),Express,09:05,09:25,Daily,sample
+Aluthgama,Panadura,SC02U,Sample Coastal 2 (up),Express,09:05,09:42,Daily,sample
+Aluthgama,Moratuwa,SC02U,Sample Coastal 2 (up),Express,09:05,09:53,Daily,sample
+Aluthgama,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,09:05,10:02,Daily,sample
+Aluthgama,Dehiwala,SC02U,Sample Coastal 2 (up),Express,09:05,10:06,Daily,sample
+Aluthgama,Wellawatte,SC02U,Sample Coastal 2 (up),Express,09:05,10:10,Daily,sample
+Aluthgama,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,09:05,10:14,Daily,sample
+Aluthgama,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,09:05,10:20,Daily,sample
+Kalutara South,Panadura,SC02U,Sample Coastal 2 (up),Express,09:25,09:42,Daily,sample
+Kalutara South,Moratuwa,SC02U,Sample Coastal 2 (up),Express,09:25,09:53,Daily,sample
+Kalutara South,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,09:25,10:02,Daily,sample
+Kalutara South,Dehiwala,SC02U,Sample Coastal 2 (up),Express,09:25,10:06,Daily,sample
+Kalutara South,Wellawatte,SC02U,Sample Coastal 2 (up),Express,09:25,10:10,Daily,sample
+Kalutara South,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,09:25,10:14,Daily,sample
+Kalutara South,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,09:25,10:20,Daily,sample
+Panadura,Moratuwa,SC02U,Sample Coastal 2 (up),Express,09:42,09:53,Daily,sample
+Panadura,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,09:42,10:02,Daily,sample
+Panadura,Dehiwala,SC02U,Sample Coastal 2 (up),Express,09:42,10:06,Daily,sample
+Panadura,Wellawatte,SC02U,Sample Coastal 2 (up),Express,09:42,10:10,Daily,sample
+Panadura,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,09:42,10:14,Daily,sample
+Panadura,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,09:42,10:20,Daily,sample
+Moratuwa,Mount Lavinia,SC02U,Sample Coastal 2 (up),Express,09:53,10:02,Daily,sample
+Moratuwa,Dehiwala,SC02U,Sample Coastal 2 (up),Express,09:53,10:06,Daily,sample
+Moratuwa,Wellawatte,SC02U,Sample Coastal 2 (up),Express,09:53,10:10,Daily,sample
+Moratuwa,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,09:53,10:14,Daily,sample
+Moratuwa,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,09:53,10:20,Daily,sample
+Mount Lavinia,Dehiwala,SC02U,Sample Coastal 2 (up),Express,10:02,10:06,Daily,sample
+Mount Lavinia,Wellawatte,SC02U,Sample Coastal 2 (up),Express,10:02,10:10,Daily,sample
+Mount Lavinia,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,10:02,10:14,Daily,sample
+Mount Lavinia,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,10:02,10:20,Daily,sample
+Dehiwala,Wellawatte,SC02U,Sample Coastal 2 (up),Express,10:06,10:10,Daily,sample
+Dehiwala,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,10:06,10:14,Daily,sample
+Dehiwala,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,10:06,10:20,Daily,sample
+Wellawatte,Bambalapitiya,SC02U,Sample Coastal 2 (up),Express,10:10,10:14,Daily,sample
+Wellawatte,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,10:10,10:20,Daily,sample
+Bambalapitiya,Colombo Fort,SC02U,Sample Coastal 2 (up),Express,10:14,10:20,Daily,sample
+Colombo Fort,Bambalapitiya,SC03D,Sample Coastal 3 (down),Commuter,12:30,12:36,Weekdays,sample
+Colombo Fort,Wellawatte,SC03D,Sample Coastal 3 (down),Commuter,12:30,12:40,Weekdays,sample
+Colombo Fort,Dehiwala,SC03D,Sample Coastal 3 (down),Commuter,12:30,12:44,Weekdays,sample
+Colombo Fort,Mount Lavinia,SC03D,Sample Coastal 3 (down),Commuter,12:30,12:48,Weekdays,sample
+Colombo Fort,Moratuwa,SC03D,Sample Coastal 3 (down),Commuter,12:30,12:57,Weekdays,sample
+Colombo Fort,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:30,13:08,Weekdays,sample
+Colombo Fort,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:30,13:25,Weekdays,sample
+Colombo Fort,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:30,13:45,Weekdays,sample
+Colombo Fort,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:30,14:15,Weekdays,sample
+Colombo Fort,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:30,14:35,Weekdays,sample
+Bambalapitiya,Wellawatte,SC03D,Sample Coastal 3 (down),Commuter,12:36,12:40,Weekdays,sample
+Bambalapitiya,Dehiwala,SC03D,Sample Coastal 3 (down),Commuter,12:36,12:44,Weekdays,sample
+Bambalapitiya,Mount Lavinia,SC03D,Sample Coastal 3 (down),Commuter,12:36,12:48,Weekdays,sample
+Bambalapitiya,Moratuwa,SC03D,Sample Coastal 3 (down),Commuter,12:36,12:57,Weekdays,sample
+Bambalapitiya,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:36,13:08,Weekdays,sample
+Bambalapitiya,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:36,13:25,Weekdays,sample
+Bambalapitiya,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:36,13:45,Weekdays,sample
+Bambalapitiya,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:36,14:15,Weekdays,sample
+Bambalapitiya,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:36,14:35,Weekdays,sample
+Wellawatte,Dehiwala,SC03D,Sample Coastal 3 (down),Commuter,12:40,12:44,Weekdays,sample
+Wellawatte,Mount Lavinia,SC03D,Sample Coastal 3 (down),Commuter,12:40,12:48,Weekdays,sample
+Wellawatte,Moratuwa,SC03D,Sample Coastal 3 (down),Commuter,12:40,12:57,Weekdays,sample
+Wellawatte,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:40,13:08,Weekdays,sample
+Wellawatte,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:40,13:25,Weekdays,sample
+Wellawatte,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:40,13:45,Weekdays,sample
+Wellawatte,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:40,14:15,Weekdays,sample
+Wellawatte,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:40,14:35,Weekdays,sample
+Dehiwala,Mount Lavinia,SC03D,Sample Coastal 3 (down),Commuter,12:44,12:48,Weekdays,sample
+Dehiwala,Moratuwa,SC03D,Sample Coastal 3 (down),Commuter,12:44,12:57,Weekdays,sample
+Dehiwala,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:44,13:08,Weekdays,sample
+Dehiwala,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:44,13:25,Weekdays,sample
+Dehiwala,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:44,13:45,Weekdays,sample
+Dehiwala,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:44,14:15,Weekdays,sample
+Dehiwala,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:44,14:35,Weekdays,sample
+Mount Lavinia,Moratuwa,SC03D,Sample Coastal 3 (down),Commuter,12:48,12:57,Weekdays,sample
+Mount Lavinia,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:48,13:08,Weekdays,sample
+Mount Lavinia,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:48,13:25,Weekdays,sample
+Mount Lavinia,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:48,13:45,Weekdays,sample
+Mount Lavinia,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:48,14:15,Weekdays,sample
+Mount Lavinia,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:48,14:35,Weekdays,sample
+Moratuwa,Panadura,SC03D,Sample Coastal 3 (down),Commuter,12:57,13:08,Weekdays,sample
+Moratuwa,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,12:57,13:25,Weekdays,sample
+Moratuwa,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,12:57,13:45,Weekdays,sample
+Moratuwa,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,12:57,14:15,Weekdays,sample
+Moratuwa,Galle,SC03D,Sample Coastal 3 (down),Commuter,12:57,14:35,Weekdays,sample
+Panadura,Kalutara South,SC03D,Sample Coastal 3 (down),Commuter,13:08,13:25,Weekdays,sample
+Panadura,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,13:08,13:45,Weekdays,sample
+Panadura,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,13:08,14:15,Weekdays,sample
+Panadura,Galle,SC03D,Sample Coastal 3 (down),Commuter,13:08,14:35,Weekdays,sample
+Kalutara South,Aluthgama,SC03D,Sample Coastal 3 (down),Commuter,13:25,13:45,Weekdays,sample
+Kalutara South,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,13:25,14:15,Weekdays,sample
+Kalutara South,Galle,SC03D,Sample Coastal 3 (down),Commuter,13:25,14:35,Weekdays,sample
+Aluthgama,Hikkaduwa,SC03D,Sample Coastal 3 (down),Commuter,13:45,14:15,Weekdays,sample
+Aluthgama,Galle,SC03D,Sample Coastal 3 (down),Commuter,13:45,14:35,Weekdays,sample
+Hikkaduwa,Galle,SC03D,Sample Coastal 3 (down),Commuter,14:15,14:35,Weekdays,sample
+Galle,Hikkaduwa,SC03U,Sample Coastal 3 (up),Commuter,12:30,12:50,Weekdays,sample
+Galle,Aluthgama,SC03U,Sample Coastal 3 (up),Commuter,12:30,13:20,Weekdays,sample
+Galle,Kalutara South,SC03U,Sample Coastal 3 (up),Commuter,12:30,13:40,Weekdays,sample
+Galle,Panadura,SC03U,Sample Coastal 3 (up),Commuter,12:30,13:57,Weekdays,sample
+Galle,Moratuwa,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:08,Weekdays,sample
+Galle,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:17,Weekdays,sample
+Galle,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:21,Weekdays,sample
+Galle,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:25,Weekdays,sample
+Galle,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:29,Weekdays,sample
+Galle,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,12:30,14:35,Weekdays,sample
+Hikkaduwa,Aluthgama,SC03U,Sample Coastal 3 (up),Commuter,12:50,13:20,Weekdays,sample
+Hikkaduwa,Kalutara South,SC03U,Sample Coastal 3 (up),Commuter,12:50,13:40,Weekdays,sample
+Hikkaduwa,Panadura,SC03U,Sample Coastal 3 (up),Commuter,12:50,13:57,Weekdays,sample
+Hikkaduwa,Moratuwa,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:08,Weekdays,sample
+Hikkaduwa,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:17,Weekdays,sample
+Hikkaduwa,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:21,Weekdays,sample
+Hikkaduwa,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:25,Weekdays,sample
+Hikkaduwa,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:29,Weekdays,sample
+Hikkaduwa,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,12:50,14:35,Weekdays,sample
+Aluthgama,Kalutara South,SC03U,Sample Coastal 3 (up),Commuter,13:20,13:40,Weekdays,sample
+Aluthgama,Panadura,SC03U,Sample Coastal 3 (up),Commuter,13:20,13:57,Weekdays,sample
+Aluthgama,Moratuwa,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:08,Weekdays,sample
+Aluthgama,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:17,Weekdays,sample
+Aluthgama,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:21,Weekdays,sample
+Aluthgama,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:25,Weekdays,sample
+Aluthgama,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:29,Weekdays,sample
+Aluthgama,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,13:20,14:35,Weekdays,sample
+Kalutara South,Panadura,SC03U,Sample Coastal 3 (up),Commuter,13:40,13:57,Weekdays,sample
+Kalutara South,Moratuwa,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:08,Weekdays,sample
+Kalutara South,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:17,Weekdays,sample
+Kalutara South,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:21,Weekdays,sample
+Kalutara South,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:25,Weekdays,sample
+Kalutara South,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:29,Weekdays,sample
+Kalutara South,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,13:40,14:35,Weekdays,sample
+Panadura,Moratuwa,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:08,Weekdays,sample
+Panadura,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:17,Weekdays,sample
+Panadura,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:21,Weekdays,sample
+Panadura,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:25,Weekdays,sample
+Panadura,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:29,Weekdays,sample
+Panadura,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,13:57,14:35,Weekdays,sample
+Moratuwa,Mount Lavinia,SC03U,Sample Coastal 3 (up),Commuter,14:08,14:17,Weekdays,sample
+Moratuwa,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,14:08,14:21,Weekdays,sample
+Moratuwa,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,14:08,14:25,Weekdays,sample
+Moratuwa,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,14:08,14:29,Weekdays,sample
+Moratuwa,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,14:08,14:35,Weekdays,sample
+Mount Lavinia,Dehiwala,SC03U,Sample Coastal 3 (up),Commuter,14:17,14:21,Weekdays,sample
+Mount Lavinia,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,14:17,14:25,Weekdays,sample
+Mount Lavinia,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,14:17,14:29,Weekdays,sample
+Mount Lavinia,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,14:17,14:35,Weekdays,sample
+Dehiwala,Wellawatte,SC03U,Sample Coastal 3 (up),Commuter,14:21,14:25,Weekdays,sample
+Dehiwala,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,14:21,14:29,Weekdays,sample
+Dehiwala,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,14:21,14:35,Weekdays,sample
+Wellawatte,Bambalapitiya,SC03U,Sample Coastal 3 (up),Commuter,14:25,14:29,Weekdays,sample
+Wellawatte,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,14:25,14:35,Weekdays,sample
+Bambalapitiya,Colombo Fort,SC03U,Sample Coastal 3 (up),Commuter,14:29,14:35,Weekdays,sample
+Colombo Fort,Bambalapitiya,SC04D,Sample Coastal 4 (down),Intercity,15:45,15:51,Daily,sample
+Colombo Fort,Wellawatte,SC04D,Sample Coastal 4 (down),Intercity,15:45,15:55,Daily,sample
+Colombo Fort,Dehiwala,SC04D,Sample Coastal 4 (down),Intercity,15:45,15:59,Daily,sample
+Colombo Fort,Mount Lavinia,SC04D,Sample Coastal 4 (down),Intercity,15:45,16:03,Daily,sample
+Colombo Fort,Moratuwa,SC04D,Sample Coastal 4 (down),Intercity,15:45,16:12,Daily,sample
+Colombo Fort,Panadura,SC04D,Sample Coastal 4 (down),Intercity,15:45,16:23,Daily,sample
+Colombo Fort,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,15:45,16:40,Daily,sample
+Colombo Fort,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,15:45,17:00,Daily,sample
+Colombo Fort,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,15:45,17:30,Daily,sample
+Colombo Fort,Galle,SC04D,Sample Coastal 4 (down),Intercity,15:45,17:50,Daily,sample
+Bambalapitiya,Wellawatte,SC04D,Sample Coastal 4 (down),Intercity,15:51,15:55,Daily,sample
+Bambalapitiya,Dehiwala,SC04D,Sample Coastal 4 (down),Intercity,15:51,15:59,Daily,sample
+Bambalapitiya,Mount Lavinia,SC04D,Sample Coastal 4 (down),Intercity,15:51,16:03,Daily,sample
+Bambalapitiya,Moratuwa,SC04D,Sample Coastal 4 (down),Intercity,15:51,16:12,Daily,sample
+Bambalapitiya,Panadura,SC04D,Sample Coastal 4 (down),Intercity,15:51,16:23,Daily,sample
+Bambalapitiya,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,15:51,16:40,Daily,sample
+Bambalapitiya,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,15:51,17:00,Daily,sample
+Bambalapitiya,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,15:51,17:30,Daily,sample
+Bambalapitiya,Galle,SC04D,Sample Coastal 4 (down),Intercity,15:51,17:50,Daily,sample
+Wellawatte,Dehiwala,SC04D,Sample Coastal 4 (down),Intercity,15:55,15:59,Daily,sample
+Wellawatte,Mount Lavinia,SC04D,Sample Coastal 4 (down),Intercity,15:55,16:03,Daily,sample
+Wellawatte,Moratuwa,SC04D,Sample Coastal 4 (down),Intercity,15:55,16:12,Daily,sample
+Wellawatte,Panadura,SC04D,Sample Coastal 4 (down),Intercity,15:55,16:23,Daily,sample
+Wellawatte,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,15:55,16:40,Daily,sample
+Wellawatte,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,15:55,17:00,Daily,sample
+Wellawatte,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,15:55,17:30,Daily,sample
+Wellawatte,Galle,SC04D,Sample Coastal 4 (down),Intercity,15:55,17:50,Daily,sample
+Dehiwala,Mount Lavinia,SC04D,Sample Coastal 4 (down),Intercity,15:59,16:03,Daily,sample
+Dehiwala,Moratuwa,SC04D,Sample Coastal 4 (down),Intercity,15:59,16:12,Daily,sample
+Dehiwala,Panadura,SC04D,Sample Coastal 4 (down),Intercity,15:59,16:23,Daily,sample
+Dehiwala,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,15:59,16:40,Daily,sample
+Dehiwala,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,15:59,17:00,Daily,sample
+Dehiwala,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,15:59,17:30,Daily,sample
+Dehiwala,Galle,SC04D,Sample Coastal 4 (down),Intercity,15:59,17:50,Daily,sample
+Mount Lavinia,Moratuwa,SC04D,Sample Coastal 4 (down),Intercity,16:03,16:12,Daily,sample
+Mount Lavinia,Panadura,SC04D,Sample Coastal 4 (down),Intercity,16:03,16:23,Daily,sample
+Mount Lavinia,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,16:03,16:40,Daily,sample
+Mount Lavinia,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,16:03,17:00,Daily,sample
+Mount Lavinia,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,16:03,17:30,Daily,sample
+Mount Lavinia,Galle,SC04D,Sample Coastal 4 (down),Intercity,16:03,17:50,Daily,sample
+Moratuwa,Panadura,SC04D,Sample Coastal 4 (down),Intercity,16:12,16:23,Daily,sample
+Moratuwa,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,16:12,16:40,Daily,sample
+Moratuwa,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,16:12,17:00,Daily,sample
+Moratuwa,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,16:12,17:30,Daily,sample
+Moratuwa,Galle,SC04D,Sample Coastal 4 (down),Intercity,16:12,17:50,Daily,sample
+Panadura,Kalutara South,SC04D,Sample Coastal 4 (down),Intercity,16:23,16:40,Daily,sample
+Panadura,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,16:23,17:00,Daily,sample
+Panadura,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,16:23,17:30,Daily,sample
+Panadura,Galle,SC04D,Sample Coastal 4 (down),Intercity,16:23,17:50,Daily,sample
+Kalutara South,Aluthgama,SC04D,Sample Coastal 4 (down),Intercity,16:40,17:00,Daily,sample
+Kalutara South,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,16:40,17:30,Daily,sample
+Kalutara South,Galle,SC04D,Sample Coastal 4 (down),Intercity,16:40,17:50,Daily,sample
+Aluthgama,Hikkaduwa,SC04D,Sample Coastal 4 (down),Intercity,17:00,17:30,Daily,sample
+Aluthgama,Galle,SC04D,Sample Coastal 4 (down),Intercity,17:00,17:50,Daily,sample
+Hikkaduwa,Galle,SC04D,Sample Coastal 4 (down),Intercity,17:30,17:50,Daily,sample
+Galle,Hikkaduwa,SC04U,Sample Coastal 4 (up),Intercity,15:45,16:05,Daily,sample
+Galle,Aluthgama,SC04U,Sample Coastal 4 (up),Intercity,15:45,16:35,Daily,sample
+Galle,Kalutara South,SC04U,Sample Coastal 4 (up),Intercity,15:45,16:55,Daily,sample
+Galle,Panadura,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:12,Daily,sample
+Galle,Moratuwa,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:23,Daily,sample
+Galle,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:32,Daily,sample
+Galle,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:36,Daily,sample
+Galle,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:40,Daily,sample
+Galle,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:44,Daily,sample
+Galle,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,15:45,17:50,Daily,sample
+Hikkaduwa,Aluthgama,SC04U,Sample Coastal 4 (up),Intercity,16:05,16:35,Daily,sample
+Hikkaduwa,Kalutara South,SC04U,Sample Coastal 4 (up),Intercity,16:05,16:55,Daily,sample
+Hikkaduwa,Panadura,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:12,Daily,sample
+Hikkaduwa,Moratuwa,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:23,Daily,sample
+Hikkaduwa,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:32,Daily,sample
+Hikkaduwa,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:36,Daily,sample
+Hikkaduwa,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:40,Daily,sample
+Hikkaduwa,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:44,Daily,sample
+Hikkaduwa,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,16:05,17:50,Daily,sample
+Aluthgama,Kalutara South,SC04U,Sample Coastal 4 (up),Intercity,16:35,16:55,Daily,sample
+Aluthgama,Panadura,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:12,Daily,sample
+Aluthgama,Moratuwa,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:23,Daily,sample
+Aluthgama,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:32,Daily,sample
+Aluthgama,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:36,Daily,sample
+Aluthgama,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:40,Daily,sample
+Aluthgama,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:44,Daily,sample
+Aluthgama,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,16:35,17:50,Daily,sample
+Kalutara South,Panadura,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:12,Daily,sample
+Kalutara South,Moratuwa,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:23,Daily,sample
+Kalutara South,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:32,Daily,sample
+Kalutara South,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:36,Daily,sample
+Kalutara South,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:40,Daily,sample
+Kalutara South,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:44,Daily,sample
+Kalutara South,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,16:55,17:50,Daily,sample
+Panadura,Moratuwa,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:23,Daily,sample
+Panadura,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:32,Daily,sample
+Panadura,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:36,Daily,sample
+Panadura,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:40,Daily,sample
+Panadura,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:44,Daily,sample
+Panadura,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:12,17:50,Daily,sample
+Moratuwa,Mount Lavinia,SC04U,Sample Coastal 4 (up),Intercity,17:23,17:32,Daily,sample
+Moratuwa,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,17:23,17:36,Daily,sample
+Moratuwa,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,17:23,17:40,Daily,sample
+Moratuwa,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,17:23,17:44,Daily,sample
+Moratuwa,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:23,17:50,Daily,sample
+Mount Lavinia,Dehiwala,SC04U,Sample Coastal 4 (up),Intercity,17:32,17:36,Daily,sample
+Mount Lavinia,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,17:32,17:40,Daily,sample
+Mount Lavinia,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,17:32,17:44,Daily,sample
+Mount Lavinia,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:32,17:50,Daily,sample
+Dehiwala,Wellawatte,SC04U,Sample Coastal 4 (up),Intercity,17:36,17:40,Daily,sample
+Dehiwala,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,17:36,17:44,Daily,sample
+Dehiwala,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:36,17:50,Daily,sample
+Wellawatte,Bambalapitiya,SC04U,Sample Coastal 4 (up),Intercity,17:40,17:44,Daily,sample
+Wellawatte,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:40,17:50,Daily,sample
+Bambalapitiya,Colombo Fort,SC04U,Sample Coastal 4 (up),Intercity,17:44,17:50,Daily,sample
+Colombo Fort,Bambalapitiya,SC05D,Sample Coastal 5 (down),Commuter,17:30,17:36,Weekdays,sample
+Colombo Fort,Wellawatte,SC05D,Sample Coastal 5 (down),Commuter,17:30,17:40,Weekdays,sample
+Colombo Fort,Dehiwala,SC05D,Sample Coastal 5 (down),Commuter,17:30,17:44,Weekdays,sample
+Colombo Fort,Mount Lavinia,SC05D,Sample Coastal 5 (down),Commuter,17:30,17:48,Weekdays,sample
+Colombo Fort,Moratuwa,SC05D,Sample Coastal 5 (down),Commuter,17:30,17:57,Weekdays,sample
+Colombo Fort,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:30,18:08,Weekdays,sample
+Colombo Fort,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:30,18:25,Weekdays,sample
+Colombo Fort,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:30,18:45,Weekdays,sample
+Colombo Fort,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:30,19:15,Weekdays,sample
+Colombo Fort,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:30,19:35,Weekdays,sample
+Bambalapitiya,Wellawatte,SC05D,Sample Coastal 5 (down),Commuter,17:36,17:40,Weekdays,sample
+Bambalapitiya,Dehiwala,SC05D,Sample Coastal 5 (down),Commuter,17:36,17:44,Weekdays,sample
+Bambalapitiya,Mount Lavinia,SC05D,Sample Coastal 5 (down),Commuter,17:36,17:48,Weekdays,sample
+Bambalapitiya,Moratuwa,SC05D,Sample Coastal 5 (down),Commuter,17:36,17:57,Weekdays,sample
+Bambalapitiya,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:36,18:08,Weekdays,sample
+Bambalapitiya,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:36,18:25,Weekdays,sample
+Bambalapitiya,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:36,18:45,Weekdays,sample
+Bambalapitiya,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:36,19:15,Weekdays,sample
+Bambalapitiya,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:36,19:35,Weekdays,sample
+Wellawatte,Dehiwala,SC05D,Sample Coastal 5 (down),Commuter,17:40,17:44,Weekdays,sample
+Wellawatte,Mount Lavinia,SC05D,Sample Coastal 5 (down),Commuter,17:40,17:48,Weekdays,sample
+Wellawatte,Moratuwa,SC05D,Sample Coastal 5 (down),Commuter,17:40,17:57,Weekdays,sample
+Wellawatte,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:40,18:08,Weekdays,sample
+Wellawatte,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:40,18:25,Weekdays,sample
+Wellawatte,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:40,18:45,Weekdays,sample
+Wellawatte,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:40,19:15,Weekdays,sample
+Wellawatte,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:40,19:35,Weekdays,sample
+Dehiwala,Mount Lavinia,SC05D,Sample Coastal 5 (down),Commuter,17:44,17:48,Weekdays,sample
+Dehiwala,Moratuwa,SC05D,Sample Coastal 5 (down),Commuter,17:44,17:57,Weekdays,sample
+Dehiwala,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:44,18:08,Weekdays,sample
+Dehiwala,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:44,18:25,Weekdays,sample
+Dehiwala,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:44,18:45,Weekdays,sample
+Dehiwala,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:44,19:15,Weekdays,sample
+Dehiwala,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:44,19:35,Weekdays,sample
+Mount Lavinia,Moratuwa,SC05D,Sample Coastal 5 (down),Commuter,17:48,17:57,Weekdays,sample
+Mount Lavinia,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:48,18:08,Weekdays,sample
+Mount Lavinia,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:48,18:25,Weekdays,sample
+Mount Lavinia,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:48,18:45,Weekdays,sample
+Mount Lavinia,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:48,19:15,Weekdays,sample
+Mount Lavinia,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:48,19:35,Weekdays,sample
+Moratuwa,Panadura,SC05D,Sample Coastal 5 (down),Commuter,17:57,18:08,Weekdays,sample
+Moratuwa,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,17:57,18:25,Weekdays,sample
+Moratuwa,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,17:57,18:45,Weekdays,sample
+Moratuwa,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,17:57,19:15,Weekdays,sample
+Moratuwa,Galle,SC05D,Sample Coastal 5 (down),Commuter,17:57,19:35,Weekdays,sample
+Panadura,Kalutara South,SC05D,Sample Coastal 5 (down),Commuter,18:08,18:25,Weekdays,sample
+Panadura,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,18:08,18:45,Weekdays,sample
+Panadura,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,18:08,19:15,Weekdays,sample
+Panadura,Galle,SC05D,Sample Coastal 5 (down),Commuter,18:08,19:35,Weekdays,sample
+Kalutara South,Aluthgama,SC05D,Sample Coastal 5 (down),Commuter,18:25,18:45,Weekdays,sample
+Kalutara South,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,18:25,19:15,Weekdays,sample
+Kalutara South,Galle,SC05D,Sample Coastal 5 (down),Commuter,18:25,19:35,Weekdays,sample
+Aluthgama,Hikkaduwa,SC05D,Sample Coastal 5 (down),Commuter,18:45,19:15,Weekdays,sample
+Aluthgama,Galle,SC05D,Sample Coastal 5 (down),Commuter,18:45,19:35,Weekdays,sample
+Hikkaduwa,Galle,SC05D,Sample Coastal 5 (down),Commuter,19:15,19:35,Weekdays,sample
+Galle,Hikkaduwa,SC05U,Sample Coastal 5 (up),Commuter,17:30,17:50,Weekdays,sample
+Galle,Aluthgama,SC05U,Sample Coastal 5 (up),Commuter,17:30,18:20,Weekdays,sample
+Galle,Kalutara South,SC05U,Sample Coastal 5 (up),Commuter,17:30,18:40,Weekdays,sample
+Galle,Panadura,SC05U,Sample Coastal 5 (up),Commuter,17:30,18:57,Weekdays,sample
+Galle,Moratuwa,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:08,Weekdays,sample
+Galle,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:17,Weekdays,sample
+Galle,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:21,Weekdays,sample
+Galle,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:25,Weekdays,sample
+Galle,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:29,Weekdays,sample
+Galle,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,17:30,19:35,Weekdays,sample
+Hikkaduwa,Aluthgama,SC05U,Sample Coastal 5 (up),Commuter,17:50,18:20,Weekdays,sample
+Hikkaduwa,Kalutara South,SC05U,Sample Coastal 5 (up),Commuter,17:50,18:40,Weekdays,sample
+Hikkaduwa,Panadura,SC05U,Sample Coastal 5 (up),Commuter,17:50,18:57,Weekdays,sample
+Hikkaduwa,Moratuwa,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:08,Weekdays,sample
+Hikkaduwa,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:17,Weekdays,sample
+Hikkaduwa,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:21,Weekdays,sample
+Hikkaduwa,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:25,Weekdays,sample
+Hikkaduwa,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:29,Weekdays,sample
+Hikkaduwa,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,17:50,19:35,Weekdays,sample
+Aluthgama,Kalutara South,SC05U,Sample Coastal 5 (up),Commuter,18:20,18:40,Weekdays,sample
+Aluthgama,Panadura,SC05U,Sample Coastal 5 (up),Commuter,18:20,18:57,Weekdays,sample
+Aluthgama,Moratuwa,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:08,Weekdays,sample
+Aluthgama,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:17,Weekdays,sample
+Aluthgama,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:21,Weekdays,sample
+Aluthgama,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:25,Weekdays,sample
+Aluthgama,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:29,Weekdays,sample
+Aluthgama,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,18:20,19:35,Weekdays,sample
+Kalutara South,Panadura,SC05U,Sample Coastal 5 (up),Commuter,18:40,18:57,Weekdays,sample
+Kalutara South,Moratuwa,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:08,Weekdays,sample
+Kalutara South,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:17,Weekdays,sample
+Kalutara South,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:21,Weekdays,sample
+Kalutara South,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:25,Weekdays,sample
+Kalutara South,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:29,Weekdays,sample
+Kalutara South,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,18:40,19:35,Weekdays,sample
+Panadura,Moratuwa,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:08,Weekdays,sample
+Panadura,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:17,Weekdays,sample
+Panadura,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:21,Weekdays,sample
+Panadura,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:25,Weekdays,sample
+Panadura,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:29,Weekdays,sample
+Panadura,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,18:57,19:35,Weekdays,sample
+Moratuwa,Mount Lavinia,SC05U,Sample Coastal 5 (up),Commuter,19:08,19:17,Weekdays,sample
+Moratuwa,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,19:08,19:21,Weekdays,sample
+Moratuwa,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,19:08,19:25,Weekdays,sample
+Moratuwa,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,19:08,19:29,Weekdays,sample
+Moratuwa,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,19:08,19:35,Weekdays,sample
+Mount Lavinia,Dehiwala,SC05U,Sample Coastal 5 (up),Commuter,19:17,19:21,Weekdays,sample
+Mount Lavinia,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,19:17,19:25,Weekdays,sample
+Mount Lavinia,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,19:17,19:29,Weekdays,sample
+Mount Lavinia,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,19:17,19:35,Weekdays,sample
+Dehiwala,Wellawatte,SC05U,Sample Coastal 5 (up),Commuter,19:21,19:25,Weekdays,sample
+Dehiwala,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,19:21,19:29,Weekdays,sample
+Dehiwala,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,19:21,19:35,Weekdays,sample
+Wellawatte,Bambalapitiya,SC05U,Sample Coastal 5 (up),Commuter,19:25,19:29,Weekdays,sample
+Wellawatte,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,19:25,19:35,Weekdays,sample
+Bambalapitiya,Colombo Fort,SC05U,Sample Coastal 5 (up),Commuter,19:29,19:35,Weekdays,sample
+Colombo Fort,Maradana,SM01D,Sample Main Line 1 (down),Intercity,05:45,05:52,Daily,sample
+Colombo Fort,Ragama,SM01D,Sample Main Line 1 (down),Intercity,05:45,06:10,Daily,sample
+Colombo Fort,Gampaha,SM01D,Sample Main Line 1 (down),Intercity,05:45,06:23,Daily,sample
+Colombo Fort,Veyangoda,SM01D,Sample Main Line 1 (down),Intercity,05:45,06:35,Daily,sample
+Colombo Fort,Polgahawela,SM01D,Sample Main Line 1 (down),Intercity,05:45,07:45,Daily,sample
+Colombo Fort,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,05:45,08:30,Daily,sample
+Colombo Fort,Kandy,SM01D,Sample Main Line 1 (down),Intercity,05:45,08:50,Daily,sample
+Maradana,Ragama,SM01D,Sample Main Line 1 (down),Intercity,05:52,06:10,Daily,sample
+Maradana,Gampaha,SM01D,Sample Main Line 1 (down),Intercity,05:52,06:23,Daily,sample
+Maradana,Veyangoda,SM01D,Sample Main Line 1 (down),Intercity,05:52,06:35,Daily,sample
+Maradana,Polgahawela,SM01D,Sample Main Line 1 (down),Intercity,05:52,07:45,Daily,sample
+Maradana,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,05:52,08:30,Daily,sample
+Maradana,Kandy,SM01D,Sample Main Line 1 (down),Intercity,05:52,08:50,Daily,sample
+Ragama,Gampaha,SM01D,Sample Main Line 1 (down),Intercity,06:10,06:23,Daily,sample
+Ragama,Veyangoda,SM01D,Sample Main Line 1 (down),Intercity,06:10,06:35,Daily,sample
+Ragama,Polgahawela,SM01D,Sample Main Line 1 (down),Intercity,06:10,07:45,Daily,sample
+Ragama,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,06:10,08:30,Daily,sample
+Ragama,Kandy,SM01D,Sample Main Line 1 (down),Intercity,06:10,08:50,Daily,sample
+Gampaha,Veyangoda,SM01D,Sample Main Line 1 (down),Intercity,06:23,06:35,Daily,sample
+Gampaha,Polgahawela,SM01D,Sample Main Line 1 (down),Intercity,06:23,07:45,Daily,sample
+Gampaha,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,06:23,08:30,Daily,sample
+Gampaha,Kandy,SM01D,Sample Main Line 1 (down),Intercity,06:23,08:50,Daily,sample
+Veyangoda,Polgahawela,SM01D,Sample Main Line 1 (down),Intercity,06:35,07:45,Daily,sample
+Veyangoda,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,06:35,08:30,Daily,sample
+Veyangoda,Kandy,SM01D,Sample Main Line 1 (down),Intercity,06:35,08:50,Daily,sample
+Polgahawela,Peradeniya,SM01D,Sample Main Line 1 (down),Intercity,07:45,08:30,Daily,sample
+Polgahawela,Kandy,SM01D,Sample Main Line 1 (down),Intercity,07:45,08:50,Daily,sample
+Peradeniya,Kandy,SM01D,Sample Main Line 1 (down),Intercity,08:30,08:50,Daily,sample
+Kandy,Peradeniya,SM01U,Sample Main Line 1 (up),Intercity,05:45,06:05,Daily,sample
+Kandy,Polgahawela,SM01U,Sample Main Line 1 (up),Intercity,05:45,06:50,Daily,sample
+Kandy,Veyangoda,SM01U,Sample Main Line 1 (up),Intercity,05:45,08:00,Daily,sample
+Kandy,Gampaha,SM01U,Sample Main Line 1 (up),Intercity,05:45,08:12,Daily,sample
+Kandy,Ragama,SM01U,Sample Main Line 1 (up),Intercity,05:45,08:25,Daily,sample
+Kandy,Maradana,SM01U,Sample Main Line 1 (up),Intercity,05:45,08:43,Daily,sample
+Kandy,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,05:45,08:50,Daily,sample
+Peradeniya,Polgahawela,SM01U,Sample Main Line 1 (up),Intercity,06:05,06:50,Daily,sample
+Peradeniya,Veyangoda,SM01U,Sample Main Line 1 (up),Intercity,06:05,08:00,Daily,sample
+Peradeniya,Gampaha,SM01U,Sample Main Line 1 (up),Intercity,06:05,08:12,Daily,sample
+Peradeniya,Ragama,SM01U,Sample Main Line 1 (up),Intercity,06:05,08:25,Daily,sample
+Peradeniya,Maradana,SM01U,Sample Main Line 1 (up),Intercity,06:05,08:43,Daily,sample
+Peradeniya,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,06:05,08:50,Daily,sample
+Polgahawela,Veyangoda,SM01U,Sample Main Line 1 (up),Intercity,06:50,08:00,Daily,sample
+Polgahawela,Gampaha,SM01U,Sample Main Line 1 (up),Intercity,06:50,08:12,Daily,sample
+Polgahawela,Ragama,SM01U,Sample Main Line 1 (up),Intercity,06:50,08:25,Daily,sample
+Polgahawela,Maradana,SM01U,Sample Main Line 1 (up),Intercity,06:50,08:43,Daily,sample
+Polgahawela,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,06:50,08:50,Daily,sample
+Veyangoda,Gampaha,SM01U,Sample Main Line 1 (up),Intercity,08:00,08:12,Daily,sample
+Veyangoda,Ragama,SM01U,Sample Main Line 1 (up),Intercity,08:00,08:25,Daily,sample
+Veyangoda,Maradana,SM01U,Sample Main Line 1 (up),Intercity,08:00,08:43,Daily,sample
+Veyangoda,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,08:00,08:50,Daily,sample
+Gampaha,Ragama,SM01U,Sample Main Line 1 (up),Intercity,08:12,08:25,Daily,sample
+Gampaha,Maradana,SM01U,Sample Main Line 1 (up),Intercity,08:12,08:43,Daily,sample
+Gampaha,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,08:12,08:50,Daily,sample
+Ragama,Maradana,SM01U,Sample Main Line 1 (up),Intercity,08:25,08:43,Daily,sample
+Ragama,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,08:25,08:50,Daily,sample
+Maradana,Colombo Fort,SM01U,Sample Main Line 1 (up),Intercity,08:43,08:50,Daily,sample
+Colombo Fort,Maradana,SM02D,Sample Main Line 2 (down),Express,09:30,09:37,Daily,sample
+Colombo Fort,Ragama,SM02D,Sample Main Line 2 (down),Express,09:30,09:55,Daily,sample
+Colombo Fort,Gampaha,SM02D,Sample Main Line 2 (down),Express,09:30,10:08,Daily,sample
+Colombo Fort,Veyangoda,SM02D,Sample Main Line 2 (down),Express,09:30,10:20,Daily,sample
+Colombo Fort,Polgahawela,SM02D,Sample Main Line 2 (down),Express,09:30,11:30,Daily,sample
+Colombo Fort,Peradeniya,SM02D,Sample Main Line 2 (down),Express,09:30,12:15,Daily,sample
+Colombo Fort,Kandy,SM02D,Sample Main Line 2 (down),Express,09:30,12:35,Daily,sample
+Maradana,Ragama,SM02D,Sample Main Line 2 (down),Express,09:37,09:55,Daily,sample
+Maradana,Gampaha,SM02D,Sample Main Line 2 (down),Express,09:37,10:08,Daily,sample
+Maradana,Veyangoda,SM02D,Sample Main Line 2 (down),Express,09:37,10:20,Daily,sample
+Maradana,Polgahawela,SM02D,Sample Main Line 2 (down),Express,09:37,11:30,Daily,sample
+Maradana,Peradeniya,SM02D,Sample Main Line 2 (down),Express,09:37,12:15,Daily,sample
+Maradana,Kandy,SM02D,Sample Main Line 2 (down),Express,09:37,12:35,Daily,sample
+Ragama,Gampaha,SM02D,Sample Main Line 2 (down),Express,09:55,10:08,Daily,sample
+Ragama,Veyangoda,SM02D,Sample Main Line 2 (down),Express,09:55,10:20,Daily,sample
+Ragama,Polgahawela,SM02D,Sample Main Line 2 (down),Express,09:55,11:30,Daily,sample
+Ragama,Peradeniya,SM02D,Sample Main Line 2 (down),Express,09:55,12:15,Daily,sample
+Ragama,Kandy,SM02D,Sample Main Line 2 (down),Express,09:55,12:35,Daily,sample
+Gampaha,Veyangoda,SM02D,Sample Main Line 2 (down),Express,10:08,10:20,Daily,sample
+Gampaha,Polgahawela,SM02D,Sample Main Line 2 (down),Express,10:08,11:30,Daily,sample
+Gampaha,Peradeniya,SM02D,Sample Main Line 2 (down),Express,10:08,12:15,Daily,sample
+Gampaha,Kandy,SM02D,Sample Main Line 2 (down),Express,10:08,12:35,Daily,sample
+Veyangoda,Polgahawela,SM02D,Sample Main Line 2 (down),Express,10:20,11:30,Daily,sample
+Veyangoda,Peradeniya,SM02D,Sample Main Line 2 (down),Express,10:20,12:15,Daily,sample
+Veyangoda,Kandy,SM02D,Sample Main Line 2 (down),Express,10:20,12:35,Daily,sample
+Polgahawela,Peradeniya,SM02D,Sample Main Line 2 (down),Express,11:30,12:15,Daily,sample
+Polgahawela,Kandy,SM02D,Sample Main Line 2 (down),Express,11:30,12:35,Daily,sample
+Peradeniya,Kandy,SM02D,Sample Main Line 2 (down),Express,12:15,12:35,Daily,sample
+Kandy,Peradeniya,SM02U,Sample Main Line 2 (up),Express,09:30,09:50,Daily,sample
+Kandy,Polgahawela,SM02U,Sample Main Line 2 (up),Express,09:30,10:35,Daily,sample
+Kandy,Veyangoda,SM02U,Sample Main Line 2 (up),Express,09:30,11:45,Daily,sample
+Kandy,Gampaha,SM02U,Sample Main Line 2 (up),Express,09:30,11:57,Daily,sample
+Kandy,Ragama,SM02U,Sample Main Line 2 (up),Express,09:30,12:10,Daily,sample
+Kandy,Maradana,SM02U,Sample Main Line 2 (up),Express,09:30,12:28,Daily,sample
+Kandy,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,09:30,12:35,Daily,sample
+Peradeniya,Polgahawela,SM02U,Sample Main Line 2 (up),Express,09:50,10:35,Daily,sample
+Peradeniya,Veyangoda,SM02U,Sample Main Line 2 (up),Express,09:50,11:45,Daily,sample
+Peradeniya,Gampaha,SM02U,Sample Main Line 2 (up),Express,09:50,11:57,Daily,sample
+Peradeniya,Ragama,SM02U,Sample Main Line 2 (up),Express,09:50,12:10,Daily,sample
+Peradeniya,Maradana,SM02U,Sample Main Line 2 (up),Express,09:50,12:28,Daily,sample
+Peradeniya,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,09:50,12:35,Daily,sample
+Polgahawela,Veyangoda,SM02U,Sample Main Line 2 (up),Express,10:35,11:45,Daily,sample
+Polgahawela,Gampaha,SM02U,Sample Main Line 2 (up),Express,10:35,11:57,Daily,sample
+Polgahawela,Ragama,SM02U,Sample Main Line 2 (up),Express,10:35,12:10,Daily,sample
+Polgahawela,Maradana,SM02U,Sample Main Line 2 (up),Express,10:35,12:28,Daily,sample
+Polgahawela,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,10:35,12:35,Daily,sample
+Veyangoda,Gampaha,SM02U,Sample Main Line 2 (up),Express,11:45,11:57,Daily,sample
+Veyangoda,Ragama,SM02U,Sample Main Line 2 (up),Express,11:45,12:10,Daily,sample
+Veyangoda,Maradana,SM02U,Sample Main Line 2 (up),Express,11:45,12:28,Daily,sample
+Veyangoda,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,11:45,12:35,Daily,sample
+Gampaha,Ragama,SM02U,Sample Main Line 2 (up),Express,11:57,12:10,Daily,sample
+Gampaha,Maradana,SM02U,Sample Main Line 2 (up),Express,11:57,12:28,Daily,sample
+Gampaha,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,11:57,12:35,Daily,sample
+Ragama,Maradana,SM02U,Sample Main Line 2 (up),Express,12:10,12:28,Daily,sample
+Ragama,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,12:10,12:35,Daily,sample
+Maradana,Colombo Fort,SM02U,Sample Main Line 2 (up),Express,12:28,12:35,Daily,sample
+Colombo Fort,Maradana,SM03D,Sample Main Line 3 (down),Commuter,13:15,13:22,Weekdays,sample
+Colombo Fort,Ragama,SM03D,Sample Main Line 3 (down),Commuter,13:15,13:40,Weekdays,sample
+Colombo Fort,Gampaha,SM03D,Sample Main Line 3 (down),Commuter,13:15,13:53,Weekdays,sample
+Colombo Fort,Veyangoda,SM03D,Sample Main Line 3 (down),Commuter,13:15,14:05,Weekdays,sample
+Colombo Fort,Polgahawela,SM03D,Sample Main Line 3 (down),Commuter,13:15,15:15,Weekdays,sample
+Colombo Fort,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,13:15,16:00,Weekdays,sample
+Colombo Fort,Kandy,SM03D,Sample Main Line 3 (down),Commuter,13:15,16:20,Weekdays,sample
+Maradana,Ragama,SM03D,Sample Main Line 3 (down),Commuter,13:22,13:40,Weekdays,sample
+Maradana,Gampaha,SM03D,Sample Main Line 3 (down),Commuter,13:22,13:53,Weekdays,sample
+Maradana,Veyangoda,SM03D,Sample Main Line 3 (down),Commuter,13:22,14:05,Weekdays,sample
+Maradana,Polgahawela,SM03D,Sample Main Line 3 (down),Commuter,13:22,15:15,Weekdays,sample
+Maradana,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,13:22,16:00,Weekdays,sample
+Maradana,Kandy,SM03D,Sample Main Line 3 (down),Commuter,13:22,16:20,Weekdays,sample
+Ragama,Gampaha,SM03D,Sample Main Line 3 (down),Commuter,13:40,13:53,Weekdays,sample
+Ragama,Veyangoda,SM03D,Sample Main Line 3 (down),Commuter,13:40,14:05,Weekdays,sample
+Ragama,Polgahawela,SM03D,Sample Main Line 3 (down),Commuter,13:40,15:15,Weekdays,sample
+Ragama,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,13:40,16:00,Weekdays,sample
+Ragama,Kandy,SM03D,Sample Main Line 3 (down),Commuter,13:40,16:20,Weekdays,sample
+Gampaha,Veyangoda,SM03D,Sample Main Line 3 (down),Commuter,13:53,14:05,Weekdays,sample
+Gampaha,Polgahawela,SM03D,Sample Main Line 3 (down),Commuter,13:53,15:15,Weekdays,sample
+Gampaha,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,13:53,16:00,Weekdays,sample
+Gampaha,Kandy,SM03D,Sample Main Line 3 (down),Commuter,13:53,16:20,Weekdays,sample
+Veyangoda,Polgahawela,SM03D,Sample Main Line 3 (down),Commuter,14:05,15:15,Weekdays,sample
+Veyangoda,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,14:05,16:00,Weekdays,sample
+Veyangoda,Kandy,SM03D,Sample Main Line 3 (down),Commuter,14:05,16:20,Weekdays,sample
+Polgahawela,Peradeniya,SM03D,Sample Main Line 3 (down),Commuter,15:15,16:00,Weekdays,sample
+Polgahawela,Kandy,SM03D,Sample Main Line 3 (down),Commuter,15:15,16:20,Weekdays,sample
+Peradeniya,Kandy,SM03D,Sample Main Line 3 (down),Commuter,16:00,16:20,Weekdays,sample
+Kandy,Peradeniya,SM03U,Sample Main Line 3 (up),Commuter,13:15,13:35,Weekdays,sample
+Kandy,Polgahawela,SM03U,Sample Main Line 3 (up),Commuter,13:15,14:20,Weekdays,sample
+Kandy,Veyangoda,SM03U,Sample Main Line 3 (up),Commuter,13:15,15:30,Weekdays,sample
+Kandy,Gampaha,SM03U,Sample Main Line 3 (up),Commuter,13:15,15:42,Weekdays,sample
+Kandy,Ragama,SM03U,Sample Main Line 3 (up),Commuter,13:15,15:55,Weekdays,sample
+Kandy,Maradana,SM03U,Sample Main Line 3 (up),Commuter,13:15,16:13,Weekdays,sample
+Kandy,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,13:15,16:20,Weekdays,sample
+Peradeniya,Polgahawela,SM03U,Sample Main Line 3 (up),Commuter,13:35,14:20,Weekdays,sample
+Peradeniya,Veyangoda,SM03U,Sample Main Line 3 (up),Commuter,13:35,15:30,Weekdays,sample
+Peradeniya,Gampaha,SM03U,Sample Main Line 3 (up),Commuter,13:35,15:42,Weekdays,sample
+Peradeniya,Ragama,SM03U,Sample Main Line 3 (up),Commuter,13:35,15:55,Weekdays,sample
+Peradeniya,Maradana,SM03U,Sample Main Line 3 (up),Commuter,13:35,16:13,Weekdays,sample
+Peradeniya,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,13:35,16:20,Weekdays,sample
+Polgahawela,Veyangoda,SM03U,Sample Main Line 3 (up),Commuter,14:20,15:30,Weekdays,sample
+Polgahawela,Gampaha,SM03U,Sample Main Line 3 (up),Commuter,14:20,15:42,Weekdays,sample
+Polgahawela,Ragama,SM03U,Sample Main Line 3 (up),Commuter,14:20,15:55,Weekdays,sample
+Polgahawela,Maradana,SM03U,Sample Main Line 3 (up),Commuter,14:20,16:13,Weekdays,sample
+Polgahawela,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,14:20,16:20,Weekdays,sample
+Veyangoda,Gampaha,SM03U,Sample Main Line 3 (up),Commuter,15:30,15:42,Weekdays,sample
+Veyangoda,Ragama,SM03U,Sample Main Line 3 (up),Commuter,15:30,15:55,Weekdays,sample
+Veyangoda,Maradana,SM03U,Sample Main Line 3 (up),Commuter,15:30,16:13,Weekdays,sample
+Veyangoda,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,15:30,16:20,Weekdays,sample
+Gampaha,Ragama,SM03U,Sample Main Line 3 (up),Commuter,15:42,15:55,Weekdays,sample
+Gampaha,Maradana,SM03U,Sample Main Line 3 (up),Commuter,15:42,16:13,Weekdays,sample
+Gampaha,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,15:42,16:20,Weekdays,sample
+Ragama,Maradana,SM03U,Sample Main Line 3 (up),Commuter,15:55,16:13,Weekdays,sample
+Ragama,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,15:55,16:20,Weekdays,sample
+Maradana,Colombo Fort,SM03U,Sample Main Line 3 (up),Commuter,16:13,16:20,Weekdays,sample
+Colombo Fort,Maradana,SM04D,Sample Main Line 4 (down),Intercity,16:40,16:47,Daily,sample
+Colombo Fort,Ragama,SM04D,Sample Main Line 4 (down),Intercity,16:40,17:05,Daily,sample
+Colombo Fort,Gampaha,SM04D,Sample Main Line 4 (down),Intercity,16:40,17:18,Daily,sample
+Colombo Fort,Veyangoda,SM04D,Sample Main Line 4 (down),Intercity,16:40,17:30,Daily,sample
+Colombo Fort,Polgahawela,SM04D,Sample Main Line 4 (down),Intercity,16:40,18:40,Daily,sample
+Colombo Fort,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,16:40,19:25,Daily,sample
+Colombo Fort,Kandy,SM04D,Sample Main Line 4 (down),Intercity,16:40,19:45,Daily,sample
+Maradana,Ragama,SM04D,Sample Main Line 4 (down),Intercity,16:47,17:05,Daily,sample
+Maradana,Gampaha,SM04D,Sample Main Line 4 (down),Intercity,16:47,17:18,Daily,sample
+Maradana,Veyangoda,SM04D,Sample Main Line 4 (down),Intercity,16:47,17:30,Daily,sample
+Maradana,Polgahawela,SM04D,Sample Main Line 4 (down),Intercity,16:47,18:40,Daily,sample
+Maradana,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,16:47,19:25,Daily,sample
+Maradana,Kandy,SM04D,Sample Main Line 4 (down),Intercity,16:47,19:45,Daily,sample
+Ragama,Gampaha,SM04D,Sample Main Line 4 (down),Intercity,17:05,17:18,Daily,sample
+Ragama,Veyangoda,SM04D,Sample Main Line 4 (down),Intercity,17:05,17:30,Daily,sample
+Ragama,Polgahawela,SM04D,Sample Main Line 4 (down),Intercity,17:05,18:40,Daily,sample
+Ragama,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,17:05,19:25,Daily,sample
+Ragama,Kandy,SM04D,Sample Main Line 4 (down),Intercity,17:05,19:45,Daily,sample
+Gampaha,Veyangoda,SM04D,Sample Main Line 4 (down),Intercity,17:18,17:30,Daily,sample
+Gampaha,Polgahawela,SM04D,Sample Main Line 4 (down),Intercity,17:18,18:40,Daily,sample
+Gampaha,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,17:18,19:25,Daily,sample
+Gampaha,Kandy,SM04D,Sample Main Line 4 (down),Intercity,17:18,19:45,Daily,sample
+Veyangoda,Polgahawela,SM04D,Sample Main Line 4 (down),Intercity,17:30,18:40,Daily,sample
+Veyangoda,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,17:30,19:25,Daily,sample
+Veyangoda,Kandy,SM04D,Sample Main Line 4 (down),Intercity,17:30,19:45,Daily,sample
+Polgahawela,Peradeniya,SM04D,Sample Main Line 4 (down),Intercity,18:40,19:25,Daily,sample
+Polgahawela,Kandy,SM04D,Sample Main Line 4 (down),Intercity,18:40,19:45,Daily,sample
+Peradeniya,Kandy,SM04D,Sample Main Line 4 (down),Intercity,19:25,19:45,Daily,sample
+Kandy,Peradeniya,SM04U,Sample Main Line 4 (up),Intercity,16:40,17:00,Daily,sample
+Kandy,Polgahawela,SM04U,Sample Main Line 4 (up),Intercity,16:40,17:45,Daily,sample
+Kandy,Veyangoda,SM04U,Sample Main Line 4 (up),Intercity,16:40,18:55,Daily,sample
+Kandy,Gampaha,SM04U,Sample Main Line 4 (up),Intercity,16:40,19:07,Daily,sample
+Kandy,Ragama,SM04U,Sample Main Line 4 (up),Intercity,16:40,19:20,Daily,sample
+Kandy,Maradana,SM04U,Sample Main Line 4 (up),Intercity,16:40,19:38,Daily,sample
+Kandy,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,16:40,19:45,Daily,sample
+Peradeniya,Polgahawela,SM04U,Sample Main Line 4 (up),Intercity,17:00,17:45,Daily,sample
+Peradeniya,Veyangoda,SM04U,Sample Main Line 4 (up),Intercity,17:00,18:55,Daily,sample
+Peradeniya,Gampaha,SM04U,Sample Main Line 4 (up),Intercity,17:00,19:07,Daily,sample
+Peradeniya,Ragama,SM04U,Sample Main Line 4 (up),Intercity,17:00,19:20,Daily,sample
+Peradeniya,Maradana,SM04U,Sample Main Line 4 (up),Intercity,17:00,19:38,Daily,sample
+Peradeniya,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,17:00,19:45,Daily,sample
+Polgahawela,Veyangoda,SM04U,Sample Main Line 4 (up),Intercity,17:45,18:55,Daily,sample
+Polgahawela,Gampaha,SM04U,Sample Main Line 4 (up),Intercity,17:45,19:07,Daily,sample
+Polgahawela,Ragama,SM04U,Sample Main Line 4 (up),Intercity,17:45,19:20,Daily,sample
+Polgahawela,Maradana,SM04U,Sample Main Line 4 (up),Intercity,17:45,19:38,Daily,sample
+Polgahawela,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,17:45,19:45,Daily,sample
+Veyangoda,Gampaha,SM04U,Sample Main Line 4 (up),Intercity,18:55,19:07,Daily,sample
+Veyangoda,Ragama,SM04U,Sample Main Line 4 (up),Intercity,18:55,19:20,Daily,sample
+Veyangoda,Maradana,SM04U,Sample Main Line 4 (up),Intercity,18:55,19:38,Daily,sample
+Veyangoda,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,18:55,19:45,Daily,sample
+Gampaha,Ragama,SM04U,Sample Main Line 4 (up),Intercity,19:07,19:20,Daily,sample
+Gampaha,Maradana,SM04U,Sample Main Line 4 (up),Intercity,19:07,19:38,Daily,sample
+Gampaha,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,19:07,19:45,Daily,sample
+Ragama,Maradana,SM04U,Sample Main Line 4 (up),Intercity,19:20,19:38,Daily,sample
+Ragama,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,19:20,19:45,Daily,sample
+Maradana,Colombo Fort,SM04U,Sample Main Line 4 (up),Intercity,19:38,19:45,Daily,sample

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const { importInstitutions } = require('../src/services/institutionImport');
+const { importTimetable } = require('../src/services/timetable');
 const { importFares } = require('../src/services/fares');
 const db = require('../src/db');
 const { newId } = require('../src/utils/crypto');
@@ -48,6 +49,9 @@ async function main() {
   console.log(`Fares: ${fares.added} added, ${fares.updated} already there.`);
   if (fares.errors.length) console.warn('Fare rows skipped:', fares.errors.slice(0, 5));
 
+  // train times: db/sample-timetable.csv is INVENTED demo data (Source = sample), not Sri Lanka Railways' timetable.
+  const tt = await importTimetable(null, { csv: fs.readFileSync(path.join(__dirname, '..', 'db', 'sample-timetable.csv'), 'utf8') });
+  console.log(`Sample train times: ${tt.added} added, ${tt.updated} already there.`);
   // institutions: the real list comes from db/sample-institutions.csv (official numbers left blank on purpose; add yours).
   const inst = await importInstitutions(null, { csv: fs.readFileSync(path.join(__dirname, '..', 'db', 'sample-institutions.csv'), 'utf8') });
   console.log(`Institutions from CSV: ${inst.added} added, ${inst.unchanged + inst.updated} already there.`);

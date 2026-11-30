@@ -11,7 +11,7 @@ function createApp() {
 
   app.use(helmet());
   app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true }));
-  app.use(['/api/admin/fares/import', '/api/admin/institutions/import'], express.json({ limit: '2mb' })); // bulk fare files are bigger than normal requests
+  app.use(['/api/admin/fares/import', '/api/admin/institutions/import', '/api/admin/timetable/import'], express.json({ limit: '4mb' })); // bulk fare files are bigger than normal requests
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 

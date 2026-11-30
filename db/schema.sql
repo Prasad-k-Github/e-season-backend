@@ -338,3 +338,20 @@ CREATE TABLE IF NOT EXISTS notifications (
   PRIMARY KEY (id),
   KEY idx_notif_user (user_id, created_at)
 ) ENGINE=InnoDB;
+
+-- ========== TRAIN TIMES (imported from a CSV; one row = one train from one station to another) ==========
+CREATE TABLE IF NOT EXISTS train_times (
+  id              CHAR(36)     NOT NULL,
+  train_no        VARCHAR(30)  NOT NULL,
+  train_name      VARCHAR(150) NULL,
+  train_type      VARCHAR(40)  NULL,
+  from_station_id CHAR(36)     NOT NULL,
+  to_station_id   CHAR(36)     NOT NULL,
+  departs         CHAR(5)      NOT NULL,   -- HH:MM, 24 hour, Sri Lanka time
+  arrives         CHAR(5)      NOT NULL,   -- may be earlier than departs when the train crosses midnight
+  days            CHAR(7)      NOT NULL DEFAULT '1111111',  -- Mon..Sun, 1 = runs
+  source          VARCHAR(40)  NOT NULL DEFAULT 'official', -- 'sample' for invented demo data
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_train_times (train_no, from_station_id, to_station_id),
+  KEY idx_train_times_route (from_station_id, to_station_id, departs)
+) ENGINE=InnoDB;

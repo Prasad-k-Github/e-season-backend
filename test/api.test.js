@@ -1198,3 +1198,52 @@ test('admin: import institutions from CSV (no hard-coded list)', async () => {
   assert.equal(big.data.errors.length, 0);
   assert.ok(big.data.added > 100);
 });
+
+test('timetable: import from CSV, search by route/date/time, sample flag', async () => {
+  const csv = [
+    'From,To,Train no,Train name,Type,Departs,Arrives,Runs on,Source',
+    'Colombo Fort,Galle,T1,Morning Test,Express,06:00,08:05,Daily,sample',
+    'Colombo Fort,Galle,T2,Weekday Test,Commuter,07:30,09:50,Weekdays,sample',
+    'Colombo Fort,Galle,T3,Sunday Test,Express,23:30,01:10,Sunday,sample',
+    'Colombo Fort,Nowhere,T4,Bad,Express,06:00,07:00,Daily,sample',
+    'Colombo Fort,Galle,T5,Bad time,Express,6am,07:00,Daily,sample',
+    'Colombo Fort,Galle,T6,Bad days,Express,06:00,07:00,Someday,sample',
+  ].join('\n');
+  const imp = await api('POST', '/admin/timetable/import', { token: state.admin, json: { csv } });
+  assert.equal(imp.status, 200, JSON.stringify(imp.data));
+  assert.deepEqual([imp.data.added, imp.data.errors.length], [3, 3]);
+  assert.match(imp.data.errors[0].message, /Unknown station: Nowhere/);
+  assert.equal((await api('POST', '/admin/timetable/import', { token: state.admin, json: { csv } })).data.updated, 3, 're-import updates');
+  assert.equal((await api('POST', '/admin/timetable/import', { token: state.edu, json: { csv } })).status, 403);
+  assert.equal((await api('POST', '/admin/timetable/import', { token: state.admin, json: { csv: 'A,B\n1,2' } })).status, 400);
+
+  const q = (extra) => api('GET', `/timetable?from=${ids.fort}&to=${ids.galle}${extra}`);
+  const monday = await q('&date=2030-01-07'); // a Monday
+  assert.equal(monday.status, 200, JSON.stringify(monday.data));
+  assert.deepEqual(monday.data.items.map((x) => x.trainNo), ['T1', 'T2']);
+  assert.equal(monday.data.items[0].durationMinutes, 125);
+  assert.equal(monday.data.isSample, true);
+  assert.deepEqual((await q('&date=2030-01-07&after=07:00')).data.items.map((x) => x.trainNo), ['T2']);
+  const sunday = await q('&date=2030-01-06');
+  assert.deepEqual(sunday.data.items.map((x) => x.trainNo), ['T1', 'T3']);
+  assert.equal(sunday.data.items[1].durationMinutes, 100, 'a train that crosses midnight');
+  assert.equal((await q('&date=nope')).status, 400);
+  assert.equal((await q('&after=25:00')).status, 400);
+  assert.equal((await api('GET', `/timetable?from=${ids.fort}&to=${ids.fort}`)).status, 400);
+  assert.equal((await api('GET', '/timetable')).status, 400);
+  assert.equal((await api('GET', `/timetable?from=${ids.galle}&to=${ids.fort}&date=2030-01-07`)).data.items.length, 0);
+
+  const sum = await api('GET', '/admin/timetable', { token: state.admin });
+  assert.equal(sum.data.trains >= 3, true);
+
+  const fs = require('node:fs');
+  const sample = fs.readFileSync(require('node:path').join(__dirname, '..', 'db', 'sample-timetable.csv'), 'utf8');
+  const big = await api('POST', '/admin/timetable/import', { token: state.admin, json: { csv: sample } });
+  assert.equal(big.status, 200);
+  assert.ok(big.data.errors.every((e) => /^Unknown station/.test(e.message)), 'only stations this test database lacks are skipped');
+  // every station in the sample timetable is one of the seeded stations (those used by the sample fares)
+  const { parseCsv } = require('../src/services/fares');
+  const seeded = new Set(parseCsv(fs.readFileSync(require('node:path').join(__dirname, '..', 'db', 'sample-fares.csv'), 'utf8')).slice(1).flatMap((r) => [r[0], r[1]]));
+  const used = parseCsv(sample).slice(1).flatMap((r) => [r[0], r[1]]);
+  assert.deepEqual([...new Set(used)].filter((n) => !seeded.has(n)), []);
+});
