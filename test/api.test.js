@@ -1101,6 +1101,7 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   const mine = await api('GET', '/tickets', { token: (await api('POST', '/auth/login', { json: { identifier: '0775559002', password: 'Temporary#99' } })).data.token });
   assert.equal(mine.data[0].status, 'revoked');
   assert.equal(mine.data[0].revokedReason, 'Issued by mistake');
+  assert.deepEqual([mine.data[0].fromStationId, mine.data[0].toStationId, mine.data[0].period], [ids.fort, ids.galle, 'weekly']);
 });
 
 test('admin: switch an institution off and on; officer decisions and application rejections are e-mailed', async () => {

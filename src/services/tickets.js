@@ -12,8 +12,9 @@ const paySchema = z.object({
 });
 
 const TICKET_SELECT = `
-  SELECT t.*, fs.name AS from_name, ts.name AS to_name
+  SELECT t.*, fs.name AS from_name, ts.name AS to_name, ap.period AS app_period
     FROM season_tickets t
+    JOIN applications ap ON ap.id = t.application_id
     JOIN stations fs ON fs.id = t.from_station_id
     JOIN stations ts ON ts.id = t.to_station_id`;
 
@@ -25,8 +26,11 @@ function formatTicket(t, { withToken = false } = {}) {
   return {
     id: t.id,
     applicationId: t.application_id,
+    fromStationId: t.from_station_id,
+    toStationId: t.to_station_id,
     fromStation: t.from_name,
     toStation: t.to_name,
+    period: t.app_period,
     ticketClass: t.ticket_class,
     validFrom: t.valid_from,
     validTo: t.valid_to,
