@@ -19,6 +19,7 @@ const registration = require('../services/registration');
 const me = require('../services/me');
 const staffSvc = require('../services/staff');
 const applications = require('../services/applications');
+const employment = require('../services/employment');
 const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 
@@ -87,6 +88,11 @@ router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
   res.json(await staffSvc.login(req.body.email, req.body.password));
 }));
 
+// Institution officers sign themselves up; an admin has to approve the account before it can log in.
+router.post('/auth/staff/register-officer', limiter(60, 10), h(async (req, res) => {
+  res.status(201).json(await staffSvc.registerOfficer(req.body));
+}));
+
 // ---------------------------------------------------------------- registration
 router.post('/register', requireRegistration, withUploads, h(async (req, res) => {
   try {
@@ -132,6 +138,15 @@ router.post('/me/resubmit', requireUser, withUploads, h(async (req, res) => {
     removeUploaded(req);
     throw err;
   }
+}));
+
+// Government employees: job details and moving between institutions (an officer of the target institution decides).
+router.get('/me/employment', requireUser, h(async (req, res) => res.json(await employment.getEmployment(req.user))));
+router.post('/me/employment-change', requireUser, h(async (req, res) => {
+  res.status(201).json(await employment.requestChange(req.user, req.body));
+}));
+router.post('/me/employment-change/cancel', requireUser, h(async (req, res) => {
+  res.json(await employment.cancelChange(req.user));
 }));
 
 router.post('/fares/quote', requireUser, h(async (req, res) => res.json(await applications.quote(req.user, req.body))));
@@ -180,12 +195,24 @@ router.post('/staff/users/:id/verification-decision', requireStaff('admin'), h(a
   res.json(await staffSvc.decideVerification(req.staff, req.params.id, req.body));
 }));
 
-router.get('/staff/applications/pending', requireStaff('institution_officer'), h(async (req, res) => {
-  res.json(await applications.listForOfficer(req.staff));
+// Officer: confirm employees, handle their profile changes / transfers, remove people who left.
+const officerOnly = requireStaff('institution_officer');
+router.get('/staff/employees', officerOnly, h(async (req, res) => {
+  res.json(await employment.listEmployees(req.staff, req.query.status));
 }));
-router.post('/staff/applications/:id/decision', requireStaff('institution_officer'), h(async (req, res) => {
-  res.json(await applications.decideApplication(req.staff, req.params.id, req.body));
+router.post('/staff/employees/:id/remove', officerOnly, h(async (req, res) => {
+  res.json(await employment.removeEmployee(req.staff, req.params.id, req.body));
 }));
+router.get('/staff/employment-changes', officerOnly, h(async (req, res) => {
+  res.json(await employment.listChangesForOfficer(req.staff));
+}));
+router.post('/staff/employment-changes/:id/decision', officerOnly, h(async (req, res) => {
+  res.json(await employment.decideChange(req.staff, req.params.id, req.body));
+}));
+
+// Every staff role: own account.
+router.get('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.getOwnAccount(req.staff))));
+router.patch('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.updateOwnAccount(req.staff, req.body))));
 
 router.post('/staff/tickets/scan', requireStaff('station_staff', 'admin'), h(async (req, res) => {
   res.json(await tickets.scanTicket(req.staff, req.body));
@@ -200,6 +227,13 @@ router.post('/admin/institutions', adminOnly, h(async (req, res) => {
 router.get('/admin/staff', adminOnly, h(async (req, res) => res.json(await admin.listStaff())));
 router.post('/admin/staff', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStaff(req.staff, req.body));
+}));
+router.post('/admin/staff/:id/decision', adminOnly, h(async (req, res) => {
+  res.json(await admin.decideOfficer(req.staff, req.params.id, req.body));
+}));
+router.get('/admin/applications', adminOnly, h(async (req, res) => res.json(await admin.listApplications(req.query.status))));
+router.post('/admin/applications/:id/reject', adminOnly, h(async (req, res) => {
+  res.json(await admin.rejectApplication(req.staff, req.params.id, req.body));
 }));
 router.post('/admin/stations', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStation(req.staff, req.body));

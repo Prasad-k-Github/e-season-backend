@@ -96,7 +96,7 @@ POST /register (multipart: details + emailToken + 3 images)
    government ─► pending_institution_approval ───► officer: institution-decision ─► pending_verification ─► (admin) ─► verified
 POST /fares/quote, POST /applications
    private    ─► approved_awaiting_payment
-   government ─► pending_institution_approval ───► officer: applications/:id/decision ─► approved_awaiting_payment
+   government ─► approved_awaiting_payment too (the officer confirmed the employee already; admin can see/stop them)
 POST /applications/:id/pay (sandbox) ─► paid + signed season ticket (qrToken)
 Inspector app: POST /staff/tickets/scan {token}  ─►  valid | expired | revoked | invalid
 ```
@@ -139,13 +139,30 @@ The phone number comes from the verified OTP, not from the form.
 | `GET /staff/users/pending`, `GET /staff/users/:id`, `GET /staff/users/:id/docs/:type` | station staff, institution officer (own institution only), admin |
 | `POST /staff/users/:id/institution-decision {decision, reason?}` | institution officer |
 | `POST /staff/users/:id/verification-decision {decision, reason?}` | admin |
-| `GET /staff/applications/pending`, `POST /staff/applications/:id/decision` | institution officer |
+| `GET /staff/employees?status=active\|removed`, `POST /staff/employees/:id/remove {reason}` | institution officer (own institution) |
+| `GET /staff/employment-changes`, `POST /staff/employment-changes/:id/decision {decision, reason?}` | institution officer (requests addressed to their institution) |
+| `GET /staff/me`, `PATCH /staff/me {fullName?, email?, currentPassword?, newPassword?}` | every staff role |
 | `POST /staff/tickets/scan {token}` | station staff, admin |
 
 `decision` is `approved` or `rejected`. A reason is required when rejecting.
 
-**Admin**: `GET|POST /admin/institutions`, `GET|POST /admin/staff`, `POST /admin/stations`, `POST /admin/fares`,
+**Admin**: `GET|POST /admin/institutions`, `GET|POST /admin/staff`, `POST /admin/staff/:id/decision {decision, reason?}` (approve a self-registered officer),
+`GET /admin/applications?status=`, `POST /admin/applications/:id/reject {reason}`, `POST /admin/stations`, `POST /admin/fares`,
 `POST /admin/application-windows`, `GET /admin/audit`
+
+### Officer workflow
+
+- **Officer sign-up**: `POST /auth/staff/register-officer {fullName, email, password, institutionId}` creates a *pending* account. Login answers
+  `403 pending_approval` (or `registration_rejected`) until an admin decides in `POST /admin/staff/:id/decision`.
+- **Employee changes** (government passengers, `Bearer <user token>`): `GET /me/employment`, `POST /me/employment-change {institutionId?, designation?, employeeNo?}`,
+  `POST /me/employment-change/cancel`. One open request at a time. It goes **only to the officer(s) of the institution the person wants to be in**
+  (their own, for a designation change). The old institution's officers never see a move request; once it is approved the person leaves the old
+  roster and the old officers can no longer open the profile. While a move is open the person cannot start a new application.
+- **Removing an employee**: the officer gives a reason; unpaid applications are cancelled, new ones are blocked (`employment_removed`) until
+  an officer confirms them again through a new employment change. Season tickets already paid for are not revoked.
+- **Season applications**: no officer step any more. After the identity check everyone goes straight to payment.
+
+Upgrading an existing database: `npm run db:add-officer-workflow` (or `npm run db:reset` for a clean start).
 
 ## Rules implemented
 

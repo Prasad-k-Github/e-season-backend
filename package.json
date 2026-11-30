@@ -16,6 +16,7 @@
     "db:seed": "node scripts/seed.js",
     "db:add-passenger-password": "node scripts/add-passenger-password.js",
     "db:add-email-verification": "node scripts/add-email-verification.js",
+    "db:add-officer-workflow": "node scripts/add-officer-workflow.js",
     "keys": "node scripts/gen-keys.js",
     "test": "node --test \"test/**/*.test.js\""
   },

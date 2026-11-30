@@ -9,19 +9,97 @@ const { newId } = require('../utils/crypto');
 const { removeFile } = require('../middleware/upload');
 const { signStaffToken } = require('../middleware/auth');
 const { audit } = require('./audit');
+const { isDuplicateError } = require('./registration');
 
 // Compared against when the e-mail is unknown, so response time doesn't reveal valid accounts.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
 async function login(email, password) {
-  const staff = await db.one('SELECT * FROM staff_users WHERE email = ? AND is_active = 1',
+  const staff = await db.one('SELECT * FROM staff_users WHERE email = ?',
     [String(email || '').trim().toLowerCase()]);
   const ok = await bcrypt.compare(String(password || ''), staff ? staff.password_hash : DUMMY_HASH);
   if (!staff || !ok) throw unauthorized('Incorrect e-mail or password');
+  // Only said after the password was right, so it does not reveal which e-mails exist.
+  if (staff.approval_status === 'pending') {
+    throw forbidden('Your registration is waiting for an administrator to approve it', 'pending_approval');
+  }
+  if (staff.approval_status === 'rejected') {
+    throw forbidden(`Your registration was not approved${staff.rejection_reason ? `: ${staff.rejection_reason}` : ''}`,
+      'registration_rejected');
+  }
+  if (!staff.is_active) throw unauthorized('Incorrect e-mail or password');
   return {
     token: signStaffToken(staff.id),
     staff: { id: staff.id, fullName: staff.full_name, role: staff.role },
   };
+}
+
+const registerOfficerSchema = z.object({
+  fullName: z.string().trim().min(3).max(255),
+  email: z.string().trim().toLowerCase().email().max(255),
+  password: z.string().min(8).max(128),
+  institutionId: z.string().trim().min(1).max(36),
+});
+
+/** An institution officer signs themselves up. The account stays unusable until an admin approves it. */
+async function registerOfficer(body) {
+  const d = registerOfficerSchema.parse(body);
+  const inst = await db.one('SELECT id FROM institutions WHERE id = ? AND is_active = 1', [d.institutionId]);
+  if (!inst) throw bad('Choose your institution from the list', 'bad_institution');
+  const id = newId();
+  try {
+    await db.execute(
+      `INSERT INTO staff_users (id, full_name, email, password_hash, role, institution_id, is_active, approval_status, created_at)
+       VALUES (?, ?, ?, ?, 'institution_officer', ?, 0, 'pending', ?)`,
+      [id, d.fullName, d.email, await bcrypt.hash(d.password, 10), inst.id, nowSql()]);
+  } catch (err) {
+    if (isDuplicateError(err)) throw conflict('A staff account with this e-mail already exists', 'duplicate');
+    throw err;
+  }
+  await audit({ action: 'officer.registered', entity: 'staff', entityId: id });
+  return { status: 'pending_approval' };
+}
+
+async function getOwnAccount(staff) {
+  const inst = staff.institution_id
+    ? await db.one('SELECT id, name FROM institutions WHERE id = ?', [staff.institution_id]) : null;
+  return {
+    id: staff.id, fullName: staff.full_name, email: staff.email, role: staff.role,
+    institution: inst ? { id: inst.id, name: inst.name } : null,
+  };
+}
+
+const ownAccountSchema = z.object({
+  fullName: z.string().trim().min(3).max(255).optional(),
+  email: z.string().trim().toLowerCase().email().max(255).optional(),
+  currentPassword: z.string().max(128).optional(),
+  newPassword: z.string().min(8).max(128).optional(),
+});
+
+/** Staff update their own name, e-mail and password. The institution and role can only be changed by an admin. */
+async function updateOwnAccount(staff, body) {
+  const d = ownAccountSchema.parse(body);
+  const emailChanged = d.email && d.email !== staff.email;
+  if (emailChanged || d.newPassword) {
+    if (!d.currentPassword || !(await bcrypt.compare(d.currentPassword, staff.password_hash))) {
+      throw bad('Enter your current password to change the e-mail or password', 'wrong_password');
+    }
+  }
+  const sets = [];
+  const params = [];
+  if (d.fullName) { sets.push('full_name = ?'); params.push(d.fullName); }
+  if (emailChanged) { sets.push('email = ?'); params.push(d.email); }
+  if (d.newPassword) { sets.push('password_hash = ?'); params.push(await bcrypt.hash(d.newPassword, 10)); }
+  if (!sets.length) throw bad('Nothing to update', 'no_change');
+  try {
+    await db.execute(`UPDATE staff_users SET ${sets.join(', ')} WHERE id = ?`, [...params, staff.id]);
+  } catch (err) {
+    if (isDuplicateError(err)) throw conflict('A staff account with this e-mail already exists', 'duplicate');
+    throw err;
+  }
+  await audit({ staffId: staff.id, action: 'staff.updated', entity: 'staff', entityId: staff.id,
+    details: { fields: sets.map((x) => x.split(' ')[0]) } });
+  return getOwnAccount(await db.one('SELECT * FROM staff_users WHERE id = ?', [staff.id]));
 }
 
 const decisionSchema = z.object({
@@ -160,5 +238,5 @@ async function decideVerification(staff, userId, body) {
 }
 
 module.exports = {
-  login, listPendingUsers, getUserDetail, getDocumentPath, decideInstitution, decideVerification, decisionSchema,
+  login, registerOfficer, getOwnAccount, updateOwnAccount, listPendingUsers, getUserDetail, getDocumentPath, decideInstitution, decideVerification, decisionSchema,
 };

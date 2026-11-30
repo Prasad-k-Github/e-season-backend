@@ -382,7 +382,7 @@ test('QR token verifies offline with the public key, and the inspector endpoint 
   assert.ok(scans.length >= 2);
 });
 
-test('government applications: monthly only, institution must approve before payment', async () => {
+test('government applications: monthly only, go straight to payment (no officer step)', async () => {
   const tok = state.gov.token;
   const body = { fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', startDate: todayLK() };
 
@@ -391,22 +391,18 @@ test('government applications: monthly only, institution must approve before pay
 
   const app = await api('POST', '/applications', { token: tok, json: { ...body, period: 'monthly', durationMonths: 2 } });
   assert.equal(app.status, 201, JSON.stringify(app.data));
-  assert.equal(app.data.status, 'pending_institution_approval');
+  assert.equal(app.data.status, 'approved_awaiting_payment');
   assert.equal(app.data.fareLkr, 1000, 'government fare 500 x 2 months');
   assert.equal(app.data.endDate, ticketEndDate(todayLK(), 'monthly', 2));
 
-  const early = await api('POST', `/applications/${app.data.id}/pay`, { token: tok, json: {} });
-  assert.equal(early.status, 409, 'cannot pay before the institution approves');
+  // the officer approval routes are gone
+  assert.equal((await api('GET', '/staff/applications/pending', { token: state.edu })).status, 404);
 
-  assert.equal((await api('GET', '/staff/applications/pending', { token: state.health })).data.length, 0);
-  const queue = await api('GET', '/staff/applications/pending', { token: state.edu });
-  assert.equal(queue.data.length, 1);
-  assert.equal(queue.data[0].holderName, 'Nimali Silva');
-  assert.equal((await api('POST', `/staff/applications/${app.data.id}/decision`,
-    { token: state.health, json: { decision: 'approved' } })).status, 403);
+  // the admin sees it and the officer's institution cannot
+  const all = await api('GET', '/admin/applications', { token: state.admin });
+  assert.ok(all.data.some((a) => a.id === app.data.id && a.holderName === 'Nimali Silva' && a.institution === 'Ministry of Education'));
+  assert.equal((await api('GET', '/admin/applications', { token: state.edu })).status, 403);
 
-  const ok = await api('POST', `/staff/applications/${app.data.id}/decision`, { token: state.edu, json: { decision: 'approved' } });
-  assert.equal(ok.data.status, 'approved_awaiting_payment');
   const paid = await api('POST', `/applications/${app.data.id}/pay`, { token: tok, json: {} });
   assert.equal(paid.status, 201);
   assert.equal(paid.data.ticket.validTo, ticketEndDate(todayLK(), 'monthly', 2));
@@ -527,4 +523,230 @@ test('passenger password: required at registration, login, change password', asy
   assert.equal((await api('POST', '/auth/login', { json: { phone: '0776660001', password: PASSWORD } })).status, 401);
   assert.equal((await api('POST', '/auth/login', { json: { phone: '0776660001', password: 'NewPassw0rd#1' } })).status, 200);
   assert.equal((await api('PUT', '/me/password', { json: {} })).status, 401);
+});
+
+// ---------------------------------------------------------------- officer workflow
+
+test('officer registers herself, an admin must approve before she can log in', async () => {
+  const reg = (extra = {}) => api('POST', '/auth/staff/register-officer', {
+    json: { fullName: 'Kamala Fernando', email: 'Kamala@T.test', password: 'Password#123', institutionId: 'inst-edu', ...extra },
+  });
+  assert.equal((await reg({ institutionId: 'nope' })).status, 400);
+  assert.equal((await reg({ password: 'short' })).status, 400);
+  const ok = await reg();
+  assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  assert.equal(ok.data.status, 'pending_approval');
+  assert.equal((await reg()).status, 409, 'e-mail already used');
+
+  const wrongPw = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'wrong-pass' } });
+  assert.equal(wrongPw.status, 401, 'the pending state is only revealed to someone who knows the password');
+  const pending = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'Password#123' } });
+  assert.equal(pending.status, 403);
+  assert.equal(pending.data.error.code, 'pending_approval');
+
+  const list = await api('GET', '/admin/staff', { token: state.admin });
+  const row = list.data.find((s) => s.email === 'kamala@t.test');
+  assert.equal(row.approvalStatus, 'pending');
+  assert.equal(row.institution, 'Ministry of Education');
+
+  assert.equal((await api('POST', `/admin/staff/${row.id}/decision`, { token: state.edu, json: { decision: 'approved' } })).status, 403);
+  assert.equal((await api('POST', `/admin/staff/${row.id}/decision`, { token: state.admin, json: { decision: 'rejected' } })).status, 400, 'reason needed');
+  const rejected = await api('POST', `/admin/staff/${row.id}/decision`, { token: state.admin, json: { decision: 'rejected', reason: 'Not on our list' } });
+  assert.equal(rejected.data.approvalStatus, 'rejected');
+  const rej = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'Password#123' } });
+  assert.equal(rej.data.error.code, 'registration_rejected');
+  assert.match(rej.data.error.message, /Not on our list/);
+  assert.equal((await api('POST', `/admin/staff/${row.id}/decision`, { token: state.admin, json: { decision: 'approved' } })).status, 409);
+
+  // a second sign-up is approved
+  await db.execute('DELETE FROM staff_users WHERE id = ?', [row.id]);
+  await reg();
+  const id2 = (await api('GET', '/admin/staff', { token: state.admin })).data.find((s) => s.email === 'kamala@t.test').id;
+  assert.equal((await api('POST', `/admin/staff/${id2}/decision`, { token: state.admin, json: { decision: 'approved' } })).data.approvalStatus, 'approved');
+  const good = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'Password#123' } });
+  assert.equal(good.status, 200);
+  const who = await api('GET', '/staff/me', { token: good.data.token });
+  assert.equal(who.data.institution.name, 'Ministry of Education');
+  assert.equal((await api('GET', '/staff/employees', { token: good.data.token })).status, 200);
+});
+
+test('staff update their own account; role and institution stay admin-only', async () => {
+  const t = state.edu;
+  const me = await api('GET', '/staff/me', { token: t });
+  assert.equal(me.data.role, 'institution_officer');
+  assert.equal(me.data.institution.id, 'inst-edu');
+  assert.equal(JSON.stringify(me.data).includes('password'), false);
+
+  assert.equal((await api('PATCH', '/staff/me', { token: t, json: {} })).status, 400);
+  const renamed = await api('PATCH', '/staff/me', { token: t, json: { fullName: 'Education Officer' } });
+  assert.equal(renamed.data.fullName, 'Education Officer');
+
+  const noCurrent = await api('PATCH', '/staff/me', { token: t, json: { newPassword: 'Another#12345' } });
+  assert.equal(noCurrent.status, 400);
+  assert.equal(noCurrent.data.error.code, 'wrong_password');
+  assert.equal((await api('PATCH', '/staff/me', { token: t, json: { email: 'other@t.test', currentPassword: 'bad-bad-bad' } })).status, 400);
+  assert.equal((await api('PATCH', '/staff/me', { token: t, json: { email: 'health@t.test', currentPassword: 'Staff#12345' } })).status, 409);
+
+  const pw = await api('PATCH', '/staff/me', { token: t, json: { newPassword: 'Another#12345', currentPassword: 'Staff#12345' } });
+  assert.equal(pw.status, 200);
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'edu@t.test', password: 'Staff#12345' } })).status, 401);
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'edu@t.test', password: 'Another#12345' } })).status, 200);
+  // put it back for the other tests
+  await api('PATCH', '/staff/me', { token: t, json: { newPassword: 'Staff#12345', currentPassword: 'Another#12345' } });
+
+  // institution / role fields are ignored
+  await api('PATCH', '/staff/me', { token: t, json: { fullName: 'Education Officer', institutionId: 'inst-health', role: 'admin' } });
+  const after = await api('GET', '/staff/me', { token: t });
+  assert.equal(after.data.institution.id, 'inst-edu');
+  assert.equal(after.data.role, 'institution_officer');
+});
+
+test('employee changes designation: only the own institution officer decides', async () => {
+  const tok = state.gov.token;
+  // earlier tests left a paid season for these dates; clear it so the new applications below do not overlap
+  await db.execute("UPDATE applications SET status = 'cancelled' WHERE user_id = ?", [state.gov.userId]);
+  const privateLogin = await api('POST', '/auth/login', { json: { phone: '0776660001', password: 'NewPassw0rd#1' } });
+  assert.equal((await api('GET', '/me/employment', { token: privateLogin.data.token })).status, 403, 'private passengers have none');
+  const start = await api('GET', '/me/employment', { token: tok });
+  assert.equal(start.data.institution, 'Ministry of Education');
+  assert.equal(start.data.employmentStatus, 'active');
+  assert.equal(start.data.pendingChange, null);
+
+  assert.equal((await api('POST', '/me/employment-change', { token: tok, json: {} })).status, 400, 'nothing changed');
+  assert.equal((await api('POST', '/me/employment-change', { token: tok, json: { designation: 'Teacher' } })).status, 400, 'same as now');
+  const req = await api('POST', '/me/employment-change', { token: tok, json: { designation: 'Senior Teacher' } });
+  assert.equal(req.status, 201, JSON.stringify(req.data));
+  assert.equal(req.data.pendingChange.kind, 'details');
+  assert.equal((await api('POST', '/me/employment-change', { token: tok, json: { designation: 'Principal' } })).status, 409);
+
+  const queue = await api('GET', '/staff/employment-changes', { token: state.edu });
+  assert.equal(queue.data.length, 1);
+  assert.equal(queue.data[0].fullName, 'Nimali Silva');
+  assert.equal(queue.data[0].currentDesignation, 'Teacher');
+  assert.equal(queue.data[0].newDesignation, 'Senior Teacher');
+  assert.deepEqual((await api('GET', '/staff/employment-changes', { token: state.health })).data, []);
+  const id = queue.data[0].id;
+  assert.equal((await api('POST', `/staff/employment-changes/${id}/decision`, { token: state.health, json: { decision: 'approved' } })).status, 403);
+  assert.equal((await api('POST', `/staff/employment-changes/${id}/decision`, { token: state.station, json: { decision: 'approved' } })).status, 403);
+  assert.equal((await api('POST', `/staff/employment-changes/${id}/decision`, { token: state.edu, json: { decision: 'rejected' } })).status, 400);
+
+  const rej = await api('POST', `/staff/employment-changes/${id}/decision`, { token: state.edu, json: { decision: 'rejected', reason: 'Please send the letter' } });
+  assert.equal(rej.data.status, 'rejected');
+  const afterRej = await api('GET', '/me/employment', { token: tok });
+  assert.equal(afterRej.data.designation, 'Teacher');
+  assert.equal(afterRej.data.lastDecision.status, 'rejected');
+  assert.equal(afterRej.data.lastDecision.reason, 'Please send the letter');
+  assert.equal((await api('POST', `/staff/employment-changes/${id}/decision`, { token: state.edu, json: { decision: 'approved' } })).status, 409);
+
+  // cancel, then send again and approve
+  await api('POST', '/me/employment-change', { token: tok, json: { designation: 'Vice Principal' } });
+  assert.equal((await api('POST', '/me/employment-change/cancel', { token: tok })).data.pendingChange, null);
+  assert.equal((await api('POST', '/me/employment-change/cancel', { token: tok })).status, 409);
+  await api('POST', '/me/employment-change', { token: tok, json: { designation: 'Senior Teacher', employeeNo: 'E-2002' } });
+  const id2 = (await api('GET', '/staff/employment-changes', { token: state.edu })).data[0].id;
+  assert.equal((await api('POST', `/staff/employment-changes/${id2}/decision`, { token: state.edu, json: { decision: 'approved' } })).data.status, 'approved');
+  const done = await api('GET', '/me/employment', { token: tok });
+  assert.equal(done.data.designation, 'Senior Teacher');
+  assert.equal(done.data.employeeNo, 'E-2002');
+  assert.equal(done.data.pendingChange, null);
+  assert.equal((await api('GET', '/me', { token: tok })).data.designation, 'Senior Teacher');
+});
+
+test('moving to another institution goes to the new officer only', async () => {
+  const tok = state.gov.token;
+  const gid = state.gov.userId;
+  assert.equal((await api('POST', '/me/employment-change', { token: tok, json: { institutionId: 'nope' } })).status, 404);
+  const req = await api('POST', '/me/employment-change', { token: tok, json: { institutionId: 'inst-health', designation: 'Nurse Trainer' } });
+  assert.equal(req.status, 201, JSON.stringify(req.data));
+  assert.equal(req.data.pendingChange.kind, 'transfer');
+  assert.equal(req.data.pendingChange.toInstitution, 'Ministry of Health');
+
+  // the old institution is not told; the person stays on its roster until the move is approved
+  assert.deepEqual((await api('GET', '/staff/employment-changes', { token: state.edu })).data, []);
+  assert.ok((await api('GET', '/staff/employees', { token: state.edu })).data.some((e) => e.id === gid));
+  // and cannot apply while the move is open
+  const body = { fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', period: 'monthly', startDate: addDays(todayLK(), 40) };
+  const blocked = await api('POST', '/applications', { token: tok, json: body });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.data.error.code, 'employment_change_pending');
+
+  const q = await api('GET', '/staff/employment-changes', { token: state.health });
+  assert.equal(q.data.length, 1);
+  assert.equal(q.data[0].kind, 'transfer');
+  assert.equal(q.data[0].fromInstitution, 'Ministry of Education');
+  assert.equal((await api('POST', `/staff/employment-changes/${q.data[0].id}/decision`, { token: state.edu, json: { decision: 'approved' } })).status, 403,
+    'the old institution cannot approve the move');
+  assert.equal((await api('POST', `/staff/employment-changes/${q.data[0].id}/decision`, { token: state.health, json: { decision: 'approved' } })).data.status, 'approved');
+
+  const eduRoster = (await api('GET', '/staff/employees', { token: state.edu })).data;
+  const healthRoster = (await api('GET', '/staff/employees', { token: state.health })).data;
+  assert.equal(eduRoster.some((e) => e.id === gid), false, 'gone from the old roster');
+  const row = healthRoster.find((e) => e.id === gid);
+  assert.ok(row);
+  assert.equal(row.designation, 'Nurse Trainer');
+  assert.equal(row.employeeNo, null, "the old institution's employee number is not carried over");
+  assert.equal((await api('GET', `/staff/users/${gid}`, { token: state.edu })).status, 403, 'the old officer can no longer open the profile');
+  assert.equal((await api('GET', `/staff/users/${gid}`, { token: state.health })).status, 200);
+  const unblocked = await api('POST', '/applications', { token: tok, json: body });
+  assert.equal(unblocked.status, 201, JSON.stringify(unblocked.data));
+  await api('POST', `/applications/${unblocked.data.id}/cancel`, { token: tok });
+});
+
+test('officer removes an employee; the person can ask to rejoin', async () => {
+  const tok = state.gov.token;
+  const gid = state.gov.userId;
+  // an unpaid application that must be cancelled by the removal
+  await db.execute(
+    `INSERT INTO applications (id, user_id, from_station_id, to_station_id, ticket_class, period, duration_months,
+                               start_date, fare_lkr, status, created_at)
+     VALUES ('app-open', ?, ?, ?, 'second', 'monthly', 1, ?, 500, 'approved_awaiting_payment', '2026-01-01 00:00:00')`,
+    [gid, ids.fort, ids.galle, addDays(todayLK(), 200)]);
+
+  assert.equal((await api('POST', `/staff/employees/${gid}/remove`, { token: state.edu, json: { reason: 'Left the ministry' } })).status, 403, 'not their employee any more');
+  assert.equal((await api('POST', `/staff/employees/${gid}/remove`, { token: state.health, json: {} })).status, 400, 'reason needed');
+  assert.equal((await api('POST', `/staff/employees/${gid}/remove`, { token: state.admin, json: { reason: 'x'.repeat(5) } })).status, 403);
+  const removed = await api('POST', `/staff/employees/${gid}/remove`, { token: state.health, json: { reason: 'Resigned in March' } });
+  assert.equal(removed.data.employmentStatus, 'removed');
+  assert.equal((await api('POST', `/staff/employees/${gid}/remove`, { token: state.health, json: { reason: 'again' } })).status, 409);
+
+  assert.equal((await db.one("SELECT status FROM applications WHERE id = 'app-open'")).status, 'cancelled');
+  assert.equal((await api('GET', '/staff/employees', { token: state.health })).data.some((e) => e.id === gid), false);
+  const gone = (await api('GET', '/staff/employees?status=removed', { token: state.health })).data;
+  assert.equal(gone.find((e) => e.id === gid).removedReason, 'Resigned in March');
+
+  const mine = await api('GET', '/me/employment', { token: tok });
+  assert.equal(mine.data.employmentStatus, 'removed');
+  assert.equal(mine.data.removedReason, 'Resigned in March');
+  const blocked = await api('POST', '/applications', { token: tok, json: {
+    fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', period: 'monthly', startDate: addDays(todayLK(), 45) } });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.data.error.code, 'employment_removed');
+
+  // rejoin the Education ministry: needs that officer's confirmation even with no new details
+  const rejoin = await api('POST', '/me/employment-change', { token: tok, json: { institutionId: 'inst-edu', employeeNo: 'E-3003' } });
+  assert.equal(rejoin.status, 201, JSON.stringify(rejoin.data));
+  const q = (await api('GET', '/staff/employment-changes', { token: state.edu })).data;
+  assert.equal(q.length, 1);
+  await api('POST', `/staff/employment-changes/${q[0].id}/decision`, { token: state.edu, json: { decision: 'approved' } });
+  const back = await api('GET', '/me/employment', { token: tok });
+  assert.equal(back.data.employmentStatus, 'active');
+  assert.equal(back.data.institution, 'Ministry of Education');
+  assert.ok((await api('GET', '/staff/employees', { token: state.edu })).data.some((e) => e.id === gid));
+});
+
+test('admin can see and stop applications', async () => {
+  const body = { fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', period: 'monthly', startDate: addDays(todayLK(), 50) };
+  const app = await api('POST', '/applications', { token: state.gov.token, json: body });
+  assert.equal(app.status, 201, JSON.stringify(app.data));
+  const waiting = await api('GET', '/admin/applications?status=approved_awaiting_payment', { token: state.admin });
+  assert.ok(waiting.data.some((a) => a.id === app.data.id));
+  assert.equal((await api('POST', `/admin/applications/${app.data.id}/reject`, { token: state.admin, json: {} })).status, 400);
+  assert.equal((await api('POST', `/admin/applications/${app.data.id}/reject`, { token: state.edu, json: { reason: 'nope' } })).status, 403);
+  const rej = await api('POST', `/admin/applications/${app.data.id}/reject`, { token: state.admin, json: { reason: 'Duplicate request' } });
+  assert.equal(rej.data.status, 'rejected');
+  assert.equal((await api('POST', `/admin/applications/${app.data.id}/reject`, { token: state.admin, json: { reason: 'again' } })).status, 409);
+  assert.equal((await api('POST', '/admin/applications/missing/reject', { token: state.admin, json: { reason: 'abc' } })).status, 404);
+  const mine = await api('GET', `/applications/${app.data.id}`, { token: state.gov.token });
+  assert.equal(mine.data.status, 'rejected');
+  assert.equal(mine.data.rejectionReason, 'Duplicate request');
 });

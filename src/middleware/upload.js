@@ -61,7 +61,8 @@ function allUploadedFiles(req) {
 
 function removeFile(filename) {
   if (!filename) return;
-  fs.unlink(path.join(config.uploadDir, path.basename(filename)), () => {});
+  // Synchronous on purpose: the file is gone when the request finishes (small files, rare calls).
+  try { fs.unlinkSync(path.join(config.uploadDir, path.basename(filename))); } catch (_) { /* already gone */ }
 }
 
 function removeUploaded(req) {

@@ -7,6 +7,7 @@ const { newId, randomToken } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
 const { audit } = require('./audit');
 const { isDuplicateError } = require('./registration');
+const { decisionSchema } = require('./staff');
 
 async function insertOrConflict(fn, message) {
   try { return await fn(); } catch (err) {
@@ -66,12 +67,73 @@ async function createStaff(admin, body) {
 
 async function listStaff() {
   const rows = await db.query(
-    'SELECT id, full_name, email, role, station_id, institution_id, is_active FROM staff_users ORDER BY created_at');
+    `SELECT s.id, s.full_name, s.email, s.role, s.station_id, s.institution_id, s.is_active, s.approval_status,
+            s.rejection_reason, s.created_at, i.name AS institution
+       FROM staff_users s LEFT JOIN institutions i ON i.id = s.institution_id ORDER BY s.created_at`);
   return rows.map((r) => ({
     id: r.id, fullName: r.full_name, email: r.email, role: r.role,
-    stationId: r.station_id, institutionId: r.institution_id, isActive: !!r.is_active,
+    stationId: r.station_id, institutionId: r.institution_id, institution: r.institution || null,
+    isActive: !!r.is_active, approvalStatus: r.approval_status, rejectionReason: r.rejection_reason,
+    createdAt: r.created_at,
   }));
 }
+
+/** Approve or reject an institution officer who registered themselves. */
+async function decideOfficer(admin, staffId, body) {
+  const { decision, reason } = decisionSchema.parse(body);
+  const target = await db.one('SELECT id, role, approval_status FROM staff_users WHERE id = ?', [staffId]);
+  if (!target || target.role !== 'institution_officer') throw notFound('Officer not found');
+  if (target.approval_status !== 'pending') {
+    throw conflict(`This registration was already handled (status: ${target.approval_status})`, 'wrong_status');
+  }
+  const approved = decision === 'approved';
+  const upd = await db.execute(
+    `UPDATE staff_users SET approval_status = ?, is_active = ?, rejection_reason = ?
+      WHERE id = ? AND approval_status = 'pending'`,
+    [approved ? 'approved' : 'rejected', approved ? 1 : 0, approved ? null : reason, staffId]);
+  if (upd.affectedRows !== 1) throw conflict('This registration was already handled', 'wrong_status');
+  await audit({ staffId: admin.id, action: `officer.${decision}`, entity: 'staff', entityId: staffId });
+  return { approvalStatus: approved ? 'approved' : 'rejected' };
+}
+
+// ----- season applications (admin sees everyone's) -----
+async function listApplications(status) {
+  const rows = await db.query(
+    `SELECT a.id, a.status, a.ticket_class, a.period, a.duration_months, a.start_date, a.fare_lkr, a.created_at,
+            a.rejection_reason, u.full_name, u.passenger_type, fs.name AS from_name, ts.name AS to_name,
+            i.name AS institution
+       FROM applications a
+       JOIN users u ON u.id = a.user_id
+       JOIN stations fs ON fs.id = a.from_station_id
+       JOIN stations ts ON ts.id = a.to_station_id
+       LEFT JOIN gov_profiles g ON g.user_id = u.id
+       LEFT JOIN institutions i ON i.id = g.institution_id
+      ${status ? 'WHERE a.status = ?' : ''}
+      ORDER BY a.created_at DESC LIMIT 200`, status ? [String(status)] : []);
+  return rows.map((r) => ({
+    id: r.id, status: r.status, holderName: r.full_name, passengerType: r.passenger_type,
+    institution: r.institution || null, fromStation: r.from_name, toStation: r.to_name,
+    ticketClass: r.ticket_class, period: r.period, durationMonths: r.duration_months,
+    startDate: r.start_date, fareLkr: Number(r.fare_lkr), rejectionReason: r.rejection_reason,
+    createdAt: r.created_at,
+  }));
+}
+
+/** Admin stops an application that has not been paid yet. */
+async function rejectApplication(admin, applicationId, body) {
+  const { reason } = rejectSchema.parse(body);
+  const upd = await db.execute(
+    `UPDATE applications SET status = 'rejected', rejection_reason = ?
+      WHERE id = ? AND status IN ('pending_institution_approval','approved_awaiting_payment')`,
+    [reason, applicationId]);
+  if (upd.affectedRows !== 1) {
+    if (!(await db.one('SELECT id FROM applications WHERE id = ?', [applicationId]))) throw notFound('Application not found');
+    throw conflict('Only applications that are not paid yet can be rejected', 'wrong_status');
+  }
+  await audit({ staffId: admin.id, action: 'application.rejected', entity: 'application', entityId: applicationId });
+  return { status: 'rejected' };
+}
+const rejectSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
 // ----- stations & fares -----
 const stationSchema = z.object({
@@ -142,5 +204,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, listInstitutions, createStaff, listStaff, createStation, createFare, createWindow, listAudit,
+  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, listApplications, rejectApplication,
+  createStation, createFare, createWindow, listAudit,
 };

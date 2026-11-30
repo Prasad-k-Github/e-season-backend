@@ -39,6 +39,8 @@ CREATE TABLE staff_users (
   station_id      CHAR(36)     NULL,              -- for station_staff
   institution_id  CHAR(36)     NULL,              -- for institution_officer
   is_active       TINYINT(1)   NOT NULL DEFAULT 1,
+  approval_status ENUM('approved','pending','rejected') NOT NULL DEFAULT 'approved', -- officers who register themselves wait for an admin
+  rejection_reason TEXT,
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_staff_email (email),
@@ -84,12 +86,39 @@ CREATE TABLE gov_profiles (
   designation     VARCHAR(150),
   approved_by     CHAR(36)     NULL,
   approved_at     DATETIME     NULL,
+  employment_status ENUM('active','removed') NOT NULL DEFAULT 'active', -- 'removed' = the institution says this person no longer works there
+  removed_reason  TEXT,
+  removed_at      DATETIME     NULL,
+  removed_by      CHAR(36)     NULL,
   PRIMARY KEY (user_id),
   UNIQUE KEY uq_gov_inst_emp (institution_id, employee_no),
   KEY idx_gov_institution (institution_id),
   CONSTRAINT fk_gov_user        FOREIGN KEY (user_id)        REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_gov_institution FOREIGN KEY (institution_id) REFERENCES institutions(id),
   CONSTRAINT fk_gov_approved_by FOREIGN KEY (approved_by)    REFERENCES staff_users(id)
+) ENGINE=InnoDB;
+
+-- A government employee asks to change the job details on the profile (designation, employee number)
+-- or to move to another institution. The officer of the TARGET institution decides; nobody else sees it.
+CREATE TABLE employment_changes (
+  id                 CHAR(36)     NOT NULL DEFAULT (UUID()),
+  user_id            CHAR(36)     NOT NULL,
+  from_institution_id CHAR(36)    NOT NULL,
+  to_institution_id  CHAR(36)     NOT NULL,
+  new_designation    VARCHAR(150) NULL,           -- NULL = unchanged
+  new_employee_no    VARCHAR(100) NULL,           -- NULL = unchanged
+  status             ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  reason             TEXT,
+  requested_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  decided_by         CHAR(36)     NULL,
+  decided_at         DATETIME     NULL,
+  PRIMARY KEY (id),
+  KEY idx_empchg_target (to_institution_id, status),
+  KEY idx_empchg_user (user_id, status),
+  CONSTRAINT fk_empchg_user FOREIGN KEY (user_id)             REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_empchg_from FOREIGN KEY (from_institution_id) REFERENCES institutions(id),
+  CONSTRAINT fk_empchg_to   FOREIGN KEY (to_institution_id)   REFERENCES institutions(id),
+  CONSTRAINT fk_empchg_by   FOREIGN KEY (decided_by)          REFERENCES staff_users(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE private_profiles (

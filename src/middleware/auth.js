@@ -66,7 +66,8 @@ const optionalRegistration = wrap(async (req) => {
 /** Staff member with one of the given roles. Sets req.staff. */
 const requireStaff = (...roles) => wrap(async (req) => {
   const p = readBearer(req, 'staff');
-  const staff = await db.one('SELECT * FROM staff_users WHERE id = ? AND is_active = 1', [p.sub]);
+  const staff = await db.one(
+    "SELECT * FROM staff_users WHERE id = ? AND is_active = 1 AND approval_status = 'approved'", [p.sub]);
   if (!staff) throw unauthorized('Staff account not found or disabled');
   if (roles.length && !roles.includes(staff.role)) throw forbidden('Your role cannot do this');
   req.staff = staff;
