@@ -301,3 +301,17 @@ CREATE TABLE IF NOT EXISTS email_verifications (
   PRIMARY KEY (id),
   KEY idx_email_ver (email, phone, created_at)
 ) ENGINE=InnoDB;
+
+-- ========== PASSWORD RESET (e-mailed one-time codes, passengers and staff) ==========
+CREATE TABLE IF NOT EXISTS password_resets (
+  id          CHAR(36)     NOT NULL,
+  audience    VARCHAR(10)  NOT NULL,              -- 'user' (passenger) or 'staff'
+  account_id  CHAR(36)     NOT NULL,
+  code_hash   VARCHAR(255) NOT NULL,
+  expires_at  DATETIME     NOT NULL,
+  attempts    TINYINT      NOT NULL DEFAULT 0,
+  consumed_at DATETIME     NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_pwreset_account (audience, account_id, created_at)
+) ENGINE=InnoDB;

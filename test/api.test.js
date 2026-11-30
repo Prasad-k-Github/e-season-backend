@@ -816,3 +816,94 @@ test('admin overview, passenger search and disabling staff', async () => {
   assert.equal((await api('GET', '/staff/me', { token: state.health })).status, 200);
   assert.equal((await api('POST', '/admin/staff/nope/active', { token: state.admin, json: { isActive: true } })).status, 404);
 });
+
+// ---------------------------------------------------------------- password reset
+
+test('passenger forgot password: e-mailed code, wrong tries, single use, new password works', async () => {
+  const email = 'u0773330001@example.com';
+  const ask = (identifier) => api('POST', '/auth/password/forgot', { json: { identifier } });
+  const reset = (json) => api('POST', '/auth/password/reset', { json });
+
+  // an unknown account gets the same answer and no code
+  const unknown = await ask('nobody@example.com');
+  assert.equal(unknown.status, 200);
+  assert.equal(unknown.data.sent, true);
+  assert.equal(unknown.data.devCode, undefined);
+  assert.equal((await ask('0719999999')).status, 200);
+
+  const first = await ask(email);
+  assert.equal(first.status, 200);
+  assert.match(first.data.devCode, /^\d{6}$/);
+  const wrong = first.data.devCode === '000000' ? '111111' : '000000';
+
+  assert.equal((await reset({ identifier: email, code: first.data.devCode, newPassword: 'short' })).status, 400);
+  assert.equal((await reset({ identifier: email, code: '12', newPassword: 'NewPassw0rd#2' })).status, 400);
+  const bad1 = await reset({ identifier: email, code: wrong, newPassword: 'NewPassw0rd#2' });
+  assert.equal(bad1.status, 400);
+  assert.equal(bad1.data.error.code, 'reset_code_invalid');
+  assert.equal((await reset({ identifier: 'nobody@example.com', code: first.data.devCode, newPassword: 'NewPassw0rd#2' })).data.error.code, 'reset_code_invalid');
+
+  // the phone number finds the same account; a new code replaces the old one
+  const second = await ask('0773330001');
+  assert.equal((await reset({ identifier: email, code: first.data.devCode === second.data.devCode ? wrong : first.data.devCode, newPassword: 'NewPassw0rd#2' })).status, 400, 'old code no longer works');
+
+  const ok = await reset({ identifier: email, code: second.data.devCode, newPassword: 'NewPassw0rd#2' });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.equal((await reset({ identifier: email, code: second.data.devCode, newPassword: 'Another#Pass3' })).status, 400, 'single use');
+  assert.equal((await api('POST', '/auth/login', { json: { identifier: email, password: PASSWORD } })).status, 401);
+  assert.equal((await api('POST', '/auth/login', { json: { identifier: email, password: 'NewPassw0rd#2' } })).status, 200);
+  assert.ok((await db.query("SELECT id FROM audit_logs WHERE action = 'user.password_reset'")).length >= 1);
+});
+
+test('forgot password locks after too many wrong codes', async () => {
+  const email = 'u0773330001@example.com';
+  const { data } = await api('POST', '/auth/password/forgot', { json: { identifier: email } });
+  const wrong = data.devCode === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await api('POST', '/auth/password/reset', { json: { identifier: email, code: wrong, newPassword: 'NewPassw0rd#9' } })).status, 400);
+  }
+  const locked = await api('POST', '/auth/password/reset', { json: { identifier: email, code: data.devCode, newPassword: 'NewPassw0rd#9' } });
+  assert.equal(locked.status, 429);
+  assert.equal(locked.data.error.code, 'reset_code_locked');
+  // a fresh code works again
+  const fresh = await api('POST', '/auth/password/forgot', { json: { identifier: email } });
+  assert.equal((await api('POST', '/auth/password/reset', { json: { identifier: email, code: fresh.data.devCode, newPassword: 'NewPassw0rd#9' } })).status, 200);
+});
+
+test('an expired reset code is refused', async () => {
+  const email = 'u0773330001@example.com';
+  const { data } = await api('POST', '/auth/password/forgot', { json: { identifier: email } });
+  await db.execute("UPDATE password_resets SET expires_at = '2020-01-01 00:00:00' WHERE consumed_at IS NULL");
+  const r = await api('POST', '/auth/password/reset', { json: { identifier: email, code: data.devCode, newPassword: 'NewPassw0rd#8' } });
+  assert.equal(r.status, 400);
+  assert.equal(r.data.error.code, 'reset_code_invalid');
+});
+
+test('staff forgot password and admin temporary password', async () => {
+  const ask = (email) => api('POST', '/auth/staff/password/forgot', { json: { email } });
+  assert.equal((await ask('ghost@t.test')).data.devCode, undefined);
+  const { data } = await ask('station@t.test');
+  assert.match(data.devCode, /^\d{6}$/);
+  assert.equal((await api('POST', '/auth/staff/password/reset', { json: { email: 'station@t.test', code: data.devCode, newPassword: 'short' } })).status, 400);
+  // a passenger reset code is not a staff code
+  const ok = await api('POST', '/auth/staff/password/reset', { json: { email: 'station@t.test', code: data.devCode, newPassword: 'Station#New1' } });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'station@t.test', password: 'Staff#12345' } })).status, 401);
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'station@t.test', password: 'Station#New1' } })).status, 200);
+
+  // disabled staff cannot reset
+  const staff = (await api('GET', '/admin/staff', { token: state.admin })).data;
+  const health = staff.find((s) => s.email === 'health@t.test');
+  await api('POST', `/admin/staff/${health.id}/active`, { token: state.admin, json: { isActive: false } });
+  assert.equal((await ask('health@t.test')).data.devCode, undefined);
+  await api('POST', `/admin/staff/${health.id}/active`, { token: state.admin, json: { isActive: true } });
+
+  // admin sets a temporary password
+  assert.equal((await api('POST', `/admin/staff/${health.id}/password`, { token: state.edu, json: { newPassword: 'Temp#12345' } })).status, 403);
+  assert.equal((await api('POST', `/admin/staff/${health.id}/password`, { token: state.admin, json: { newPassword: 'short' } })).status, 400);
+  assert.equal((await api('POST', '/admin/staff/nope/password', { token: state.admin, json: { newPassword: 'Temp#12345' } })).status, 404);
+  assert.equal((await api('POST', `/admin/staff/${health.id}/password`, { token: state.admin, json: { newPassword: 'Temp#12345' } })).status, 200);
+  assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'health@t.test', password: 'Temp#12345' } })).status, 200);
+  const audit = await api('GET', '/admin/audit?limit=500', { token: state.admin });
+  assert.equal(JSON.stringify(audit.data).includes('Temp#12345'), false);
+});

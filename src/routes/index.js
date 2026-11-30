@@ -20,6 +20,7 @@ const me = require('../services/me');
 const staffSvc = require('../services/staff');
 const applications = require('../services/applications');
 const employment = require('../services/employment');
+const passwordReset = require('../services/passwordReset');
 const tickets = require('../services/tickets');
 const admin = require('../services/admin');
 
@@ -86,6 +87,20 @@ router.post('/auth/login', limiter(15, 20), h(async (req, res) => {
 
 router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
   res.json(await staffSvc.login(req.body.email, req.body.password));
+}));
+
+// Forgot password: a code is e-mailed, then the new password is set with it.
+router.post('/auth/password/forgot', limiter(60, 10), h(async (req, res) => {
+  res.json(await passwordReset.requestReset('user', req.body.identifier || req.body.email || req.body.phone));
+}));
+router.post('/auth/password/reset', limiter(15, 20), h(async (req, res) => {
+  res.json(await passwordReset.resetPassword('user', req.body.identifier || req.body.email || req.body.phone, req.body.code, req.body.newPassword));
+}));
+router.post('/auth/staff/password/forgot', limiter(60, 10), h(async (req, res) => {
+  res.json(await passwordReset.requestReset('staff', req.body.email));
+}));
+router.post('/auth/staff/password/reset', limiter(15, 20), h(async (req, res) => {
+  res.json(await passwordReset.resetPassword('staff', req.body.email, req.body.code, req.body.newPassword));
 }));
 
 // Institution officers sign themselves up; an admin has to approve the account before it can log in.
@@ -233,6 +248,9 @@ router.post('/admin/staff/:id/decision', adminOnly, h(async (req, res) => {
 }));
 router.get('/admin/overview', adminOnly, h(async (req, res) => res.json(await admin.overview())));
 router.get('/admin/passengers', adminOnly, h(async (req, res) => res.json(await admin.listPassengers(req.query))));
+router.post('/admin/staff/:id/password', adminOnly, h(async (req, res) => {
+  res.json(await admin.setStaffPassword(req.staff, req.params.id, req.body));
+}));
 router.post('/admin/staff/:id/active', adminOnly, h(async (req, res) => {
   res.json(await admin.setStaffActive(req.staff, req.params.id, req.body));
 }));

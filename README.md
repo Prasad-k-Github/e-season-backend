@@ -150,6 +150,16 @@ The phone number comes from the verified OTP, not from the form.
 `GET /admin/overview`, `GET /admin/passengers?q=&status=`, `POST /admin/staff/:id/active {isActive}`, `GET /admin/applications?status=`, `POST /admin/applications/:id/reject {reason}`, `POST /admin/stations`, `POST /admin/fares`,
 `POST /admin/application-windows`, `GET /admin/audit`
 
+### Passwords
+
+- **Change** (knows the current one): passengers `PUT /me/password {currentPassword, newPassword}`; staff `PATCH /staff/me` (admin web "My account", station app).
+- **Forgot** (everyone, by e-mail code): `POST /auth/password/forgot {identifier}` then `POST /auth/password/reset {identifier, code, newPassword}` for passengers
+  (identifier = e-mail or phone); `POST /auth/staff/password/forgot {email}` and `/auth/staff/password/reset {email, code, newPassword}` for staff.
+  The answer never says whether the account exists. Codes: 6 digits, 10 minutes, 5 tries, single use, one per minute. Needs a passenger e-mail on the account
+  (accounts without one cannot reset by e-mail). Existing tokens stay valid until they expire.
+- **Admin sets a temporary password** for any staff account: `POST /admin/staff/:id/password {newPassword}`.
+- Upgrade an existing database with `npm run db:add-password-reset`.
+
 ### Officer workflow
 
 - **Officer sign-up**: `POST /auth/staff/register-officer {fullName, email, password, institutionId}` creates a *pending* account. Login answers

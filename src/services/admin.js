@@ -180,6 +180,18 @@ async function listPassengers({ q, status } = {}) {
   }));
 }
 
+const passwordSchema = z.object({ newPassword: z.string().min(8).max(128) });
+
+/** Admin gives a staff member a temporary password (they change it from "My account"). */
+async function setStaffPassword(admin, staffId, body) {
+  const { newPassword } = passwordSchema.parse(body);
+  const target = await db.one('SELECT id FROM staff_users WHERE id = ?', [staffId]);
+  if (!target) throw notFound('Staff account not found');
+  await db.execute('UPDATE staff_users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(newPassword, 10), staffId]);
+  await audit({ staffId: admin.id, action: 'staff.password_set', entity: 'staff', entityId: staffId });
+  return { changed: true };
+}
+
 const activeSchema = z.object({ isActive: z.boolean() });
 
 /** Turn a staff account off or on. Admins cannot switch themselves off. */
@@ -285,6 +297,6 @@ async function listAudit(limit = 50) {
 }
 
 module.exports = {
-  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive,
+  createInstitution, listInstitutions, createStaff, listStaff, decideOfficer, overview, listPassengers, setStaffActive, setStaffPassword,
   listApplications, rejectApplication, createStation, createFare, createWindow, listFares, listWindows, listAudit,
 };
