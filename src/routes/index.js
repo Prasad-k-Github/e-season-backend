@@ -8,7 +8,7 @@ const { bad } = require('../utils/httpError');
 const { normalizePhone } = require('../utils/validators');
 const { getPublicKeyPem } = require('../utils/ticketToken');
 const {
-  requireUser, requireRegistration, requireStaff,
+  requireUser, requireRegistration, optionalRegistration, requireStaff,
 } = require('../middleware/auth');
 const { registrationFiles, pickDocs, removeUploaded } = require('../middleware/upload');
 
@@ -69,17 +69,18 @@ router.post('/auth/otp/verify', limiter(15, 20), h(async (req, res) => {
   res.json(await otp.verifyOtp(req.body.phone, req.body.code));
 }));
 
-// E-mail verification during registration. Needs the registration token from the phone OTP step.
-router.post('/auth/email/request', requireRegistration, limiter(60, 10), h(async (req, res) => {
-  res.json(await emailVerification.requestEmailCode(req.registration.phone, req.body.email));
+// E-mail verification during registration. Without a token it is the e-mail-first flow (the result is
+// a registrationToken); with the registration token from the phone OTP step it is the older phone-first flow.
+router.post('/auth/email/request', optionalRegistration, limiter(60, 10), h(async (req, res) => {
+  res.json(await emailVerification.requestEmailCode(req.registration && req.registration.phone, req.body.email));
 }));
 
-router.post('/auth/email/verify', requireRegistration, limiter(15, 20), h(async (req, res) => {
-  res.json(await emailVerification.verifyEmailCode(req.registration.phone, req.body.email, req.body.code));
+router.post('/auth/email/verify', optionalRegistration, limiter(15, 20), h(async (req, res) => {
+  res.json(await emailVerification.verifyEmailCode(req.registration && req.registration.phone, req.body.email, req.body.code));
 }));
 
 router.post('/auth/login', limiter(15, 20), h(async (req, res) => {
-  res.json(await passengerAuth.login(req.body.phone, req.body.password));
+  res.json(await passengerAuth.login(req.body.identifier || req.body.email || req.body.phone, req.body.password));
 }));
 
 router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
@@ -89,12 +90,22 @@ router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
 // ---------------------------------------------------------------- registration
 router.post('/register', requireRegistration, withUploads, h(async (req, res) => {
   try {
-    if (req.body.phone && normalizePhone(req.body.phone) !== req.registration.phone) {
-      throw bad('Phone number does not match the verified number', 'phone_mismatch');
+    let result;
+    if (req.registration.phone) {
+      if (req.body.phone && normalizePhone(req.body.phone) !== req.registration.phone) {
+        throw bad('Phone number does not match the verified number', 'phone_mismatch');
+      }
+      result = await registration.registerPassenger({
+        phone: req.registration.phone, body: req.body, docs: pickDocs(req),
+      });
+    } else {
+      // E-mail-first: the e-mail is the verified proof; the phone is just a contact number.
+      const phone = normalizePhone(req.body.phone);
+      if (!phone) throw bad('Enter a valid Sri Lankan mobile number (07XXXXXXXX)', 'bad_phone');
+      result = await registration.registerPassenger({
+        phone, verifiedEmail: req.registration.email, body: req.body, docs: pickDocs(req),
+      });
     }
-    const result = await registration.registerPassenger({
-      phone: req.registration.phone, body: req.body, docs: pickDocs(req),
-    });
     res.status(201).json(result);
   } catch (err) {
     removeUploaded(req); // never keep ID images for a failed registration

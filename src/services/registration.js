@@ -100,13 +100,25 @@ function checkEmailProof({ phone, email: rawEmail, emailToken }) {
 }
 
 /**
- * Creates the passenger account. `phone` comes from the verified OTP token, never from the body.
+ * Creates the passenger account. `phone` comes from the verified OTP token (phone-first) or is an
+ * unverified contact number from the form (e-mail-first, when `verifiedEmail` is given).
  * `docs` = { photo, nicFront, nicBack } multer file objects.
  */
-async function registerPassenger({ phone, body, docs }) {
+async function registerPassenger({ phone, verifiedEmail, body, docs }) {
   const data = registrationSchema.parse(body);
   checkDocs(docs, { requireAll: true });
-  const { email, verified: emailVerified } = checkEmailProof({ phone, email: data.email, emailToken: data.emailToken });
+  let email;
+  let emailVerified;
+  if (verifiedEmail) {
+    // E-mail-first registration: the registration token already proves this address.
+    if (data.email && normalizeEmail(data.email) !== verifiedEmail) {
+      throw bad('The e-mail does not match the verified address', 'email_token_mismatch');
+    }
+    email = verifiedEmail;
+    emailVerified = true;
+  } else {
+    ({ email, verified: emailVerified } = checkEmailProof({ phone, email: data.email, emailToken: data.emailToken }));
+  }
 
   const type = normalizePassengerType(data.passengerType);
   const nic = normalizeNic(data.nic);

@@ -1,19 +1,21 @@
 // E-mail verification during registration.
 //
+// E-mail first (no phone verification):
 //   1. POST /auth/email/request  { email }        -> a 6-digit code is e-mailed
-//   2. POST /auth/email/verify   { email, code }  -> { emailToken }
-//   3. POST /register  (…, email, emailToken)     -> account is created with email_verified_at set
+//   2. POST /auth/email/verify   { email, code }  -> { registrationToken }   (typ 'register', carries the e-mail)
+//   3. POST /register  (Bearer registrationToken, phone, …) -> account created with email_verified_at set;
+//      the phone number is collected as contact information and is not verified.
 //
-// Both calls need the registration token from the phone OTP step. The code is bound to that
-// phone number and the emailToken is bound to the (email, phone) pair, so a token cannot be
-// reused for another address or another person.
+// Legacy (phone first): both calls carry the registration token from the phone OTP step. The code
+// is then bound to that phone and the result is an emailToken bound to the (email, phone) pair.
+// In e-mail-first mode the phone column holds ''.
 const db = require('../db');
 const config = require('../config');
 const { bad, conflict, HttpError } = require('../utils/httpError');
 const { normalizeEmail } = require('../utils/validators');
 const { newId, randomOtp, hmac, safeEqual } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
-const { signEmailToken } = require('../middleware/auth');
+const { signEmailToken, signEmailRegistrationToken } = require('../middleware/auth');
 const { sendVerificationEmail } = require('./email');
 
 const cooldownSeconds = () => Number(process.env.EMAIL_COOLDOWN_SECONDS ?? 60);
@@ -21,6 +23,7 @@ const sqlToMs = (s) => Date.parse(`${s.replace(' ', 'T')}Z`);
 const maskEmail = (e) => e.replace(/^(.{2}).*(@.*)$/, '$1***$2');
 
 async function requestEmailCode(phone, rawEmail) {
+  phone = phone || '';
   const email = normalizeEmail(rawEmail);
   if (!email) throw bad('Enter a valid e-mail address', 'bad_email');
 
@@ -74,6 +77,7 @@ async function requestEmailCode(phone, rawEmail) {
 }
 
 async function verifyEmailCode(phone, rawEmail, rawCode) {
+  phone = phone || '';
   const email = normalizeEmail(rawEmail);
   if (!email) throw bad('Enter a valid e-mail address', 'bad_email');
   const code = String(rawCode || '').trim();
@@ -99,6 +103,7 @@ async function verifyEmailCode(phone, rawEmail, rawCode) {
     'UPDATE email_verifications SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL', [nowSql(), row.id]);
   if (used.affectedRows !== 1) throw bad('This code was already used', 'email_code_used');
 
+  if (!phone) return { email, registrationToken: signEmailRegistrationToken(email), expiresInSeconds: 30 * 60 };
   return { email, emailToken: signEmailToken(email, phone), expiresInSeconds: 30 * 60 };
 }
 

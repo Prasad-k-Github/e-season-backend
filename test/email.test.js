@@ -99,13 +99,13 @@ test('normalizeEmail trims, lower-cases and rejects bad addresses', () => {
   assert.equal(normalizeEmail(undefined), null);
 });
 
-test('request: needs the registration token, validates the address, mock mode returns the code', async () => {
+test('request: validates the address, mock mode returns the code', async () => {
   const p = person();
   const reg = await registrationToken(p.phone);
 
-  assert.equal((await api('POST', '/auth/email/request', { json: { email: 'a@example.com' } })).status, 401);
+  // anonymous callers use the e-mail-first flow (tested below); a bad token is still refused
   assert.equal((await api('POST', '/auth/email/request', { token: 'junk', json: { email: 'a@example.com' } })).status, 401);
-  assert.equal((await api('POST', '/auth/email/verify', { json: { email: 'a@example.com', code: '123456' } })).status, 401);
+  assert.equal((await api('POST', '/auth/email/verify', { token: 'junk', json: { email: 'a@example.com', code: '123456' } })).status, 401);
 
   const bad = await api('POST', '/auth/email/request', { token: reg, json: { email: 'nope' } });
   assert.equal(bad.status, 400);
@@ -338,4 +338,87 @@ test('deleting the account clears the e-mail and its verification, and frees the
 
   const again = await registrationToken(person().phone);
   assert.equal((await api('POST', '/auth/email/request', { token: again, json: { email: 'delete.me@example.com' } })).status, 200);
+});
+
+// ---------------------------------------------------------------- e-mail first (no phone verification)
+async function emailRegistrationToken(email) {
+  const r = await api('POST', '/auth/email/request', { json: { email } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const v = await api('POST', '/auth/email/verify', { json: { email, code: r.data.devCode } });
+  assert.equal(v.status, 200, JSON.stringify(v.data));
+  return v.data;
+}
+
+test('e-mail first: verify the e-mail, then register with an unverified phone number', async () => {
+  const p = person();
+  const email = 'First.Mail@Example.com';
+
+  const v = await emailRegistrationToken(email);
+  assert.equal(v.email, 'first.mail@example.com');
+  assert.ok(v.registrationToken);
+  assert.equal(v.emailToken, undefined);
+  const claims = jwt.decode(v.registrationToken);
+  assert.equal(claims.typ, 'register');
+  assert.equal(claims.email, 'first.mail@example.com');
+  assert.equal(claims.phone, undefined);
+
+  // the phone number is required, but nobody checks it by SMS
+  const noPhone = await api('POST', '/register', { token: v.registrationToken, form: regForm(fields(p)) });
+  assert.equal(noPhone.status, 400);
+  assert.equal(noPhone.data.error.code, 'bad_phone');
+  const badPhone = await api('POST', '/register', { token: v.registrationToken, form: regForm(fields(p, { phone: '12345' })) });
+  assert.equal(badPhone.status, 400);
+
+  // a different e-mail in the form than the verified one is refused
+  const other = await api('POST', '/register', {
+    token: v.registrationToken, form: regForm(fields(p, { phone: p.phone, email: 'someone.else@example.com' })) });
+  assert.equal(other.status, 400);
+  assert.equal(other.data.error.code, 'email_token_mismatch');
+
+  const ok = await api('POST', '/register', { token: v.registrationToken, form: regForm(fields(p, { phone: p.phone })) });
+  assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  const row = await db.one('SELECT email, email_verified_at, phone FROM users WHERE id = ?', [ok.data.userId]);
+  assert.equal(row.email, 'first.mail@example.com');
+  assert.ok(row.email_verified_at);
+  assert.equal(row.phone, `+94${p.phone.slice(1)}`);
+  assert.equal((await api('GET', '/me', { token: ok.data.token })).data.emailVerified, true);
+
+  // sign in with the e-mail (any letter case) or with the phone number
+  const byEmail = await api('POST', '/auth/login', { json: { identifier: 'FIRST.mail@example.com', password: PASSWORD } });
+  assert.equal(byEmail.status, 200, JSON.stringify(byEmail.data));
+  const byPhone = await api('POST', '/auth/login', { json: { phone: p.phone, password: PASSWORD } });
+  assert.equal(byPhone.status, 200);
+  assert.equal((await api('POST', '/auth/login', { json: { identifier: 'first.mail@example.com', password: 'wrong-pass-1' } })).status, 401);
+  assert.equal((await api('POST', '/auth/login', { json: { identifier: 'nobody@example.com', password: PASSWORD } })).status, 401);
+
+  // the address is now taken
+  const again = await api('POST', '/auth/email/request', { json: { email } });
+  assert.equal(again.status, 409);
+  assert.equal(again.data.error.code, 'email_in_use');
+});
+
+test('e-mail first: the code is checked, single use, and the same phone cannot register twice', async () => {
+  const email = 'codes.check@example.com';
+  const r = await api('POST', '/auth/email/request', { json: { email } });
+  const wrong = r.data.devCode === '000000' ? '111111' : '000000';
+  const bad = await api('POST', '/auth/email/verify', { json: { email, code: wrong } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.data.error.code, 'email_code_incorrect');
+  const good = await api('POST', '/auth/email/verify', { json: { email, code: r.data.devCode } });
+  assert.equal(good.status, 200);
+  assert.equal((await api('POST', '/auth/email/verify', { json: { email, code: r.data.devCode } })).status, 400, 'single use');
+
+  // a phone-first token cannot be mixed up with an e-mail-first code, and a garbage token is refused
+  assert.equal((await api('POST', '/auth/email/request', { token: 'garbage', json: { email } })).status, 401);
+  assert.equal((await api('POST', '/register', { form: regForm(fields(person(), { phone: '0771999999' })) })).status, 401);
+
+  // the same phone number cannot be used by a second account
+  const p = person();
+  const a = await emailRegistrationToken('phone.one@example.com');
+  assert.equal((await api('POST', '/register', { token: a.registrationToken, form: regForm(fields(p, { phone: p.phone })) })).status, 201);
+  const b = await emailRegistrationToken('phone.two@example.com');
+  const q = person();
+  const dup = await api('POST', '/register', { token: b.registrationToken, form: regForm(fields(q, { phone: p.phone })) });
+  assert.equal(dup.status, 409);
+  assert.equal(dup.data.error.code, 'already_registered');
 });
