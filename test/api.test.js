@@ -598,12 +598,24 @@ test('officer registers herself, an admin must approve before she can log in', a
   const reg = (extra = {}) => api('POST', '/auth/staff/register-officer', {
     json: { fullName: 'Kamala Fernando', email: 'Kamala@T.test', password: 'Password#123', institutionId: 'inst-edu', ...extra },
   });
-  assert.equal((await reg({ institutionId: 'nope' })).status, 400);
-  assert.equal((await reg({ password: 'short' })).status, 400);
-  const ok = await reg();
+  // e-mail check first: no code, wrong code, then the e-mailed code
+  assert.equal((await reg({ code: undefined })).status, 400, 'a code is required');
+  assert.equal((await reg({ code: '123456' })).status, 400, 'no code was asked for yet');
+  assert.equal((await api('POST', '/auth/staff/register-officer/email-code', { json: { email: 'not-an-email' } })).status, 400);
+  const asked = await api('POST', '/auth/staff/register-officer/email-code', { json: { email: 'Kamala@T.test' } });
+  assert.equal(asked.status, 200, JSON.stringify(asked.data));
+  assert.match(asked.data.devCode, /^\d{6}$/);
+  const wrong = asked.data.devCode === '000000' ? '111111' : '000000';
+  const badCode = await reg({ code: wrong });
+  assert.equal(badCode.status, 400);
+  assert.equal(badCode.data.error.code, 'email_code_invalid');
+  assert.equal((await reg({ institutionId: 'nope', code: asked.data.devCode })).status, 400);
+  assert.equal((await reg({ password: 'short', code: asked.data.devCode })).status, 400);
+  const ok = await reg({ code: asked.data.devCode });
   assert.equal(ok.status, 201, JSON.stringify(ok.data));
   assert.equal(ok.data.status, 'pending_approval');
-  assert.equal((await reg()).status, 409, 'e-mail already used');
+  assert.equal((await reg({ code: asked.data.devCode })).status, 409, 'e-mail already used');
+  assert.equal((await api('POST', '/auth/staff/register-officer/email-code', { json: { email: 'kamala@t.test' } })).status, 409, 'no code for an existing account');
 
   const wrongPw = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'wrong-pass' } });
   assert.equal(wrongPw.status, 401, 'the pending state is only revealed to someone who knows the password');
@@ -627,7 +639,8 @@ test('officer registers herself, an admin must approve before she can log in', a
 
   // a second sign-up is approved
   await db.execute('DELETE FROM staff_users WHERE id = ?', [row.id]);
-  await reg();
+  const again = await api('POST', '/auth/staff/register-officer/email-code', { json: { email: 'kamala@t.test' } });
+  assert.equal((await reg({ code: again.data.devCode })).status, 201);
   const id2 = (await api('GET', '/admin/staff', { token: state.admin })).data.find((s) => s.email === 'kamala@t.test').id;
   assert.equal((await api('POST', `/admin/staff/${id2}/decision`, { token: state.admin, json: { decision: 'approved' } })).data.approvalStatus, 'approved');
   const good = await api('POST', '/auth/staff/login', { json: { email: 'kamala@t.test', password: 'Password#123' } });
@@ -942,4 +955,20 @@ test('staff forgot password and admin temporary password', async () => {
   assert.equal((await api('POST', '/auth/staff/login', { json: { email: 'health@t.test', password: 'Temp#12345' } })).status, 200);
   const audit = await api('GET', '/admin/audit?limit=500', { token: state.admin });
   assert.equal(JSON.stringify(audit.data).includes('Temp#12345'), false);
+});
+
+test('officer sign-up e-mail code locks after too many wrong tries and a new code replaces the old one', async () => {
+  const email = 'lock.officer@t.test';
+  const ask = () => api('POST', '/auth/staff/register-officer/email-code', { json: { email } });
+  const body = (code) => ({ json: { fullName: 'Lock Officer', email, password: 'Password#123', institutionId: 'inst-edu', code } });
+  const first = (await ask()).data.devCode;
+  const second = (await ask()).data.devCode; // cooldown is 0 in tests; only the newest code counts
+  const wrong = second === '999999' ? '888888' : '999999';
+  if (first !== second) assert.equal((await api('POST', '/auth/staff/register-officer', body(first))).status, 400);
+  for (let i = 0; i < 5; i++) await api('POST', '/auth/staff/register-officer', body(wrong));
+  const locked = await api('POST', '/auth/staff/register-officer', body(second));
+  assert.equal(locked.status, 429);
+  assert.equal(locked.data.error.code, 'email_code_locked');
+  const fresh = (await ask()).data.devCode;
+  assert.equal((await api('POST', '/auth/staff/register-officer', body(fresh))).status, 201);
 });

@@ -10,6 +10,7 @@ const { removeFile } = require('../middleware/upload');
 const { signStaffToken } = require('../middleware/auth');
 const { audit } = require('./audit');
 const { isDuplicateError } = require('./registration');
+const officerSignupEmail = require('./officerSignupEmail');
 
 // Compared against when the e-mail is unknown, so response time doesn't reveal valid accounts.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
@@ -39,6 +40,7 @@ const registerOfficerSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
   password: z.string().min(8).max(128),
   institutionId: z.string().trim().min(1).max(36),
+  code: z.string().trim().min(1, 'Enter the code that was e-mailed to you').max(10),
 });
 
 /** An institution officer signs themselves up. The account stays unusable until an admin approves it. */
@@ -46,6 +48,8 @@ async function registerOfficer(body) {
   const d = registerOfficerSchema.parse(body);
   const inst = await db.one('SELECT id FROM institutions WHERE id = ? AND is_active = 1', [d.institutionId]);
   if (!inst) throw bad('Choose your institution from the list', 'bad_institution');
+  if (await db.one('SELECT id FROM staff_users WHERE email = ?', [d.email])) throw conflict('A staff account with this e-mail already exists', 'duplicate');
+  const markUsed = await officerSignupEmail.checkCode(d.email, d.code); // the e-mail address must be proven first
   const id = newId();
   try {
     await db.execute(
@@ -56,6 +60,7 @@ async function registerOfficer(body) {
     if (isDuplicateError(err)) throw conflict('A staff account with this e-mail already exists', 'duplicate');
     throw err;
   }
+  await markUsed();
   await audit({ action: 'officer.registered', entity: 'staff', entityId: id });
   return { status: 'pending_approval' };
 }

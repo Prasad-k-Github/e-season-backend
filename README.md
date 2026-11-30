@@ -161,6 +161,7 @@ The phone number comes from the verified OTP, not from the form.
 - **Admin sets a temporary password** for any staff account: `POST /admin/staff/:id/password {newPassword}`.
 - Upgrade an existing database with `npm run db:add-password-reset`.
 - Institutions can store an optional official number (gazette or Treasury reference). Upgrade an existing database with `npm run db:add-institution-ref`.
+- Officer self-sign-up needs an e-mailed 6-digit code (`POST /auth/staff/register-officer/email-code`, then `register-officer` with `code`). No migration needed.
 
 ### Officer workflow
 

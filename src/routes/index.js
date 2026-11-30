@@ -105,6 +105,9 @@ router.post('/auth/staff/password/reset', limiter(15, 20), h(async (req, res) =>
 }));
 
 // Institution officers sign themselves up; an admin has to approve the account before it can log in.
+router.post('/auth/staff/register-officer/email-code', limiter(60, 10), h(async (req, res) => {
+  res.json(await require('../services/officerSignupEmail').requestCode(req.body.email));
+}));
 router.post('/auth/staff/register-officer', limiter(60, 10), h(async (req, res) => {
   res.status(201).json(await staffSvc.registerOfficer(req.body));
 }));
