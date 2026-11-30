@@ -1095,7 +1095,7 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   assert.equal((await api('POST', `/admin/tickets/${t.id}/cancel`, { token: state.admin, json: { reason: 'Again' } })).status, 409);
   const myPays = await api('GET', '/payments', { token: (await api('POST', '/auth/login', { json: { identifier: '0775559002', password: 'Temporary#99' } })).data.token });
   assert.equal(myPays.status, 200);
-  assert.deepEqual([myPays.data[0].status, myPays.data[0].amountLkr, myPays.data[0].fromStation], ['refunded', 400, 'Fort']);
+  assert.deepEqual([myPays.data[0].status, myPays.data[0].amountLkr, myPays.data[0].fromStation], ['refunded', 400, 'Colombo Fort']);
   assert.match(myPays.data[0].receiptNo, /^SBX-/);
   assert.equal((await api('GET', '/payments')).status, 401);
   const mine = await api('GET', '/tickets', { token: (await api('POST', '/auth/login', { json: { identifier: '0775559002', password: 'Temporary#99' } })).data.token });
