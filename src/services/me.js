@@ -1,7 +1,9 @@
+const path = require('path');
 const db = require('../db');
+const config = require('../config');
 const { newId } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
-const { conflict } = require('../utils/httpError');
+const { conflict, notFound } = require('../utils/httpError');
 const { removeFile } = require('../middleware/upload');
 const { checkDocs, DOC_TYPES, DOC_DB_TYPE } = require('./registration');
 const { audit } = require('./audit');
@@ -24,7 +26,15 @@ function publicUser(u, extra = {}) {
   };
 }
 
+/** Absolute path of the passenger's own profile photo. */
+async function photoPath(user) {
+  const doc = await db.one("SELECT file_url FROM verification_docs WHERE user_id = ? AND doc_type = 'photo'", [user.id]);
+  if (!doc) throw notFound('No profile photo', 'no_photo');
+  return path.join(config.uploadDir, path.basename(doc.file_url));
+}
+
 async function getMe(user) {
+  const hasPhoto = !!(await db.one("SELECT 1 AS x FROM verification_docs WHERE user_id = ? AND doc_type = 'photo'", [user.id]));
   let extra = {};
   if (user.passenger_type === 'government') {
     const g = await db.one(
@@ -40,7 +50,7 @@ async function getMe(user) {
     const p = await db.one('SELECT employer_name FROM private_profiles WHERE user_id = ?', [user.id]);
     if (p) extra = { employerName: p.employer_name };
   }
-  return publicUser(user, extra);
+  return publicUser(user, { ...extra, hasPhoto });
 }
 
 /** Replace documents after a rejection and send the account back into review. */
@@ -125,4 +135,5 @@ async function updateProfile(user, body) {
   return { address: b.address };
 }
 
-module.exports = { updateProfile, getMe, resubmit, deleteAccount, publicUser };
+module.exports = {
+  photoPath, updateProfile, getMe, resubmit, deleteAccount, publicUser };

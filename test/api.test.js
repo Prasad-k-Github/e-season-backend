@@ -300,6 +300,12 @@ test('station staff can view documents; approval deletes the NIC images', async 
   assert.equal((await api('GET', `/staff/users/${pid}/docs/nic_front`, { token: state.station })).status, 404);
   assert.equal((await api('GET', `/staff/users/${pid}/docs/photo`, { token: state.station })).status, 200, 'photo is kept for inspectors');
   assert.equal((await api('GET', '/me', { token: state.priv.token })).data.verificationStatus, 'verified');
+  const me = await api('GET', '/me', { token: state.priv.token });
+  assert.equal(me.data.hasPhoto, true);
+  const photo = await api('GET', '/me/photo', { token: state.priv.token });
+  assert.equal(photo.status, 200);
+  assert.match(photo.res.headers.get('content-type'), /^image\//);
+  assert.equal((await api('GET', '/me/photo')).status, 401);
 });
 
 test('private passenger: quote, apply, overlap block, failed then successful payment', async () => {

@@ -160,6 +160,11 @@ router.post('/register', requireRegistration, withUploads, h(async (req, res) =>
 // ---------------------------------------------------------------- passenger
 router.get('/me', requireUser, h(async (req, res) => res.json(await me.getMe(req.user))));
 
+router.get('/me/photo', requireUser, h(async (req, res) => {
+  const file = await me.photoPath(req.user);
+  res.set('Cache-Control', 'private, no-cache');
+  res.sendFile(file);
+}));
 router.patch('/me', requireUser, h(async (req, res) => res.json(await me.updateProfile(req.user, req.body))));
 router.put('/me/password', requireUser, h(async (req, res) => {
   res.json(await passengerAuth.changePassword(req.user, req.body));
