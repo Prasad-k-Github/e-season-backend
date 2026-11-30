@@ -20,6 +20,17 @@ const config = require('../src/config');
       console.log('Added users.email_verified_at (existing passengers show emailVerified: false).');
     }
 
+    // An older/different email_verifications table (without these columns) would break the server.
+    // It only holds short-lived one-time codes, so it is safe to rebuild.
+    const [cols] = await conn.query(
+      "SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'email_verifications'");
+    const have = new Set(cols.map((c) => String(c.column_name || c.COLUMN_NAME).toLowerCase()));
+    const need = ['id', 'email', 'phone', 'code_hash', 'expires_at', 'attempts', 'consumed_at', 'created_at'];
+    if (have.size && need.some((n) => !have.has(n))) {
+      await conn.query('DROP TABLE email_verifications');
+      console.log('email_verifications had a different layout (columns: ' + [...have].join(', ') + '). Rebuilding it.');
+    }
+
     await conn.query(`CREATE TABLE IF NOT EXISTS email_verifications (
       id          CHAR(36)     NOT NULL,
       email       VARCHAR(255) NOT NULL,
