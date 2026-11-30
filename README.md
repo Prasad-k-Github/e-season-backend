@@ -191,3 +191,15 @@ itself**. Run `npm run db:init`, `npm run db:seed` and one manual pass through t
 - Real railway fare tables, and any integration with Pravesha or the Railways systems.
 - A separate "inspector" role. Station staff do the scanning because the schema has no inspector role.
 - Migrations and an ORM. The schema is a single SQL file, and there is no `down` script.
+
+### E-mail-first registration (no phone verification)
+
+The passenger app now verifies the **e-mail address** instead of the mobile number:
+
+1. `POST /api/auth/email/request` `{ "email" }` (no token needed): a 6-digit code is e-mailed.
+2. `POST /api/auth/email/verify` `{ "email", "code" }` returns `{ "registrationToken" }`.
+3. `POST /api/register` (Bearer `registrationToken`, multipart): `phone` is required but only a contact number
+   (not verified); the account is created with a verified e-mail.
+
+Passengers sign in with `POST /api/auth/login` `{ "identifier": "<e-mail or phone>", "password" }` (`email` or `phone` also work).
+The older phone-first flow (`/auth/otp/*`, then `/auth/email/*` with the registration token) still works.
