@@ -63,7 +63,7 @@ async function sendOne(token, { title, body, data }) {
         token,
         notification: { title, body },
         data: Object.fromEntries(Object.entries(data || {}).map(([k, v]) => [k, String(v)])),
-        android: { priority: 'HIGH', notification: { channel_id: 'eseason_default' } },
+        android: { priority: 'HIGH' },
       } }),
       signal: AbortSignal.timeout(8000),
     });
