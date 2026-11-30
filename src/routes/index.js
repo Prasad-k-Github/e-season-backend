@@ -28,6 +28,7 @@ const people = require('../services/adminPeople');
 const timetable = require('../services/timetable');
 const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
+const realtime = require('../services/realtime');
 const reports = require('../services/reports');
 const news = require('../services/news');
 const announcements = require('../services/announcements');
@@ -234,6 +235,8 @@ router.post('/applications/:id/pay', requireUser, h(async (req, res) => {
   res.status(result.paid ? 201 : 402).json(result);
 }));
 
+// Live stream: the app keeps this open and receives each new notification the moment it is written.
+router.get('/me/stream', requireUser, (req, res) => realtime.open(req.user.id, req, res));
 router.get('/notifications', requireUser, h(async (req, res) => res.json(await notifications.listMine(req.user))));
 router.post('/notifications/read', requireUser, h(async (req, res) => res.json(await notifications.markAllRead(req.user))));
 router.get('/payments', requireUser, h(async (req, res) => res.json(await tickets.listPayments(req.user))));

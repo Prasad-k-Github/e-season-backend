@@ -3,6 +3,7 @@ const db = require('../db');
 const { sendPlainEmail } = require('./email');
 const { newId } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
+const realtime = require('./realtime');
 
 async function send(to, subject, lines) {
   if (!to) return false;
@@ -21,8 +22,11 @@ async function notifyUser(userId, subject, lines) {
   if (!u) return false;
   // Always keep it in the app, so passengers without an e-mail address still see it.
   try {
+    const id = newId();
+    const createdAt = nowSql();
     await db.execute('INSERT INTO notifications (id, user_id, title, body, created_at) VALUES (?, ?, ?, ?, ?)',
-      [newId(), userId, subject, lines.join('\n'), nowSql()]);
+      [id, userId, subject, lines.join('\n'), createdAt]);
+    realtime.publish(userId, 'notification', { id, title: subject, body: lines.join('\n'), createdAt });
   } catch (err) {
     console.error('[notify] could not save an in-app notification:', err.message);
   }

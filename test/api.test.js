@@ -106,6 +106,7 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  require('../src/services/realtime').closeAll();
   await new Promise((r) => server.close(r));
   await db.close();
 });
@@ -556,6 +557,37 @@ test('passenger changes their photo (no approval) and e-mail (code sent to the n
   assert.ok(inbox.data.items.some((n) => /personal details were changed/.test(n.title)));
   assert.equal((await ask({ address: 'x'.repeat(600) })).status, 400);
   assert.equal((await ask(want)).status, 400, 'same values again: nothing to change');
+});
+
+test('live stream: a new notification reaches the open app straight away', async () => {
+  const realtime = require('../src/services/realtime');
+  const { notifyUser } = require('../src/services/notify');
+  assert.equal((await api('GET', '/me/stream')).status, 401);
+
+  const me = (await api('GET', '/me', { token: state.priv.token })).data;
+  const ctl = new AbortController();
+  const res = await fetch(`${base}/api/me/stream`, { headers: { authorization: `Bearer ${state.priv.token}` }, signal: ctl.signal });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/event-stream/);
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let text = '';
+  const readUntil = async (re) => {
+    while (!re.test(text)) { const { value, done } = await reader.read(); if (done) break; text += dec.decode(value); }
+  };
+  await readUntil(/connected/);
+  assert.equal(realtime.connections(me.id), 1);
+
+  await notifyUser(me.id, 'Live test', ['Hello from the stream']);
+  await readUntil(/event: notification[\s\S]*\n\n/);
+  assert.match(text, /event: notification/);
+  const data = JSON.parse(text.split('data: ')[1].split('\n')[0]);
+  assert.equal(data.title, 'Live test');
+  assert.equal(data.body, 'Hello from the stream');
+
+  ctl.abort();
+  for (let i = 0; i < 20 && realtime.connections(me.id) > 0; i++) await new Promise((r) => setTimeout(r, 25));
+  assert.equal(realtime.connections(me.id), 0, 'closing the app frees the connection');
 });
 
 test('account deletion anonymises the person, removes images and revokes tickets', async () => {
