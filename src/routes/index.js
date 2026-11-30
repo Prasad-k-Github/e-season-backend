@@ -201,6 +201,7 @@ router.post('/applications/:id/pay', requireUser, h(async (req, res) => {
   res.status(result.paid ? 201 : 402).json(result);
 }));
 
+router.get('/payments', requireUser, h(async (req, res) => res.json(await tickets.listPayments(req.user))));
 router.get('/tickets', requireUser, h(async (req, res) => res.json(await tickets.listMine(req.user))));
 router.get('/tickets/:id', requireUser, h(async (req, res) => res.json(await tickets.getMine(req.user, req.params.id))));
 

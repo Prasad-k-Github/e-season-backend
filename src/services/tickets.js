@@ -32,6 +32,7 @@ function formatTicket(t, { withToken = false } = {}) {
     validTo: t.valid_to,
     status: effectiveStatus(t),
     issuedAt: t.issued_at,
+    revokedReason: t.revoked_reason || null,
     ...(withToken ? { qrToken: t.signed_token } : {}),
   };
 }
@@ -112,6 +113,22 @@ async function getMine(user, id) {
   return formatTicket(t, { withToken: true });
 }
 
+/** The passenger's own payments, newest first, with the reference to quote on a receipt. */
+async function listPayments(user) {
+  const rows = await db.query(
+    `SELECT p.id, p.amount_lkr, p.status, p.gateway_ref, p.paid_at, p.created_at, fs.name AS from_name, ts.name AS to_name,
+            a.ticket_class, a.period, t.valid_from, t.valid_to
+       FROM payments p JOIN applications a ON a.id = p.application_id
+       JOIN stations fs ON fs.id = a.from_station_id JOIN stations ts ON ts.id = a.to_station_id
+      LEFT JOIN season_tickets t ON t.application_id = a.id
+      WHERE a.user_id = ? ORDER BY p.created_at DESC LIMIT 100`, [user.id]);
+  return rows.map((r) => ({
+    id: r.id, amountLkr: Number(r.amount_lkr), status: r.status, receiptNo: r.gateway_ref, paidAt: r.paid_at, createdAt: r.created_at,
+    fromStation: r.from_name, toStation: r.to_name, ticketClass: r.ticket_class, period: r.period,
+    validFrom: r.valid_from || null, validTo: r.valid_to || null,
+  }));
+}
+
 const scanSchema = z.object({ token: z.string().min(20).max(4096) });
 
 /** Inspector scan: signature + dates + live status (revoked tickets, deleted accounts). */
@@ -156,4 +173,4 @@ async function scanTicket(staff, body) {
   };
 }
 
-module.exports = { payForApplication, listMine, getMine, scanTicket };
+module.exports = { payForApplication, listPayments, listMine, getMine, scanTicket };
