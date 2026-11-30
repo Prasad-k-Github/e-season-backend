@@ -70,4 +70,11 @@ async function checkCode(email, rawCode) {
   return () => db.execute('UPDATE password_resets SET consumed_at = ? WHERE audience = ? AND account_id = ?', [nowSql(), AUDIENCE, key]);
 }
 
-module.exports = { requestCode, checkCode };
+/** Lets the sign-up wizard check the code on its own step. The code stays valid until the account is created. */
+async function verifyCode(rawEmail, rawCode) {
+  const email = emailSchema.parse(rawEmail);
+  await checkCode(email, rawCode);
+  return { verified: true };
+}
+
+module.exports = { requestCode, checkCode, verifyCode };

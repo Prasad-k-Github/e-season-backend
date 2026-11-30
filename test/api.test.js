@@ -612,6 +612,9 @@ test('officer registers herself, an admin must approve before she can log in', a
   assert.equal(asked.status, 200, JSON.stringify(asked.data));
   assert.match(asked.data.devCode, /^\d{6}$/);
   const wrong = asked.data.devCode === '000000' ? '111111' : '000000';
+  const verify = (code) => api('POST', '/auth/staff/register-officer/email-verify', { json: { email: 'Kamala@T.test', code } });
+  assert.equal((await verify(wrong)).data.error.code, 'email_code_invalid');
+  assert.equal((await verify(asked.data.devCode)).data.verified, true);
   assert.equal((await reg({ code: asked.data.devCode }, false)).data.error.code, 'id_card_required');
   assert.equal((await reg({ code: asked.data.devCode, phone: '123' })).status, 400);
   assert.equal((await reg({ code: asked.data.devCode, designation: undefined })).status, 400);

@@ -108,6 +108,9 @@ router.post('/auth/staff/password/reset', limiter(15, 20), h(async (req, res) =>
 router.post('/auth/staff/register-officer/email-code', limiter(60, 10), h(async (req, res) => {
   res.json(await require('../services/officerSignupEmail').requestCode(req.body.email));
 }));
+router.post('/auth/staff/register-officer/email-verify', limiter(15, 20), h(async (req, res) => {
+  res.json(await require('../services/officerSignupEmail').verifyCode(req.body.email, req.body.code));
+}));
 router.post('/auth/staff/register-officer', limiter(60, 10), (req, res, next) => {
   officerFiles(req, res, (err) => { if (err) { removeUploaded(req); return next(err); } next(); });
 }, h(async (req, res) => {
