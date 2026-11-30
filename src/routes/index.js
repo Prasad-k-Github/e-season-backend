@@ -186,7 +186,8 @@ router.post('/me/photo', requireUser, withUploads, h(async (req, res) => {
 }));
 router.post('/me/email/request', requireUser, h(async (req, res) => res.json(await profileChanges.requestEmailChange(req.user, req.body))));
 router.post('/me/email/confirm', requireUser, h(async (req, res) => res.json(await profileChanges.confirmEmailChange(req.user, req.body))));
-router.patch('/me', requireUser, h(async (req, res) => res.json(await me.updateProfile(req.user, req.body))));
+router.post('/me/details/request', requireUser, h(async (req, res) => res.json(await profileChanges.requestDetailsChange(req.user, req.body))));
+router.post('/me/details/confirm', requireUser, h(async (req, res) => res.json(await profileChanges.confirmDetailsChange(req.user, req.body))));
 router.put('/me/password', requireUser, h(async (req, res) => {
   res.json(await passengerAuth.changePassword(req.user, req.body));
 }));

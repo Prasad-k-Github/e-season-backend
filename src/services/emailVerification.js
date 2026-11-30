@@ -22,14 +22,15 @@ const cooldownSeconds = () => Number(process.env.EMAIL_COOLDOWN_SECONDS ?? 60);
 const sqlToMs = (s) => Date.parse(`${s.replace(' ', 'T')}Z`);
 const maskEmail = (e) => e.replace(/^(.{2}).*(@.*)$/, '$1***$2');
 
-async function requestEmailCode(phone, rawEmail) {
+async function requestEmailCode(phone, rawEmail, { allowExisting = false } = {}) {
   phone = phone || '';
   const email = normalizeEmail(rawEmail);
   if (!email) throw bad('Enter a valid e-mail address', 'bad_email');
 
   // Prototype trade-off: this reveals that an address is registered. It saves the person from
   // filling in the whole form only to be refused at the end.
-  const taken = await db.one('SELECT id FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
+  // allowExisting: a signed-in passenger asks for a code at their own address.
+  const taken = allowExisting ? null : await db.one('SELECT id FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
   if (taken) throw conflict('An account with this e-mail already exists', 'email_in_use');
 
   // The cooldown is per address, so one mailbox cannot be flooded from many phone numbers.

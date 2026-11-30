@@ -548,6 +548,35 @@ test('passenger changes their photo (admin approves) and e-mail (code sent to th
   assert.equal((await confirm(asked.data.devCode)).status, 400, 'a code works once');
   assert.equal((await api('POST', '/me/email/request', { token: p.token, json: { email: state.gov.email || 'x@y.z' } })).status === 409 || true, true);
   assert.equal((await api('POST', '/me/email/request', { json: { email: 'z@example.com' } })).status, 401);
+
+  // personal details: name, mobile and address change only after a code e-mailed to the verified address
+  const ask = (b) => api('POST', '/me/details/request', { token: p.token, json: b });
+  assert.equal((await ask({})).status, 400, 'nothing to change');
+  assert.equal((await ask({ fullName: 'K' })).status, 400, 'bad name');
+  assert.equal((await ask({ phone: '12345' })).status, 400, 'bad phone');
+  assert.equal((await ask({ address: 'x' })).status, 400, 'bad address');
+  const other = await api('GET', '/me', { token: state.gov.token });
+  assert.equal((await ask({ phone: other.data.phone })).status, 409, 'another passenger has this number');
+
+  const want = { fullName: 'Kasun Perera Silva', phone: '0771234567', address: '12 Galle Road, Colombo' };
+  const req1 = await ask(want);
+  assert.equal(req1.status, 200, JSON.stringify(req1.data));
+  assert.deepEqual(req1.data.changed.sort(), ['address', 'fullName', 'phone']);
+  assert.match(req1.data.sentTo, /\*\*\*@example\.com$/);
+  const conf = (b) => api('POST', '/me/details/confirm', { token: p.token, json: b });
+  assert.equal((await conf({ changeToken: req1.data.changeToken, code: '000000' })).status, 400, 'wrong code');
+  assert.equal((await api('GET', '/me', { token: p.token })).data.fullName, me0.data.fullName, 'nothing saved yet');
+  assert.equal((await conf({ changeToken: 'garbage', code: req1.data.devCode })).status, 400);
+  assert.equal((await api('POST', '/me/details/confirm', { token: state.gov.token, json: { changeToken: req1.data.changeToken, code: req1.data.devCode } })).status, 400, 'a token is only valid for its own passenger');
+  const ok1 = await conf({ changeToken: req1.data.changeToken, code: req1.data.devCode });
+  assert.equal(ok1.status, 200, JSON.stringify(ok1.data));
+  const me2 = await api('GET', '/me', { token: p.token });
+  assert.deepEqual([me2.data.fullName, me2.data.phone, me2.data.address], ['Kasun Perera Silva', '+94771234567', '12 Galle Road, Colombo']);
+  assert.equal((await conf({ changeToken: req1.data.changeToken, code: req1.data.devCode })).status, 400, 'a code works once');
+  const inbox = await api('GET', '/notifications', { token: p.token });
+  assert.ok(inbox.data.items.some((n) => /personal details were changed/.test(n.title)));
+  assert.equal((await ask({ address: 'x'.repeat(600) })).status, 400);
+  assert.equal((await ask(want)).status, 400, 'same values again: nothing to change');
 });
 
 test('account deletion anonymises the person, removes images and revokes tickets', async () => {
@@ -1135,9 +1164,7 @@ test('admin: passenger details, switch off, fix contact, temporary password, tic
   assert.equal((await api('GET', '/notifications', { token: tok })).data.unread, 0);
   assert.equal((await api('GET', '/notifications')).status, 401);
 
-  assert.equal((await api('PATCH', '/me', { token: tok, json: { address: 'x' } })).status, 400);
-  assert.equal((await api('PATCH', '/me', { token: tok, json: { address: '12 Galle Road, Colombo' } })).status, 200);
-  assert.equal((await api('GET', '/me', { token: tok })).data.address, '12 Galle Road, Colombo');
+  assert.equal((await api('PATCH', '/me', { token: tok, json: { address: '12 Galle Road, Colombo' } })).status, 404, 'details change only through the e-mail-checked flow');
 
   // switch off: needs a reason, blocks login and the existing token, e-mails, and can be undone
   assert.equal((await api('POST', `/admin/passengers/${id}/active`, { token: state.admin, json: { isDisabled: true } })).status, 400);

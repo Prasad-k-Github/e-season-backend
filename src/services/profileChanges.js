@@ -2,12 +2,13 @@
 // e-mail address (the passenger proves they own it with a code).
 const path = require('path');
 const { z } = require('zod');
+const jwt = require('jsonwebtoken');
 const db = require('../db');
 const config = require('../config');
 const { bad, conflict, notFound } = require('../utils/httpError');
 const { newId } = require('../utils/crypto');
 const { nowSql } = require('../utils/time');
-const { normalizeEmail } = require('../utils/validators');
+const { normalizeEmail, normalizePhone, isValidFullName } = require('../utils/validators');
 const { removeFile, looksLikeImage } = require('../middleware/upload');
 const { audit } = require('./audit');
 const { notifyUser } = require('./notify');
@@ -132,5 +133,76 @@ async function confirmEmailChange(user, body) {
   return { email };
 }
 
-module.exports = { requestPhotoChange, hasPendingPhoto, listPhotoChanges, photoChangePath, decidePhotoChange,
+// ---------------------------------------------------------------- personal details
+// Changing the name, mobile number or address needs a code that was e-mailed to the passenger's verified
+// address. The proposed values travel in a short-lived signed token, so nothing is saved before the code is right.
+const detailsKey = (userId) => `d:${String(userId).replace(/-/g, '').slice(0, 13)}`;
+const maskEmail = (e) => e.replace(/^(.{2}).*(@.*)$/, '$1***$2');
+const detailsSchema = z.object({
+  fullName: z.string().optional(),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+});
+
+async function requestDetailsChange(user, body) {
+  if (!user.email || !user.email_verified_at) {
+    throw conflict('Add and verify your e-mail address first. We send a code to it to confirm changes.', 'email_not_verified');
+  }
+  const b = detailsSchema.parse(body || {});
+  const changes = {};
+  if (b.fullName !== undefined && b.fullName.trim() !== user.full_name) {
+    if (!isValidFullName(b.fullName)) throw bad('Enter your full name (letters only, at least 3 characters)', 'bad_name');
+    changes.fullName = b.fullName.trim();
+  }
+  if (b.phone !== undefined) {
+    const phone = normalizePhone(b.phone);
+    if (!phone) throw bad('Enter a valid mobile number like 0712345678', 'bad_phone');
+    if (phone !== user.phone) {
+      const taken = await db.one('SELECT id FROM users WHERE phone = ? AND id <> ?', [phone, user.id]);
+      if (taken) throw conflict('That mobile number is used by another account', 'phone_in_use');
+      changes.phone = phone;
+    }
+  }
+  if (b.address !== undefined && b.address.trim() !== (user.address || '')) {
+    const a = b.address.trim();
+    if (a.length < 3 || a.length > 500) throw bad('Enter your address (3 to 500 characters)', 'bad_address');
+    changes.address = a;
+  }
+  if (Object.keys(changes).length === 0) throw bad('Nothing was changed', 'no_changes');
+
+  const sent = await emailVerification.requestEmailCode(detailsKey(user.id), user.email, { allowExisting: true });
+  const changeToken = jwt.sign({ typ: 'details', sub: user.id, changes }, config.jwtSecret, { expiresIn: '15m' });
+  return { ...sent, changeToken, sentTo: maskEmail(user.email), changed: Object.keys(changes) };
+}
+
+async function confirmDetailsChange(user, body) {
+  let payload;
+  try {
+    payload = jwt.verify(String(body && body.changeToken), config.jwtSecret, { algorithms: ['HS256'] });
+  } catch (_) { throw bad('This change request expired. Start again', 'change_expired'); }
+  if (payload.typ !== 'details' || payload.sub !== user.id) throw bad('This change request is not valid', 'change_invalid');
+  await emailVerification.verifyEmailCode(detailsKey(user.id), user.email, body && body.code);
+
+  const c = payload.changes || {};
+  const sets = []; const vals = [];
+  if (c.fullName) { sets.push('full_name = ?'); vals.push(c.fullName); }
+  if (c.phone) { sets.push('phone = ?'); vals.push(c.phone); }
+  if (c.address) { sets.push('address = ?'); vals.push(c.address); }
+  if (!sets.length) throw bad('Nothing was changed', 'no_changes');
+  try {
+    await db.execute(`UPDATE users SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [...vals, nowSql(), user.id]);
+  } catch (err) {
+    if (isDuplicateError(err)) throw conflict('That mobile number is used by another account', 'phone_in_use');
+    throw err;
+  }
+  const fields = Object.keys(c);
+  await audit({ userId: user.id, action: 'user.details_changed', entity: 'user', entityId: user.id, details: { fields } });
+  await notifyUser(user.id, 'Your personal details were changed',
+    [`Changed: ${fields.map((f) => ({ fullName: 'name', phone: 'mobile number', address: 'address' })[f]).join(', ')}.`,
+      'If this was not you, contact the railway office now.']);
+  return { fullName: c.fullName || user.full_name, phone: c.phone || user.phone, address: c.address || user.address };
+}
+
+module.exports = {
+  requestDetailsChange, confirmDetailsChange, requestPhotoChange, hasPendingPhoto, listPhotoChanges, photoChangePath, decidePhotoChange,
   requestEmailChange, confirmEmailChange };
