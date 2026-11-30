@@ -13,6 +13,7 @@ cp .env.example .env        # then edit the DB_* values and set JWT_SECRET / NIC
 npm run db:init             # creates the e_season database from db/schema.sql
 npm run keys                # creates the ticket-signing key pair in ./keys
 npm run db:seed             # sample stations, SAMPLE fares, demo institutions and demo staff
+npm run fares:import -- fares.csv   # load your own fares from a CSV (or use Stations & fares > Import in the admin web)
 npm start                   # http://localhost:3000
 ```
 

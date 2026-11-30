@@ -1,0 +1,997 @@
+From,To,Class,Season,Passenger type,Amount LKR,Effective from
+Colombo Fort,Bambalapitiya,first,weekly,Both,310,2026-01-01
+Colombo Fort,Bambalapitiya,first,monthly,Both,1040,2026-01-01
+Colombo Fort,Bambalapitiya,first,monthly,Government,520,2026-01-01
+Colombo Fort,Bambalapitiya,first,quarterly,Both,2810,2026-01-01
+Colombo Fort,Bambalapitiya,second,weekly,Both,220,2026-01-01
+Colombo Fort,Bambalapitiya,second,monthly,Both,730,2026-01-01
+Colombo Fort,Bambalapitiya,second,monthly,Government,370,2026-01-01
+Colombo Fort,Bambalapitiya,second,quarterly,Both,1970,2026-01-01
+Colombo Fort,Bambalapitiya,third,weekly,Both,160,2026-01-01
+Colombo Fort,Bambalapitiya,third,monthly,Both,520,2026-01-01
+Colombo Fort,Bambalapitiya,third,monthly,Government,260,2026-01-01
+Colombo Fort,Bambalapitiya,third,quarterly,Both,1400,2026-01-01
+Colombo Fort,Wellawatte,first,weekly,Both,380,2026-01-01
+Colombo Fort,Wellawatte,first,monthly,Both,1280,2026-01-01
+Colombo Fort,Wellawatte,first,monthly,Government,640,2026-01-01
+Colombo Fort,Wellawatte,first,quarterly,Both,3460,2026-01-01
+Colombo Fort,Wellawatte,second,weekly,Both,270,2026-01-01
+Colombo Fort,Wellawatte,second,monthly,Both,900,2026-01-01
+Colombo Fort,Wellawatte,second,monthly,Government,450,2026-01-01
+Colombo Fort,Wellawatte,second,quarterly,Both,2420,2026-01-01
+Colombo Fort,Wellawatte,third,weekly,Both,190,2026-01-01
+Colombo Fort,Wellawatte,third,monthly,Both,640,2026-01-01
+Colombo Fort,Wellawatte,third,monthly,Government,320,2026-01-01
+Colombo Fort,Wellawatte,third,quarterly,Both,1730,2026-01-01
+Colombo Fort,Dehiwala,first,weekly,Both,460,2026-01-01
+Colombo Fort,Dehiwala,first,monthly,Both,1520,2026-01-01
+Colombo Fort,Dehiwala,first,monthly,Government,760,2026-01-01
+Colombo Fort,Dehiwala,first,quarterly,Both,4100,2026-01-01
+Colombo Fort,Dehiwala,second,weekly,Both,320,2026-01-01
+Colombo Fort,Dehiwala,second,monthly,Both,1060,2026-01-01
+Colombo Fort,Dehiwala,second,monthly,Government,530,2026-01-01
+Colombo Fort,Dehiwala,second,quarterly,Both,2870,2026-01-01
+Colombo Fort,Dehiwala,third,weekly,Both,230,2026-01-01
+Colombo Fort,Dehiwala,third,monthly,Both,760,2026-01-01
+Colombo Fort,Dehiwala,third,monthly,Government,380,2026-01-01
+Colombo Fort,Dehiwala,third,quarterly,Both,2050,2026-01-01
+Colombo Fort,Mount Lavinia,first,weekly,Both,530,2026-01-01
+Colombo Fort,Mount Lavinia,first,monthly,Both,1760,2026-01-01
+Colombo Fort,Mount Lavinia,first,monthly,Government,880,2026-01-01
+Colombo Fort,Mount Lavinia,first,quarterly,Both,4750,2026-01-01
+Colombo Fort,Mount Lavinia,second,weekly,Both,370,2026-01-01
+Colombo Fort,Mount Lavinia,second,monthly,Both,1230,2026-01-01
+Colombo Fort,Mount Lavinia,second,monthly,Government,620,2026-01-01
+Colombo Fort,Mount Lavinia,second,quarterly,Both,3330,2026-01-01
+Colombo Fort,Mount Lavinia,third,weekly,Both,260,2026-01-01
+Colombo Fort,Mount Lavinia,third,monthly,Both,880,2026-01-01
+Colombo Fort,Mount Lavinia,third,monthly,Government,440,2026-01-01
+Colombo Fort,Mount Lavinia,third,quarterly,Both,2380,2026-01-01
+Colombo Fort,Moratuwa,first,weekly,Both,600,2026-01-01
+Colombo Fort,Moratuwa,first,monthly,Both,2000,2026-01-01
+Colombo Fort,Moratuwa,first,monthly,Government,1000,2026-01-01
+Colombo Fort,Moratuwa,first,quarterly,Both,5400,2026-01-01
+Colombo Fort,Moratuwa,second,weekly,Both,420,2026-01-01
+Colombo Fort,Moratuwa,second,monthly,Both,1400,2026-01-01
+Colombo Fort,Moratuwa,second,monthly,Government,700,2026-01-01
+Colombo Fort,Moratuwa,second,quarterly,Both,3780,2026-01-01
+Colombo Fort,Moratuwa,third,weekly,Both,300,2026-01-01
+Colombo Fort,Moratuwa,third,monthly,Both,1000,2026-01-01
+Colombo Fort,Moratuwa,third,monthly,Government,500,2026-01-01
+Colombo Fort,Moratuwa,third,quarterly,Both,2700,2026-01-01
+Colombo Fort,Panadura,first,weekly,Both,670,2026-01-01
+Colombo Fort,Panadura,first,monthly,Both,2240,2026-01-01
+Colombo Fort,Panadura,first,monthly,Government,1120,2026-01-01
+Colombo Fort,Panadura,first,quarterly,Both,6050,2026-01-01
+Colombo Fort,Panadura,second,weekly,Both,470,2026-01-01
+Colombo Fort,Panadura,second,monthly,Both,1570,2026-01-01
+Colombo Fort,Panadura,second,monthly,Government,790,2026-01-01
+Colombo Fort,Panadura,second,quarterly,Both,4230,2026-01-01
+Colombo Fort,Panadura,third,weekly,Both,340,2026-01-01
+Colombo Fort,Panadura,third,monthly,Both,1120,2026-01-01
+Colombo Fort,Panadura,third,monthly,Government,560,2026-01-01
+Colombo Fort,Panadura,third,quarterly,Both,3020,2026-01-01
+Colombo Fort,Kalutara South,first,weekly,Both,740,2026-01-01
+Colombo Fort,Kalutara South,first,monthly,Both,2480,2026-01-01
+Colombo Fort,Kalutara South,first,monthly,Government,1240,2026-01-01
+Colombo Fort,Kalutara South,first,quarterly,Both,6700,2026-01-01
+Colombo Fort,Kalutara South,second,weekly,Both,520,2026-01-01
+Colombo Fort,Kalutara South,second,monthly,Both,1740,2026-01-01
+Colombo Fort,Kalutara South,second,monthly,Government,870,2026-01-01
+Colombo Fort,Kalutara South,second,quarterly,Both,4690,2026-01-01
+Colombo Fort,Kalutara South,third,weekly,Both,370,2026-01-01
+Colombo Fort,Kalutara South,third,monthly,Both,1240,2026-01-01
+Colombo Fort,Kalutara South,third,monthly,Government,620,2026-01-01
+Colombo Fort,Kalutara South,third,quarterly,Both,3350,2026-01-01
+Colombo Fort,Aluthgama,first,weekly,Both,820,2026-01-01
+Colombo Fort,Aluthgama,first,monthly,Both,2720,2026-01-01
+Colombo Fort,Aluthgama,first,monthly,Government,1360,2026-01-01
+Colombo Fort,Aluthgama,first,quarterly,Both,7340,2026-01-01
+Colombo Fort,Aluthgama,second,weekly,Both,570,2026-01-01
+Colombo Fort,Aluthgama,second,monthly,Both,1900,2026-01-01
+Colombo Fort,Aluthgama,second,monthly,Government,950,2026-01-01
+Colombo Fort,Aluthgama,second,quarterly,Both,5140,2026-01-01
+Colombo Fort,Aluthgama,third,weekly,Both,410,2026-01-01
+Colombo Fort,Aluthgama,third,monthly,Both,1360,2026-01-01
+Colombo Fort,Aluthgama,third,monthly,Government,680,2026-01-01
+Colombo Fort,Aluthgama,third,quarterly,Both,3670,2026-01-01
+Colombo Fort,Hikkaduwa,first,weekly,Both,890,2026-01-01
+Colombo Fort,Hikkaduwa,first,monthly,Both,2960,2026-01-01
+Colombo Fort,Hikkaduwa,first,monthly,Government,1480,2026-01-01
+Colombo Fort,Hikkaduwa,first,quarterly,Both,7990,2026-01-01
+Colombo Fort,Hikkaduwa,second,weekly,Both,620,2026-01-01
+Colombo Fort,Hikkaduwa,second,monthly,Both,2070,2026-01-01
+Colombo Fort,Hikkaduwa,second,monthly,Government,1040,2026-01-01
+Colombo Fort,Hikkaduwa,second,quarterly,Both,5590,2026-01-01
+Colombo Fort,Hikkaduwa,third,weekly,Both,440,2026-01-01
+Colombo Fort,Hikkaduwa,third,monthly,Both,1480,2026-01-01
+Colombo Fort,Hikkaduwa,third,monthly,Government,740,2026-01-01
+Colombo Fort,Hikkaduwa,third,quarterly,Both,4000,2026-01-01
+Colombo Fort,Galle,first,weekly,Both,960,2026-01-01
+Colombo Fort,Galle,first,monthly,Both,3200,2026-01-01
+Colombo Fort,Galle,first,monthly,Government,1600,2026-01-01
+Colombo Fort,Galle,first,quarterly,Both,8640,2026-01-01
+Colombo Fort,Galle,second,weekly,Both,670,2026-01-01
+Colombo Fort,Galle,second,monthly,Both,2240,2026-01-01
+Colombo Fort,Galle,second,monthly,Government,1120,2026-01-01
+Colombo Fort,Galle,second,quarterly,Both,6050,2026-01-01
+Colombo Fort,Galle,third,weekly,Both,480,2026-01-01
+Colombo Fort,Galle,third,monthly,Both,1600,2026-01-01
+Colombo Fort,Galle,third,monthly,Government,800,2026-01-01
+Colombo Fort,Galle,third,quarterly,Both,4320,2026-01-01
+Bambalapitiya,Wellawatte,first,weekly,Both,310,2026-01-01
+Bambalapitiya,Wellawatte,first,monthly,Both,1040,2026-01-01
+Bambalapitiya,Wellawatte,first,monthly,Government,520,2026-01-01
+Bambalapitiya,Wellawatte,first,quarterly,Both,2810,2026-01-01
+Bambalapitiya,Wellawatte,second,weekly,Both,220,2026-01-01
+Bambalapitiya,Wellawatte,second,monthly,Both,730,2026-01-01
+Bambalapitiya,Wellawatte,second,monthly,Government,370,2026-01-01
+Bambalapitiya,Wellawatte,second,quarterly,Both,1970,2026-01-01
+Bambalapitiya,Wellawatte,third,weekly,Both,160,2026-01-01
+Bambalapitiya,Wellawatte,third,monthly,Both,520,2026-01-01
+Bambalapitiya,Wellawatte,third,monthly,Government,260,2026-01-01
+Bambalapitiya,Wellawatte,third,quarterly,Both,1400,2026-01-01
+Bambalapitiya,Dehiwala,first,weekly,Both,380,2026-01-01
+Bambalapitiya,Dehiwala,first,monthly,Both,1280,2026-01-01
+Bambalapitiya,Dehiwala,first,monthly,Government,640,2026-01-01
+Bambalapitiya,Dehiwala,first,quarterly,Both,3460,2026-01-01
+Bambalapitiya,Dehiwala,second,weekly,Both,270,2026-01-01
+Bambalapitiya,Dehiwala,second,monthly,Both,900,2026-01-01
+Bambalapitiya,Dehiwala,second,monthly,Government,450,2026-01-01
+Bambalapitiya,Dehiwala,second,quarterly,Both,2420,2026-01-01
+Bambalapitiya,Dehiwala,third,weekly,Both,190,2026-01-01
+Bambalapitiya,Dehiwala,third,monthly,Both,640,2026-01-01
+Bambalapitiya,Dehiwala,third,monthly,Government,320,2026-01-01
+Bambalapitiya,Dehiwala,third,quarterly,Both,1730,2026-01-01
+Bambalapitiya,Mount Lavinia,first,weekly,Both,460,2026-01-01
+Bambalapitiya,Mount Lavinia,first,monthly,Both,1520,2026-01-01
+Bambalapitiya,Mount Lavinia,first,monthly,Government,760,2026-01-01
+Bambalapitiya,Mount Lavinia,first,quarterly,Both,4100,2026-01-01
+Bambalapitiya,Mount Lavinia,second,weekly,Both,320,2026-01-01
+Bambalapitiya,Mount Lavinia,second,monthly,Both,1060,2026-01-01
+Bambalapitiya,Mount Lavinia,second,monthly,Government,530,2026-01-01
+Bambalapitiya,Mount Lavinia,second,quarterly,Both,2870,2026-01-01
+Bambalapitiya,Mount Lavinia,third,weekly,Both,230,2026-01-01
+Bambalapitiya,Mount Lavinia,third,monthly,Both,760,2026-01-01
+Bambalapitiya,Mount Lavinia,third,monthly,Government,380,2026-01-01
+Bambalapitiya,Mount Lavinia,third,quarterly,Both,2050,2026-01-01
+Bambalapitiya,Moratuwa,first,weekly,Both,530,2026-01-01
+Bambalapitiya,Moratuwa,first,monthly,Both,1760,2026-01-01
+Bambalapitiya,Moratuwa,first,monthly,Government,880,2026-01-01
+Bambalapitiya,Moratuwa,first,quarterly,Both,4750,2026-01-01
+Bambalapitiya,Moratuwa,second,weekly,Both,370,2026-01-01
+Bambalapitiya,Moratuwa,second,monthly,Both,1230,2026-01-01
+Bambalapitiya,Moratuwa,second,monthly,Government,620,2026-01-01
+Bambalapitiya,Moratuwa,second,quarterly,Both,3330,2026-01-01
+Bambalapitiya,Moratuwa,third,weekly,Both,260,2026-01-01
+Bambalapitiya,Moratuwa,third,monthly,Both,880,2026-01-01
+Bambalapitiya,Moratuwa,third,monthly,Government,440,2026-01-01
+Bambalapitiya,Moratuwa,third,quarterly,Both,2380,2026-01-01
+Bambalapitiya,Panadura,first,weekly,Both,600,2026-01-01
+Bambalapitiya,Panadura,first,monthly,Both,2000,2026-01-01
+Bambalapitiya,Panadura,first,monthly,Government,1000,2026-01-01
+Bambalapitiya,Panadura,first,quarterly,Both,5400,2026-01-01
+Bambalapitiya,Panadura,second,weekly,Both,420,2026-01-01
+Bambalapitiya,Panadura,second,monthly,Both,1400,2026-01-01
+Bambalapitiya,Panadura,second,monthly,Government,700,2026-01-01
+Bambalapitiya,Panadura,second,quarterly,Both,3780,2026-01-01
+Bambalapitiya,Panadura,third,weekly,Both,300,2026-01-01
+Bambalapitiya,Panadura,third,monthly,Both,1000,2026-01-01
+Bambalapitiya,Panadura,third,monthly,Government,500,2026-01-01
+Bambalapitiya,Panadura,third,quarterly,Both,2700,2026-01-01
+Bambalapitiya,Kalutara South,first,weekly,Both,670,2026-01-01
+Bambalapitiya,Kalutara South,first,monthly,Both,2240,2026-01-01
+Bambalapitiya,Kalutara South,first,monthly,Government,1120,2026-01-01
+Bambalapitiya,Kalutara South,first,quarterly,Both,6050,2026-01-01
+Bambalapitiya,Kalutara South,second,weekly,Both,470,2026-01-01
+Bambalapitiya,Kalutara South,second,monthly,Both,1570,2026-01-01
+Bambalapitiya,Kalutara South,second,monthly,Government,790,2026-01-01
+Bambalapitiya,Kalutara South,second,quarterly,Both,4230,2026-01-01
+Bambalapitiya,Kalutara South,third,weekly,Both,340,2026-01-01
+Bambalapitiya,Kalutara South,third,monthly,Both,1120,2026-01-01
+Bambalapitiya,Kalutara South,third,monthly,Government,560,2026-01-01
+Bambalapitiya,Kalutara South,third,quarterly,Both,3020,2026-01-01
+Bambalapitiya,Aluthgama,first,weekly,Both,740,2026-01-01
+Bambalapitiya,Aluthgama,first,monthly,Both,2480,2026-01-01
+Bambalapitiya,Aluthgama,first,monthly,Government,1240,2026-01-01
+Bambalapitiya,Aluthgama,first,quarterly,Both,6700,2026-01-01
+Bambalapitiya,Aluthgama,second,weekly,Both,520,2026-01-01
+Bambalapitiya,Aluthgama,second,monthly,Both,1740,2026-01-01
+Bambalapitiya,Aluthgama,second,monthly,Government,870,2026-01-01
+Bambalapitiya,Aluthgama,second,quarterly,Both,4690,2026-01-01
+Bambalapitiya,Aluthgama,third,weekly,Both,370,2026-01-01
+Bambalapitiya,Aluthgama,third,monthly,Both,1240,2026-01-01
+Bambalapitiya,Aluthgama,third,monthly,Government,620,2026-01-01
+Bambalapitiya,Aluthgama,third,quarterly,Both,3350,2026-01-01
+Bambalapitiya,Hikkaduwa,first,weekly,Both,820,2026-01-01
+Bambalapitiya,Hikkaduwa,first,monthly,Both,2720,2026-01-01
+Bambalapitiya,Hikkaduwa,first,monthly,Government,1360,2026-01-01
+Bambalapitiya,Hikkaduwa,first,quarterly,Both,7340,2026-01-01
+Bambalapitiya,Hikkaduwa,second,weekly,Both,570,2026-01-01
+Bambalapitiya,Hikkaduwa,second,monthly,Both,1900,2026-01-01
+Bambalapitiya,Hikkaduwa,second,monthly,Government,950,2026-01-01
+Bambalapitiya,Hikkaduwa,second,quarterly,Both,5140,2026-01-01
+Bambalapitiya,Hikkaduwa,third,weekly,Both,410,2026-01-01
+Bambalapitiya,Hikkaduwa,third,monthly,Both,1360,2026-01-01
+Bambalapitiya,Hikkaduwa,third,monthly,Government,680,2026-01-01
+Bambalapitiya,Hikkaduwa,third,quarterly,Both,3670,2026-01-01
+Bambalapitiya,Galle,first,weekly,Both,890,2026-01-01
+Bambalapitiya,Galle,first,monthly,Both,2960,2026-01-01
+Bambalapitiya,Galle,first,monthly,Government,1480,2026-01-01
+Bambalapitiya,Galle,first,quarterly,Both,7990,2026-01-01
+Bambalapitiya,Galle,second,weekly,Both,620,2026-01-01
+Bambalapitiya,Galle,second,monthly,Both,2070,2026-01-01
+Bambalapitiya,Galle,second,monthly,Government,1040,2026-01-01
+Bambalapitiya,Galle,second,quarterly,Both,5590,2026-01-01
+Bambalapitiya,Galle,third,weekly,Both,440,2026-01-01
+Bambalapitiya,Galle,third,monthly,Both,1480,2026-01-01
+Bambalapitiya,Galle,third,monthly,Government,740,2026-01-01
+Bambalapitiya,Galle,third,quarterly,Both,4000,2026-01-01
+Wellawatte,Dehiwala,first,weekly,Both,310,2026-01-01
+Wellawatte,Dehiwala,first,monthly,Both,1040,2026-01-01
+Wellawatte,Dehiwala,first,monthly,Government,520,2026-01-01
+Wellawatte,Dehiwala,first,quarterly,Both,2810,2026-01-01
+Wellawatte,Dehiwala,second,weekly,Both,220,2026-01-01
+Wellawatte,Dehiwala,second,monthly,Both,730,2026-01-01
+Wellawatte,Dehiwala,second,monthly,Government,370,2026-01-01
+Wellawatte,Dehiwala,second,quarterly,Both,1970,2026-01-01
+Wellawatte,Dehiwala,third,weekly,Both,160,2026-01-01
+Wellawatte,Dehiwala,third,monthly,Both,520,2026-01-01
+Wellawatte,Dehiwala,third,monthly,Government,260,2026-01-01
+Wellawatte,Dehiwala,third,quarterly,Both,1400,2026-01-01
+Wellawatte,Mount Lavinia,first,weekly,Both,380,2026-01-01
+Wellawatte,Mount Lavinia,first,monthly,Both,1280,2026-01-01
+Wellawatte,Mount Lavinia,first,monthly,Government,640,2026-01-01
+Wellawatte,Mount Lavinia,first,quarterly,Both,3460,2026-01-01
+Wellawatte,Mount Lavinia,second,weekly,Both,270,2026-01-01
+Wellawatte,Mount Lavinia,second,monthly,Both,900,2026-01-01
+Wellawatte,Mount Lavinia,second,monthly,Government,450,2026-01-01
+Wellawatte,Mount Lavinia,second,quarterly,Both,2420,2026-01-01
+Wellawatte,Mount Lavinia,third,weekly,Both,190,2026-01-01
+Wellawatte,Mount Lavinia,third,monthly,Both,640,2026-01-01
+Wellawatte,Mount Lavinia,third,monthly,Government,320,2026-01-01
+Wellawatte,Mount Lavinia,third,quarterly,Both,1730,2026-01-01
+Wellawatte,Moratuwa,first,weekly,Both,460,2026-01-01
+Wellawatte,Moratuwa,first,monthly,Both,1520,2026-01-01
+Wellawatte,Moratuwa,first,monthly,Government,760,2026-01-01
+Wellawatte,Moratuwa,first,quarterly,Both,4100,2026-01-01
+Wellawatte,Moratuwa,second,weekly,Both,320,2026-01-01
+Wellawatte,Moratuwa,second,monthly,Both,1060,2026-01-01
+Wellawatte,Moratuwa,second,monthly,Government,530,2026-01-01
+Wellawatte,Moratuwa,second,quarterly,Both,2870,2026-01-01
+Wellawatte,Moratuwa,third,weekly,Both,230,2026-01-01
+Wellawatte,Moratuwa,third,monthly,Both,760,2026-01-01
+Wellawatte,Moratuwa,third,monthly,Government,380,2026-01-01
+Wellawatte,Moratuwa,third,quarterly,Both,2050,2026-01-01
+Wellawatte,Panadura,first,weekly,Both,530,2026-01-01
+Wellawatte,Panadura,first,monthly,Both,1760,2026-01-01
+Wellawatte,Panadura,first,monthly,Government,880,2026-01-01
+Wellawatte,Panadura,first,quarterly,Both,4750,2026-01-01
+Wellawatte,Panadura,second,weekly,Both,370,2026-01-01
+Wellawatte,Panadura,second,monthly,Both,1230,2026-01-01
+Wellawatte,Panadura,second,monthly,Government,620,2026-01-01
+Wellawatte,Panadura,second,quarterly,Both,3330,2026-01-01
+Wellawatte,Panadura,third,weekly,Both,260,2026-01-01
+Wellawatte,Panadura,third,monthly,Both,880,2026-01-01
+Wellawatte,Panadura,third,monthly,Government,440,2026-01-01
+Wellawatte,Panadura,third,quarterly,Both,2380,2026-01-01
+Wellawatte,Kalutara South,first,weekly,Both,600,2026-01-01
+Wellawatte,Kalutara South,first,monthly,Both,2000,2026-01-01
+Wellawatte,Kalutara South,first,monthly,Government,1000,2026-01-01
+Wellawatte,Kalutara South,first,quarterly,Both,5400,2026-01-01
+Wellawatte,Kalutara South,second,weekly,Both,420,2026-01-01
+Wellawatte,Kalutara South,second,monthly,Both,1400,2026-01-01
+Wellawatte,Kalutara South,second,monthly,Government,700,2026-01-01
+Wellawatte,Kalutara South,second,quarterly,Both,3780,2026-01-01
+Wellawatte,Kalutara South,third,weekly,Both,300,2026-01-01
+Wellawatte,Kalutara South,third,monthly,Both,1000,2026-01-01
+Wellawatte,Kalutara South,third,monthly,Government,500,2026-01-01
+Wellawatte,Kalutara South,third,quarterly,Both,2700,2026-01-01
+Wellawatte,Aluthgama,first,weekly,Both,670,2026-01-01
+Wellawatte,Aluthgama,first,monthly,Both,2240,2026-01-01
+Wellawatte,Aluthgama,first,monthly,Government,1120,2026-01-01
+Wellawatte,Aluthgama,first,quarterly,Both,6050,2026-01-01
+Wellawatte,Aluthgama,second,weekly,Both,470,2026-01-01
+Wellawatte,Aluthgama,second,monthly,Both,1570,2026-01-01
+Wellawatte,Aluthgama,second,monthly,Government,790,2026-01-01
+Wellawatte,Aluthgama,second,quarterly,Both,4230,2026-01-01
+Wellawatte,Aluthgama,third,weekly,Both,340,2026-01-01
+Wellawatte,Aluthgama,third,monthly,Both,1120,2026-01-01
+Wellawatte,Aluthgama,third,monthly,Government,560,2026-01-01
+Wellawatte,Aluthgama,third,quarterly,Both,3020,2026-01-01
+Wellawatte,Hikkaduwa,first,weekly,Both,740,2026-01-01
+Wellawatte,Hikkaduwa,first,monthly,Both,2480,2026-01-01
+Wellawatte,Hikkaduwa,first,monthly,Government,1240,2026-01-01
+Wellawatte,Hikkaduwa,first,quarterly,Both,6700,2026-01-01
+Wellawatte,Hikkaduwa,second,weekly,Both,520,2026-01-01
+Wellawatte,Hikkaduwa,second,monthly,Both,1740,2026-01-01
+Wellawatte,Hikkaduwa,second,monthly,Government,870,2026-01-01
+Wellawatte,Hikkaduwa,second,quarterly,Both,4690,2026-01-01
+Wellawatte,Hikkaduwa,third,weekly,Both,370,2026-01-01
+Wellawatte,Hikkaduwa,third,monthly,Both,1240,2026-01-01
+Wellawatte,Hikkaduwa,third,monthly,Government,620,2026-01-01
+Wellawatte,Hikkaduwa,third,quarterly,Both,3350,2026-01-01
+Wellawatte,Galle,first,weekly,Both,820,2026-01-01
+Wellawatte,Galle,first,monthly,Both,2720,2026-01-01
+Wellawatte,Galle,first,monthly,Government,1360,2026-01-01
+Wellawatte,Galle,first,quarterly,Both,7340,2026-01-01
+Wellawatte,Galle,second,weekly,Both,570,2026-01-01
+Wellawatte,Galle,second,monthly,Both,1900,2026-01-01
+Wellawatte,Galle,second,monthly,Government,950,2026-01-01
+Wellawatte,Galle,second,quarterly,Both,5140,2026-01-01
+Wellawatte,Galle,third,weekly,Both,410,2026-01-01
+Wellawatte,Galle,third,monthly,Both,1360,2026-01-01
+Wellawatte,Galle,third,monthly,Government,680,2026-01-01
+Wellawatte,Galle,third,quarterly,Both,3670,2026-01-01
+Dehiwala,Mount Lavinia,first,weekly,Both,310,2026-01-01
+Dehiwala,Mount Lavinia,first,monthly,Both,1040,2026-01-01
+Dehiwala,Mount Lavinia,first,monthly,Government,520,2026-01-01
+Dehiwala,Mount Lavinia,first,quarterly,Both,2810,2026-01-01
+Dehiwala,Mount Lavinia,second,weekly,Both,220,2026-01-01
+Dehiwala,Mount Lavinia,second,monthly,Both,730,2026-01-01
+Dehiwala,Mount Lavinia,second,monthly,Government,370,2026-01-01
+Dehiwala,Mount Lavinia,second,quarterly,Both,1970,2026-01-01
+Dehiwala,Mount Lavinia,third,weekly,Both,160,2026-01-01
+Dehiwala,Mount Lavinia,third,monthly,Both,520,2026-01-01
+Dehiwala,Mount Lavinia,third,monthly,Government,260,2026-01-01
+Dehiwala,Mount Lavinia,third,quarterly,Both,1400,2026-01-01
+Dehiwala,Moratuwa,first,weekly,Both,380,2026-01-01
+Dehiwala,Moratuwa,first,monthly,Both,1280,2026-01-01
+Dehiwala,Moratuwa,first,monthly,Government,640,2026-01-01
+Dehiwala,Moratuwa,first,quarterly,Both,3460,2026-01-01
+Dehiwala,Moratuwa,second,weekly,Both,270,2026-01-01
+Dehiwala,Moratuwa,second,monthly,Both,900,2026-01-01
+Dehiwala,Moratuwa,second,monthly,Government,450,2026-01-01
+Dehiwala,Moratuwa,second,quarterly,Both,2420,2026-01-01
+Dehiwala,Moratuwa,third,weekly,Both,190,2026-01-01
+Dehiwala,Moratuwa,third,monthly,Both,640,2026-01-01
+Dehiwala,Moratuwa,third,monthly,Government,320,2026-01-01
+Dehiwala,Moratuwa,third,quarterly,Both,1730,2026-01-01
+Dehiwala,Panadura,first,weekly,Both,460,2026-01-01
+Dehiwala,Panadura,first,monthly,Both,1520,2026-01-01
+Dehiwala,Panadura,first,monthly,Government,760,2026-01-01
+Dehiwala,Panadura,first,quarterly,Both,4100,2026-01-01
+Dehiwala,Panadura,second,weekly,Both,320,2026-01-01
+Dehiwala,Panadura,second,monthly,Both,1060,2026-01-01
+Dehiwala,Panadura,second,monthly,Government,530,2026-01-01
+Dehiwala,Panadura,second,quarterly,Both,2870,2026-01-01
+Dehiwala,Panadura,third,weekly,Both,230,2026-01-01
+Dehiwala,Panadura,third,monthly,Both,760,2026-01-01
+Dehiwala,Panadura,third,monthly,Government,380,2026-01-01
+Dehiwala,Panadura,third,quarterly,Both,2050,2026-01-01
+Dehiwala,Kalutara South,first,weekly,Both,530,2026-01-01
+Dehiwala,Kalutara South,first,monthly,Both,1760,2026-01-01
+Dehiwala,Kalutara South,first,monthly,Government,880,2026-01-01
+Dehiwala,Kalutara South,first,quarterly,Both,4750,2026-01-01
+Dehiwala,Kalutara South,second,weekly,Both,370,2026-01-01
+Dehiwala,Kalutara South,second,monthly,Both,1230,2026-01-01
+Dehiwala,Kalutara South,second,monthly,Government,620,2026-01-01
+Dehiwala,Kalutara South,second,quarterly,Both,3330,2026-01-01
+Dehiwala,Kalutara South,third,weekly,Both,260,2026-01-01
+Dehiwala,Kalutara South,third,monthly,Both,880,2026-01-01
+Dehiwala,Kalutara South,third,monthly,Government,440,2026-01-01
+Dehiwala,Kalutara South,third,quarterly,Both,2380,2026-01-01
+Dehiwala,Aluthgama,first,weekly,Both,600,2026-01-01
+Dehiwala,Aluthgama,first,monthly,Both,2000,2026-01-01
+Dehiwala,Aluthgama,first,monthly,Government,1000,2026-01-01
+Dehiwala,Aluthgama,first,quarterly,Both,5400,2026-01-01
+Dehiwala,Aluthgama,second,weekly,Both,420,2026-01-01
+Dehiwala,Aluthgama,second,monthly,Both,1400,2026-01-01
+Dehiwala,Aluthgama,second,monthly,Government,700,2026-01-01
+Dehiwala,Aluthgama,second,quarterly,Both,3780,2026-01-01
+Dehiwala,Aluthgama,third,weekly,Both,300,2026-01-01
+Dehiwala,Aluthgama,third,monthly,Both,1000,2026-01-01
+Dehiwala,Aluthgama,third,monthly,Government,500,2026-01-01
+Dehiwala,Aluthgama,third,quarterly,Both,2700,2026-01-01
+Dehiwala,Hikkaduwa,first,weekly,Both,670,2026-01-01
+Dehiwala,Hikkaduwa,first,monthly,Both,2240,2026-01-01
+Dehiwala,Hikkaduwa,first,monthly,Government,1120,2026-01-01
+Dehiwala,Hikkaduwa,first,quarterly,Both,6050,2026-01-01
+Dehiwala,Hikkaduwa,second,weekly,Both,470,2026-01-01
+Dehiwala,Hikkaduwa,second,monthly,Both,1570,2026-01-01
+Dehiwala,Hikkaduwa,second,monthly,Government,790,2026-01-01
+Dehiwala,Hikkaduwa,second,quarterly,Both,4230,2026-01-01
+Dehiwala,Hikkaduwa,third,weekly,Both,340,2026-01-01
+Dehiwala,Hikkaduwa,third,monthly,Both,1120,2026-01-01
+Dehiwala,Hikkaduwa,third,monthly,Government,560,2026-01-01
+Dehiwala,Hikkaduwa,third,quarterly,Both,3020,2026-01-01
+Dehiwala,Galle,first,weekly,Both,740,2026-01-01
+Dehiwala,Galle,first,monthly,Both,2480,2026-01-01
+Dehiwala,Galle,first,monthly,Government,1240,2026-01-01
+Dehiwala,Galle,first,quarterly,Both,6700,2026-01-01
+Dehiwala,Galle,second,weekly,Both,520,2026-01-01
+Dehiwala,Galle,second,monthly,Both,1740,2026-01-01
+Dehiwala,Galle,second,monthly,Government,870,2026-01-01
+Dehiwala,Galle,second,quarterly,Both,4690,2026-01-01
+Dehiwala,Galle,third,weekly,Both,370,2026-01-01
+Dehiwala,Galle,third,monthly,Both,1240,2026-01-01
+Dehiwala,Galle,third,monthly,Government,620,2026-01-01
+Dehiwala,Galle,third,quarterly,Both,3350,2026-01-01
+Mount Lavinia,Moratuwa,first,weekly,Both,310,2026-01-01
+Mount Lavinia,Moratuwa,first,monthly,Both,1040,2026-01-01
+Mount Lavinia,Moratuwa,first,monthly,Government,520,2026-01-01
+Mount Lavinia,Moratuwa,first,quarterly,Both,2810,2026-01-01
+Mount Lavinia,Moratuwa,second,weekly,Both,220,2026-01-01
+Mount Lavinia,Moratuwa,second,monthly,Both,730,2026-01-01
+Mount Lavinia,Moratuwa,second,monthly,Government,370,2026-01-01
+Mount Lavinia,Moratuwa,second,quarterly,Both,1970,2026-01-01
+Mount Lavinia,Moratuwa,third,weekly,Both,160,2026-01-01
+Mount Lavinia,Moratuwa,third,monthly,Both,520,2026-01-01
+Mount Lavinia,Moratuwa,third,monthly,Government,260,2026-01-01
+Mount Lavinia,Moratuwa,third,quarterly,Both,1400,2026-01-01
+Mount Lavinia,Panadura,first,weekly,Both,380,2026-01-01
+Mount Lavinia,Panadura,first,monthly,Both,1280,2026-01-01
+Mount Lavinia,Panadura,first,monthly,Government,640,2026-01-01
+Mount Lavinia,Panadura,first,quarterly,Both,3460,2026-01-01
+Mount Lavinia,Panadura,second,weekly,Both,270,2026-01-01
+Mount Lavinia,Panadura,second,monthly,Both,900,2026-01-01
+Mount Lavinia,Panadura,second,monthly,Government,450,2026-01-01
+Mount Lavinia,Panadura,second,quarterly,Both,2420,2026-01-01
+Mount Lavinia,Panadura,third,weekly,Both,190,2026-01-01
+Mount Lavinia,Panadura,third,monthly,Both,640,2026-01-01
+Mount Lavinia,Panadura,third,monthly,Government,320,2026-01-01
+Mount Lavinia,Panadura,third,quarterly,Both,1730,2026-01-01
+Mount Lavinia,Kalutara South,first,weekly,Both,460,2026-01-01
+Mount Lavinia,Kalutara South,first,monthly,Both,1520,2026-01-01
+Mount Lavinia,Kalutara South,first,monthly,Government,760,2026-01-01
+Mount Lavinia,Kalutara South,first,quarterly,Both,4100,2026-01-01
+Mount Lavinia,Kalutara South,second,weekly,Both,320,2026-01-01
+Mount Lavinia,Kalutara South,second,monthly,Both,1060,2026-01-01
+Mount Lavinia,Kalutara South,second,monthly,Government,530,2026-01-01
+Mount Lavinia,Kalutara South,second,quarterly,Both,2870,2026-01-01
+Mount Lavinia,Kalutara South,third,weekly,Both,230,2026-01-01
+Mount Lavinia,Kalutara South,third,monthly,Both,760,2026-01-01
+Mount Lavinia,Kalutara South,third,monthly,Government,380,2026-01-01
+Mount Lavinia,Kalutara South,third,quarterly,Both,2050,2026-01-01
+Mount Lavinia,Aluthgama,first,weekly,Both,530,2026-01-01
+Mount Lavinia,Aluthgama,first,monthly,Both,1760,2026-01-01
+Mount Lavinia,Aluthgama,first,monthly,Government,880,2026-01-01
+Mount Lavinia,Aluthgama,first,quarterly,Both,4750,2026-01-01
+Mount Lavinia,Aluthgama,second,weekly,Both,370,2026-01-01
+Mount Lavinia,Aluthgama,second,monthly,Both,1230,2026-01-01
+Mount Lavinia,Aluthgama,second,monthly,Government,620,2026-01-01
+Mount Lavinia,Aluthgama,second,quarterly,Both,3330,2026-01-01
+Mount Lavinia,Aluthgama,third,weekly,Both,260,2026-01-01
+Mount Lavinia,Aluthgama,third,monthly,Both,880,2026-01-01
+Mount Lavinia,Aluthgama,third,monthly,Government,440,2026-01-01
+Mount Lavinia,Aluthgama,third,quarterly,Both,2380,2026-01-01
+Mount Lavinia,Hikkaduwa,first,weekly,Both,600,2026-01-01
+Mount Lavinia,Hikkaduwa,first,monthly,Both,2000,2026-01-01
+Mount Lavinia,Hikkaduwa,first,monthly,Government,1000,2026-01-01
+Mount Lavinia,Hikkaduwa,first,quarterly,Both,5400,2026-01-01
+Mount Lavinia,Hikkaduwa,second,weekly,Both,420,2026-01-01
+Mount Lavinia,Hikkaduwa,second,monthly,Both,1400,2026-01-01
+Mount Lavinia,Hikkaduwa,second,monthly,Government,700,2026-01-01
+Mount Lavinia,Hikkaduwa,second,quarterly,Both,3780,2026-01-01
+Mount Lavinia,Hikkaduwa,third,weekly,Both,300,2026-01-01
+Mount Lavinia,Hikkaduwa,third,monthly,Both,1000,2026-01-01
+Mount Lavinia,Hikkaduwa,third,monthly,Government,500,2026-01-01
+Mount Lavinia,Hikkaduwa,third,quarterly,Both,2700,2026-01-01
+Mount Lavinia,Galle,first,weekly,Both,670,2026-01-01
+Mount Lavinia,Galle,first,monthly,Both,2240,2026-01-01
+Mount Lavinia,Galle,first,monthly,Government,1120,2026-01-01
+Mount Lavinia,Galle,first,quarterly,Both,6050,2026-01-01
+Mount Lavinia,Galle,second,weekly,Both,470,2026-01-01
+Mount Lavinia,Galle,second,monthly,Both,1570,2026-01-01
+Mount Lavinia,Galle,second,monthly,Government,790,2026-01-01
+Mount Lavinia,Galle,second,quarterly,Both,4230,2026-01-01
+Mount Lavinia,Galle,third,weekly,Both,340,2026-01-01
+Mount Lavinia,Galle,third,monthly,Both,1120,2026-01-01
+Mount Lavinia,Galle,third,monthly,Government,560,2026-01-01
+Mount Lavinia,Galle,third,quarterly,Both,3020,2026-01-01
+Moratuwa,Panadura,first,weekly,Both,310,2026-01-01
+Moratuwa,Panadura,first,monthly,Both,1040,2026-01-01
+Moratuwa,Panadura,first,monthly,Government,520,2026-01-01
+Moratuwa,Panadura,first,quarterly,Both,2810,2026-01-01
+Moratuwa,Panadura,second,weekly,Both,220,2026-01-01
+Moratuwa,Panadura,second,monthly,Both,730,2026-01-01
+Moratuwa,Panadura,second,monthly,Government,370,2026-01-01
+Moratuwa,Panadura,second,quarterly,Both,1970,2026-01-01
+Moratuwa,Panadura,third,weekly,Both,160,2026-01-01
+Moratuwa,Panadura,third,monthly,Both,520,2026-01-01
+Moratuwa,Panadura,third,monthly,Government,260,2026-01-01
+Moratuwa,Panadura,third,quarterly,Both,1400,2026-01-01
+Moratuwa,Kalutara South,first,weekly,Both,380,2026-01-01
+Moratuwa,Kalutara South,first,monthly,Both,1280,2026-01-01
+Moratuwa,Kalutara South,first,monthly,Government,640,2026-01-01
+Moratuwa,Kalutara South,first,quarterly,Both,3460,2026-01-01
+Moratuwa,Kalutara South,second,weekly,Both,270,2026-01-01
+Moratuwa,Kalutara South,second,monthly,Both,900,2026-01-01
+Moratuwa,Kalutara South,second,monthly,Government,450,2026-01-01
+Moratuwa,Kalutara South,second,quarterly,Both,2420,2026-01-01
+Moratuwa,Kalutara South,third,weekly,Both,190,2026-01-01
+Moratuwa,Kalutara South,third,monthly,Both,640,2026-01-01
+Moratuwa,Kalutara South,third,monthly,Government,320,2026-01-01
+Moratuwa,Kalutara South,third,quarterly,Both,1730,2026-01-01
+Moratuwa,Aluthgama,first,weekly,Both,460,2026-01-01
+Moratuwa,Aluthgama,first,monthly,Both,1520,2026-01-01
+Moratuwa,Aluthgama,first,monthly,Government,760,2026-01-01
+Moratuwa,Aluthgama,first,quarterly,Both,4100,2026-01-01
+Moratuwa,Aluthgama,second,weekly,Both,320,2026-01-01
+Moratuwa,Aluthgama,second,monthly,Both,1060,2026-01-01
+Moratuwa,Aluthgama,second,monthly,Government,530,2026-01-01
+Moratuwa,Aluthgama,second,quarterly,Both,2870,2026-01-01
+Moratuwa,Aluthgama,third,weekly,Both,230,2026-01-01
+Moratuwa,Aluthgama,third,monthly,Both,760,2026-01-01
+Moratuwa,Aluthgama,third,monthly,Government,380,2026-01-01
+Moratuwa,Aluthgama,third,quarterly,Both,2050,2026-01-01
+Moratuwa,Hikkaduwa,first,weekly,Both,530,2026-01-01
+Moratuwa,Hikkaduwa,first,monthly,Both,1760,2026-01-01
+Moratuwa,Hikkaduwa,first,monthly,Government,880,2026-01-01
+Moratuwa,Hikkaduwa,first,quarterly,Both,4750,2026-01-01
+Moratuwa,Hikkaduwa,second,weekly,Both,370,2026-01-01
+Moratuwa,Hikkaduwa,second,monthly,Both,1230,2026-01-01
+Moratuwa,Hikkaduwa,second,monthly,Government,620,2026-01-01
+Moratuwa,Hikkaduwa,second,quarterly,Both,3330,2026-01-01
+Moratuwa,Hikkaduwa,third,weekly,Both,260,2026-01-01
+Moratuwa,Hikkaduwa,third,monthly,Both,880,2026-01-01
+Moratuwa,Hikkaduwa,third,monthly,Government,440,2026-01-01
+Moratuwa,Hikkaduwa,third,quarterly,Both,2380,2026-01-01
+Moratuwa,Galle,first,weekly,Both,600,2026-01-01
+Moratuwa,Galle,first,monthly,Both,2000,2026-01-01
+Moratuwa,Galle,first,monthly,Government,1000,2026-01-01
+Moratuwa,Galle,first,quarterly,Both,5400,2026-01-01
+Moratuwa,Galle,second,weekly,Both,420,2026-01-01
+Moratuwa,Galle,second,monthly,Both,1400,2026-01-01
+Moratuwa,Galle,second,monthly,Government,700,2026-01-01
+Moratuwa,Galle,second,quarterly,Both,3780,2026-01-01
+Moratuwa,Galle,third,weekly,Both,300,2026-01-01
+Moratuwa,Galle,third,monthly,Both,1000,2026-01-01
+Moratuwa,Galle,third,monthly,Government,500,2026-01-01
+Moratuwa,Galle,third,quarterly,Both,2700,2026-01-01
+Panadura,Kalutara South,first,weekly,Both,310,2026-01-01
+Panadura,Kalutara South,first,monthly,Both,1040,2026-01-01
+Panadura,Kalutara South,first,monthly,Government,520,2026-01-01
+Panadura,Kalutara South,first,quarterly,Both,2810,2026-01-01
+Panadura,Kalutara South,second,weekly,Both,220,2026-01-01
+Panadura,Kalutara South,second,monthly,Both,730,2026-01-01
+Panadura,Kalutara South,second,monthly,Government,370,2026-01-01
+Panadura,Kalutara South,second,quarterly,Both,1970,2026-01-01
+Panadura,Kalutara South,third,weekly,Both,160,2026-01-01
+Panadura,Kalutara South,third,monthly,Both,520,2026-01-01
+Panadura,Kalutara South,third,monthly,Government,260,2026-01-01
+Panadura,Kalutara South,third,quarterly,Both,1400,2026-01-01
+Panadura,Aluthgama,first,weekly,Both,380,2026-01-01
+Panadura,Aluthgama,first,monthly,Both,1280,2026-01-01
+Panadura,Aluthgama,first,monthly,Government,640,2026-01-01
+Panadura,Aluthgama,first,quarterly,Both,3460,2026-01-01
+Panadura,Aluthgama,second,weekly,Both,270,2026-01-01
+Panadura,Aluthgama,second,monthly,Both,900,2026-01-01
+Panadura,Aluthgama,second,monthly,Government,450,2026-01-01
+Panadura,Aluthgama,second,quarterly,Both,2420,2026-01-01
+Panadura,Aluthgama,third,weekly,Both,190,2026-01-01
+Panadura,Aluthgama,third,monthly,Both,640,2026-01-01
+Panadura,Aluthgama,third,monthly,Government,320,2026-01-01
+Panadura,Aluthgama,third,quarterly,Both,1730,2026-01-01
+Panadura,Hikkaduwa,first,weekly,Both,460,2026-01-01
+Panadura,Hikkaduwa,first,monthly,Both,1520,2026-01-01
+Panadura,Hikkaduwa,first,monthly,Government,760,2026-01-01
+Panadura,Hikkaduwa,first,quarterly,Both,4100,2026-01-01
+Panadura,Hikkaduwa,second,weekly,Both,320,2026-01-01
+Panadura,Hikkaduwa,second,monthly,Both,1060,2026-01-01
+Panadura,Hikkaduwa,second,monthly,Government,530,2026-01-01
+Panadura,Hikkaduwa,second,quarterly,Both,2870,2026-01-01
+Panadura,Hikkaduwa,third,weekly,Both,230,2026-01-01
+Panadura,Hikkaduwa,third,monthly,Both,760,2026-01-01
+Panadura,Hikkaduwa,third,monthly,Government,380,2026-01-01
+Panadura,Hikkaduwa,third,quarterly,Both,2050,2026-01-01
+Panadura,Galle,first,weekly,Both,530,2026-01-01
+Panadura,Galle,first,monthly,Both,1760,2026-01-01
+Panadura,Galle,first,monthly,Government,880,2026-01-01
+Panadura,Galle,first,quarterly,Both,4750,2026-01-01
+Panadura,Galle,second,weekly,Both,370,2026-01-01
+Panadura,Galle,second,monthly,Both,1230,2026-01-01
+Panadura,Galle,second,monthly,Government,620,2026-01-01
+Panadura,Galle,second,quarterly,Both,3330,2026-01-01
+Panadura,Galle,third,weekly,Both,260,2026-01-01
+Panadura,Galle,third,monthly,Both,880,2026-01-01
+Panadura,Galle,third,monthly,Government,440,2026-01-01
+Panadura,Galle,third,quarterly,Both,2380,2026-01-01
+Kalutara South,Aluthgama,first,weekly,Both,310,2026-01-01
+Kalutara South,Aluthgama,first,monthly,Both,1040,2026-01-01
+Kalutara South,Aluthgama,first,monthly,Government,520,2026-01-01
+Kalutara South,Aluthgama,first,quarterly,Both,2810,2026-01-01
+Kalutara South,Aluthgama,second,weekly,Both,220,2026-01-01
+Kalutara South,Aluthgama,second,monthly,Both,730,2026-01-01
+Kalutara South,Aluthgama,second,monthly,Government,370,2026-01-01
+Kalutara South,Aluthgama,second,quarterly,Both,1970,2026-01-01
+Kalutara South,Aluthgama,third,weekly,Both,160,2026-01-01
+Kalutara South,Aluthgama,third,monthly,Both,520,2026-01-01
+Kalutara South,Aluthgama,third,monthly,Government,260,2026-01-01
+Kalutara South,Aluthgama,third,quarterly,Both,1400,2026-01-01
+Kalutara South,Hikkaduwa,first,weekly,Both,380,2026-01-01
+Kalutara South,Hikkaduwa,first,monthly,Both,1280,2026-01-01
+Kalutara South,Hikkaduwa,first,monthly,Government,640,2026-01-01
+Kalutara South,Hikkaduwa,first,quarterly,Both,3460,2026-01-01
+Kalutara South,Hikkaduwa,second,weekly,Both,270,2026-01-01
+Kalutara South,Hikkaduwa,second,monthly,Both,900,2026-01-01
+Kalutara South,Hikkaduwa,second,monthly,Government,450,2026-01-01
+Kalutara South,Hikkaduwa,second,quarterly,Both,2420,2026-01-01
+Kalutara South,Hikkaduwa,third,weekly,Both,190,2026-01-01
+Kalutara South,Hikkaduwa,third,monthly,Both,640,2026-01-01
+Kalutara South,Hikkaduwa,third,monthly,Government,320,2026-01-01
+Kalutara South,Hikkaduwa,third,quarterly,Both,1730,2026-01-01
+Kalutara South,Galle,first,weekly,Both,460,2026-01-01
+Kalutara South,Galle,first,monthly,Both,1520,2026-01-01
+Kalutara South,Galle,first,monthly,Government,760,2026-01-01
+Kalutara South,Galle,first,quarterly,Both,4100,2026-01-01
+Kalutara South,Galle,second,weekly,Both,320,2026-01-01
+Kalutara South,Galle,second,monthly,Both,1060,2026-01-01
+Kalutara South,Galle,second,monthly,Government,530,2026-01-01
+Kalutara South,Galle,second,quarterly,Both,2870,2026-01-01
+Kalutara South,Galle,third,weekly,Both,230,2026-01-01
+Kalutara South,Galle,third,monthly,Both,760,2026-01-01
+Kalutara South,Galle,third,monthly,Government,380,2026-01-01
+Kalutara South,Galle,third,quarterly,Both,2050,2026-01-01
+Aluthgama,Hikkaduwa,first,weekly,Both,310,2026-01-01
+Aluthgama,Hikkaduwa,first,monthly,Both,1040,2026-01-01
+Aluthgama,Hikkaduwa,first,monthly,Government,520,2026-01-01
+Aluthgama,Hikkaduwa,first,quarterly,Both,2810,2026-01-01
+Aluthgama,Hikkaduwa,second,weekly,Both,220,2026-01-01
+Aluthgama,Hikkaduwa,second,monthly,Both,730,2026-01-01
+Aluthgama,Hikkaduwa,second,monthly,Government,370,2026-01-01
+Aluthgama,Hikkaduwa,second,quarterly,Both,1970,2026-01-01
+Aluthgama,Hikkaduwa,third,weekly,Both,160,2026-01-01
+Aluthgama,Hikkaduwa,third,monthly,Both,520,2026-01-01
+Aluthgama,Hikkaduwa,third,monthly,Government,260,2026-01-01
+Aluthgama,Hikkaduwa,third,quarterly,Both,1400,2026-01-01
+Aluthgama,Galle,first,weekly,Both,380,2026-01-01
+Aluthgama,Galle,first,monthly,Both,1280,2026-01-01
+Aluthgama,Galle,first,monthly,Government,640,2026-01-01
+Aluthgama,Galle,first,quarterly,Both,3460,2026-01-01
+Aluthgama,Galle,second,weekly,Both,270,2026-01-01
+Aluthgama,Galle,second,monthly,Both,900,2026-01-01
+Aluthgama,Galle,second,monthly,Government,450,2026-01-01
+Aluthgama,Galle,second,quarterly,Both,2420,2026-01-01
+Aluthgama,Galle,third,weekly,Both,190,2026-01-01
+Aluthgama,Galle,third,monthly,Both,640,2026-01-01
+Aluthgama,Galle,third,monthly,Government,320,2026-01-01
+Aluthgama,Galle,third,quarterly,Both,1730,2026-01-01
+Hikkaduwa,Galle,first,weekly,Both,310,2026-01-01
+Hikkaduwa,Galle,first,monthly,Both,1040,2026-01-01
+Hikkaduwa,Galle,first,monthly,Government,520,2026-01-01
+Hikkaduwa,Galle,first,quarterly,Both,2810,2026-01-01
+Hikkaduwa,Galle,second,weekly,Both,220,2026-01-01
+Hikkaduwa,Galle,second,monthly,Both,730,2026-01-01
+Hikkaduwa,Galle,second,monthly,Government,370,2026-01-01
+Hikkaduwa,Galle,second,quarterly,Both,1970,2026-01-01
+Hikkaduwa,Galle,third,weekly,Both,160,2026-01-01
+Hikkaduwa,Galle,third,monthly,Both,520,2026-01-01
+Hikkaduwa,Galle,third,monthly,Government,260,2026-01-01
+Hikkaduwa,Galle,third,quarterly,Both,1400,2026-01-01
+Colombo Fort,Maradana,first,weekly,Both,310,2026-01-01
+Colombo Fort,Maradana,first,monthly,Both,1040,2026-01-01
+Colombo Fort,Maradana,first,monthly,Government,520,2026-01-01
+Colombo Fort,Maradana,first,quarterly,Both,2810,2026-01-01
+Colombo Fort,Maradana,second,weekly,Both,220,2026-01-01
+Colombo Fort,Maradana,second,monthly,Both,730,2026-01-01
+Colombo Fort,Maradana,second,monthly,Government,370,2026-01-01
+Colombo Fort,Maradana,second,quarterly,Both,1970,2026-01-01
+Colombo Fort,Maradana,third,weekly,Both,160,2026-01-01
+Colombo Fort,Maradana,third,monthly,Both,520,2026-01-01
+Colombo Fort,Maradana,third,monthly,Government,260,2026-01-01
+Colombo Fort,Maradana,third,quarterly,Both,1400,2026-01-01
+Colombo Fort,Ragama,first,weekly,Both,380,2026-01-01
+Colombo Fort,Ragama,first,monthly,Both,1280,2026-01-01
+Colombo Fort,Ragama,first,monthly,Government,640,2026-01-01
+Colombo Fort,Ragama,first,quarterly,Both,3460,2026-01-01
+Colombo Fort,Ragama,second,weekly,Both,270,2026-01-01
+Colombo Fort,Ragama,second,monthly,Both,900,2026-01-01
+Colombo Fort,Ragama,second,monthly,Government,450,2026-01-01
+Colombo Fort,Ragama,second,quarterly,Both,2420,2026-01-01
+Colombo Fort,Ragama,third,weekly,Both,190,2026-01-01
+Colombo Fort,Ragama,third,monthly,Both,640,2026-01-01
+Colombo Fort,Ragama,third,monthly,Government,320,2026-01-01
+Colombo Fort,Ragama,third,quarterly,Both,1730,2026-01-01
+Colombo Fort,Gampaha,first,weekly,Both,460,2026-01-01
+Colombo Fort,Gampaha,first,monthly,Both,1520,2026-01-01
+Colombo Fort,Gampaha,first,monthly,Government,760,2026-01-01
+Colombo Fort,Gampaha,first,quarterly,Both,4100,2026-01-01
+Colombo Fort,Gampaha,second,weekly,Both,320,2026-01-01
+Colombo Fort,Gampaha,second,monthly,Both,1060,2026-01-01
+Colombo Fort,Gampaha,second,monthly,Government,530,2026-01-01
+Colombo Fort,Gampaha,second,quarterly,Both,2870,2026-01-01
+Colombo Fort,Gampaha,third,weekly,Both,230,2026-01-01
+Colombo Fort,Gampaha,third,monthly,Both,760,2026-01-01
+Colombo Fort,Gampaha,third,monthly,Government,380,2026-01-01
+Colombo Fort,Gampaha,third,quarterly,Both,2050,2026-01-01
+Colombo Fort,Veyangoda,first,weekly,Both,530,2026-01-01
+Colombo Fort,Veyangoda,first,monthly,Both,1760,2026-01-01
+Colombo Fort,Veyangoda,first,monthly,Government,880,2026-01-01
+Colombo Fort,Veyangoda,first,quarterly,Both,4750,2026-01-01
+Colombo Fort,Veyangoda,second,weekly,Both,370,2026-01-01
+Colombo Fort,Veyangoda,second,monthly,Both,1230,2026-01-01
+Colombo Fort,Veyangoda,second,monthly,Government,620,2026-01-01
+Colombo Fort,Veyangoda,second,quarterly,Both,3330,2026-01-01
+Colombo Fort,Veyangoda,third,weekly,Both,260,2026-01-01
+Colombo Fort,Veyangoda,third,monthly,Both,880,2026-01-01
+Colombo Fort,Veyangoda,third,monthly,Government,440,2026-01-01
+Colombo Fort,Veyangoda,third,quarterly,Both,2380,2026-01-01
+Colombo Fort,Polgahawela,first,weekly,Both,600,2026-01-01
+Colombo Fort,Polgahawela,first,monthly,Both,2000,2026-01-01
+Colombo Fort,Polgahawela,first,monthly,Government,1000,2026-01-01
+Colombo Fort,Polgahawela,first,quarterly,Both,5400,2026-01-01
+Colombo Fort,Polgahawela,second,weekly,Both,420,2026-01-01
+Colombo Fort,Polgahawela,second,monthly,Both,1400,2026-01-01
+Colombo Fort,Polgahawela,second,monthly,Government,700,2026-01-01
+Colombo Fort,Polgahawela,second,quarterly,Both,3780,2026-01-01
+Colombo Fort,Polgahawela,third,weekly,Both,300,2026-01-01
+Colombo Fort,Polgahawela,third,monthly,Both,1000,2026-01-01
+Colombo Fort,Polgahawela,third,monthly,Government,500,2026-01-01
+Colombo Fort,Polgahawela,third,quarterly,Both,2700,2026-01-01
+Colombo Fort,Peradeniya,first,weekly,Both,670,2026-01-01
+Colombo Fort,Peradeniya,first,monthly,Both,2240,2026-01-01
+Colombo Fort,Peradeniya,first,monthly,Government,1120,2026-01-01
+Colombo Fort,Peradeniya,first,quarterly,Both,6050,2026-01-01
+Colombo Fort,Peradeniya,second,weekly,Both,470,2026-01-01
+Colombo Fort,Peradeniya,second,monthly,Both,1570,2026-01-01
+Colombo Fort,Peradeniya,second,monthly,Government,790,2026-01-01
+Colombo Fort,Peradeniya,second,quarterly,Both,4230,2026-01-01
+Colombo Fort,Peradeniya,third,weekly,Both,340,2026-01-01
+Colombo Fort,Peradeniya,third,monthly,Both,1120,2026-01-01
+Colombo Fort,Peradeniya,third,monthly,Government,560,2026-01-01
+Colombo Fort,Peradeniya,third,quarterly,Both,3020,2026-01-01
+Colombo Fort,Kandy,first,weekly,Both,740,2026-01-01
+Colombo Fort,Kandy,first,monthly,Both,2480,2026-01-01
+Colombo Fort,Kandy,first,monthly,Government,1240,2026-01-01
+Colombo Fort,Kandy,first,quarterly,Both,6700,2026-01-01
+Colombo Fort,Kandy,second,weekly,Both,520,2026-01-01
+Colombo Fort,Kandy,second,monthly,Both,1740,2026-01-01
+Colombo Fort,Kandy,second,monthly,Government,870,2026-01-01
+Colombo Fort,Kandy,second,quarterly,Both,4690,2026-01-01
+Colombo Fort,Kandy,third,weekly,Both,370,2026-01-01
+Colombo Fort,Kandy,third,monthly,Both,1240,2026-01-01
+Colombo Fort,Kandy,third,monthly,Government,620,2026-01-01
+Colombo Fort,Kandy,third,quarterly,Both,3350,2026-01-01
+Maradana,Ragama,first,weekly,Both,310,2026-01-01
+Maradana,Ragama,first,monthly,Both,1040,2026-01-01
+Maradana,Ragama,first,monthly,Government,520,2026-01-01
+Maradana,Ragama,first,quarterly,Both,2810,2026-01-01
+Maradana,Ragama,second,weekly,Both,220,2026-01-01
+Maradana,Ragama,second,monthly,Both,730,2026-01-01
+Maradana,Ragama,second,monthly,Government,370,2026-01-01
+Maradana,Ragama,second,quarterly,Both,1970,2026-01-01
+Maradana,Ragama,third,weekly,Both,160,2026-01-01
+Maradana,Ragama,third,monthly,Both,520,2026-01-01
+Maradana,Ragama,third,monthly,Government,260,2026-01-01
+Maradana,Ragama,third,quarterly,Both,1400,2026-01-01
+Maradana,Gampaha,first,weekly,Both,380,2026-01-01
+Maradana,Gampaha,first,monthly,Both,1280,2026-01-01
+Maradana,Gampaha,first,monthly,Government,640,2026-01-01
+Maradana,Gampaha,first,quarterly,Both,3460,2026-01-01
+Maradana,Gampaha,second,weekly,Both,270,2026-01-01
+Maradana,Gampaha,second,monthly,Both,900,2026-01-01
+Maradana,Gampaha,second,monthly,Government,450,2026-01-01
+Maradana,Gampaha,second,quarterly,Both,2420,2026-01-01
+Maradana,Gampaha,third,weekly,Both,190,2026-01-01
+Maradana,Gampaha,third,monthly,Both,640,2026-01-01
+Maradana,Gampaha,third,monthly,Government,320,2026-01-01
+Maradana,Gampaha,third,quarterly,Both,1730,2026-01-01
+Maradana,Veyangoda,first,weekly,Both,460,2026-01-01
+Maradana,Veyangoda,first,monthly,Both,1520,2026-01-01
+Maradana,Veyangoda,first,monthly,Government,760,2026-01-01
+Maradana,Veyangoda,first,quarterly,Both,4100,2026-01-01
+Maradana,Veyangoda,second,weekly,Both,320,2026-01-01
+Maradana,Veyangoda,second,monthly,Both,1060,2026-01-01
+Maradana,Veyangoda,second,monthly,Government,530,2026-01-01
+Maradana,Veyangoda,second,quarterly,Both,2870,2026-01-01
+Maradana,Veyangoda,third,weekly,Both,230,2026-01-01
+Maradana,Veyangoda,third,monthly,Both,760,2026-01-01
+Maradana,Veyangoda,third,monthly,Government,380,2026-01-01
+Maradana,Veyangoda,third,quarterly,Both,2050,2026-01-01
+Maradana,Polgahawela,first,weekly,Both,530,2026-01-01
+Maradana,Polgahawela,first,monthly,Both,1760,2026-01-01
+Maradana,Polgahawela,first,monthly,Government,880,2026-01-01
+Maradana,Polgahawela,first,quarterly,Both,4750,2026-01-01
+Maradana,Polgahawela,second,weekly,Both,370,2026-01-01
+Maradana,Polgahawela,second,monthly,Both,1230,2026-01-01
+Maradana,Polgahawela,second,monthly,Government,620,2026-01-01
+Maradana,Polgahawela,second,quarterly,Both,3330,2026-01-01
+Maradana,Polgahawela,third,weekly,Both,260,2026-01-01
+Maradana,Polgahawela,third,monthly,Both,880,2026-01-01
+Maradana,Polgahawela,third,monthly,Government,440,2026-01-01
+Maradana,Polgahawela,third,quarterly,Both,2380,2026-01-01
+Maradana,Peradeniya,first,weekly,Both,600,2026-01-01
+Maradana,Peradeniya,first,monthly,Both,2000,2026-01-01
+Maradana,Peradeniya,first,monthly,Government,1000,2026-01-01
+Maradana,Peradeniya,first,quarterly,Both,5400,2026-01-01
+Maradana,Peradeniya,second,weekly,Both,420,2026-01-01
+Maradana,Peradeniya,second,monthly,Both,1400,2026-01-01
+Maradana,Peradeniya,second,monthly,Government,700,2026-01-01
+Maradana,Peradeniya,second,quarterly,Both,3780,2026-01-01
+Maradana,Peradeniya,third,weekly,Both,300,2026-01-01
+Maradana,Peradeniya,third,monthly,Both,1000,2026-01-01
+Maradana,Peradeniya,third,monthly,Government,500,2026-01-01
+Maradana,Peradeniya,third,quarterly,Both,2700,2026-01-01
+Maradana,Kandy,first,weekly,Both,670,2026-01-01
+Maradana,Kandy,first,monthly,Both,2240,2026-01-01
+Maradana,Kandy,first,monthly,Government,1120,2026-01-01
+Maradana,Kandy,first,quarterly,Both,6050,2026-01-01
+Maradana,Kandy,second,weekly,Both,470,2026-01-01
+Maradana,Kandy,second,monthly,Both,1570,2026-01-01
+Maradana,Kandy,second,monthly,Government,790,2026-01-01
+Maradana,Kandy,second,quarterly,Both,4230,2026-01-01
+Maradana,Kandy,third,weekly,Both,340,2026-01-01
+Maradana,Kandy,third,monthly,Both,1120,2026-01-01
+Maradana,Kandy,third,monthly,Government,560,2026-01-01
+Maradana,Kandy,third,quarterly,Both,3020,2026-01-01
+Ragama,Gampaha,first,weekly,Both,310,2026-01-01
+Ragama,Gampaha,first,monthly,Both,1040,2026-01-01
+Ragama,Gampaha,first,monthly,Government,520,2026-01-01
+Ragama,Gampaha,first,quarterly,Both,2810,2026-01-01
+Ragama,Gampaha,second,weekly,Both,220,2026-01-01
+Ragama,Gampaha,second,monthly,Both,730,2026-01-01
+Ragama,Gampaha,second,monthly,Government,370,2026-01-01
+Ragama,Gampaha,second,quarterly,Both,1970,2026-01-01
+Ragama,Gampaha,third,weekly,Both,160,2026-01-01
+Ragama,Gampaha,third,monthly,Both,520,2026-01-01
+Ragama,Gampaha,third,monthly,Government,260,2026-01-01
+Ragama,Gampaha,third,quarterly,Both,1400,2026-01-01
+Ragama,Veyangoda,first,weekly,Both,380,2026-01-01
+Ragama,Veyangoda,first,monthly,Both,1280,2026-01-01
+Ragama,Veyangoda,first,monthly,Government,640,2026-01-01
+Ragama,Veyangoda,first,quarterly,Both,3460,2026-01-01
+Ragama,Veyangoda,second,weekly,Both,270,2026-01-01
+Ragama,Veyangoda,second,monthly,Both,900,2026-01-01
+Ragama,Veyangoda,second,monthly,Government,450,2026-01-01
+Ragama,Veyangoda,second,quarterly,Both,2420,2026-01-01
+Ragama,Veyangoda,third,weekly,Both,190,2026-01-01
+Ragama,Veyangoda,third,monthly,Both,640,2026-01-01
+Ragama,Veyangoda,third,monthly,Government,320,2026-01-01
+Ragama,Veyangoda,third,quarterly,Both,1730,2026-01-01
+Ragama,Polgahawela,first,weekly,Both,460,2026-01-01
+Ragama,Polgahawela,first,monthly,Both,1520,2026-01-01
+Ragama,Polgahawela,first,monthly,Government,760,2026-01-01
+Ragama,Polgahawela,first,quarterly,Both,4100,2026-01-01
+Ragama,Polgahawela,second,weekly,Both,320,2026-01-01
+Ragama,Polgahawela,second,monthly,Both,1060,2026-01-01
+Ragama,Polgahawela,second,monthly,Government,530,2026-01-01
+Ragama,Polgahawela,second,quarterly,Both,2870,2026-01-01
+Ragama,Polgahawela,third,weekly,Both,230,2026-01-01
+Ragama,Polgahawela,third,monthly,Both,760,2026-01-01
+Ragama,Polgahawela,third,monthly,Government,380,2026-01-01
+Ragama,Polgahawela,third,quarterly,Both,2050,2026-01-01
+Ragama,Peradeniya,first,weekly,Both,530,2026-01-01
+Ragama,Peradeniya,first,monthly,Both,1760,2026-01-01
+Ragama,Peradeniya,first,monthly,Government,880,2026-01-01
+Ragama,Peradeniya,first,quarterly,Both,4750,2026-01-01
+Ragama,Peradeniya,second,weekly,Both,370,2026-01-01
+Ragama,Peradeniya,second,monthly,Both,1230,2026-01-01
+Ragama,Peradeniya,second,monthly,Government,620,2026-01-01
+Ragama,Peradeniya,second,quarterly,Both,3330,2026-01-01
+Ragama,Peradeniya,third,weekly,Both,260,2026-01-01
+Ragama,Peradeniya,third,monthly,Both,880,2026-01-01
+Ragama,Peradeniya,third,monthly,Government,440,2026-01-01
+Ragama,Peradeniya,third,quarterly,Both,2380,2026-01-01
+Ragama,Kandy,first,weekly,Both,600,2026-01-01
+Ragama,Kandy,first,monthly,Both,2000,2026-01-01
+Ragama,Kandy,first,monthly,Government,1000,2026-01-01
+Ragama,Kandy,first,quarterly,Both,5400,2026-01-01
+Ragama,Kandy,second,weekly,Both,420,2026-01-01
+Ragama,Kandy,second,monthly,Both,1400,2026-01-01
+Ragama,Kandy,second,monthly,Government,700,2026-01-01
+Ragama,Kandy,second,quarterly,Both,3780,2026-01-01
+Ragama,Kandy,third,weekly,Both,300,2026-01-01
+Ragama,Kandy,third,monthly,Both,1000,2026-01-01
+Ragama,Kandy,third,monthly,Government,500,2026-01-01
+Ragama,Kandy,third,quarterly,Both,2700,2026-01-01
+Gampaha,Veyangoda,first,weekly,Both,310,2026-01-01
+Gampaha,Veyangoda,first,monthly,Both,1040,2026-01-01
+Gampaha,Veyangoda,first,monthly,Government,520,2026-01-01
+Gampaha,Veyangoda,first,quarterly,Both,2810,2026-01-01
+Gampaha,Veyangoda,second,weekly,Both,220,2026-01-01
+Gampaha,Veyangoda,second,monthly,Both,730,2026-01-01
+Gampaha,Veyangoda,second,monthly,Government,370,2026-01-01
+Gampaha,Veyangoda,second,quarterly,Both,1970,2026-01-01
+Gampaha,Veyangoda,third,weekly,Both,160,2026-01-01
+Gampaha,Veyangoda,third,monthly,Both,520,2026-01-01
+Gampaha,Veyangoda,third,monthly,Government,260,2026-01-01
+Gampaha,Veyangoda,third,quarterly,Both,1400,2026-01-01
+Gampaha,Polgahawela,first,weekly,Both,380,2026-01-01
+Gampaha,Polgahawela,first,monthly,Both,1280,2026-01-01
+Gampaha,Polgahawela,first,monthly,Government,640,2026-01-01
+Gampaha,Polgahawela,first,quarterly,Both,3460,2026-01-01
+Gampaha,Polgahawela,second,weekly,Both,270,2026-01-01
+Gampaha,Polgahawela,second,monthly,Both,900,2026-01-01
+Gampaha,Polgahawela,second,monthly,Government,450,2026-01-01
+Gampaha,Polgahawela,second,quarterly,Both,2420,2026-01-01
+Gampaha,Polgahawela,third,weekly,Both,190,2026-01-01
+Gampaha,Polgahawela,third,monthly,Both,640,2026-01-01
+Gampaha,Polgahawela,third,monthly,Government,320,2026-01-01
+Gampaha,Polgahawela,third,quarterly,Both,1730,2026-01-01
+Gampaha,Peradeniya,first,weekly,Both,460,2026-01-01
+Gampaha,Peradeniya,first,monthly,Both,1520,2026-01-01
+Gampaha,Peradeniya,first,monthly,Government,760,2026-01-01
+Gampaha,Peradeniya,first,quarterly,Both,4100,2026-01-01
+Gampaha,Peradeniya,second,weekly,Both,320,2026-01-01
+Gampaha,Peradeniya,second,monthly,Both,1060,2026-01-01
+Gampaha,Peradeniya,second,monthly,Government,530,2026-01-01
+Gampaha,Peradeniya,second,quarterly,Both,2870,2026-01-01
+Gampaha,Peradeniya,third,weekly,Both,230,2026-01-01
+Gampaha,Peradeniya,third,monthly,Both,760,2026-01-01
+Gampaha,Peradeniya,third,monthly,Government,380,2026-01-01
+Gampaha,Peradeniya,third,quarterly,Both,2050,2026-01-01
+Gampaha,Kandy,first,weekly,Both,530,2026-01-01
+Gampaha,Kandy,first,monthly,Both,1760,2026-01-01
+Gampaha,Kandy,first,monthly,Government,880,2026-01-01
+Gampaha,Kandy,first,quarterly,Both,4750,2026-01-01
+Gampaha,Kandy,second,weekly,Both,370,2026-01-01
+Gampaha,Kandy,second,monthly,Both,1230,2026-01-01
+Gampaha,Kandy,second,monthly,Government,620,2026-01-01
+Gampaha,Kandy,second,quarterly,Both,3330,2026-01-01
+Gampaha,Kandy,third,weekly,Both,260,2026-01-01
+Gampaha,Kandy,third,monthly,Both,880,2026-01-01
+Gampaha,Kandy,third,monthly,Government,440,2026-01-01
+Gampaha,Kandy,third,quarterly,Both,2380,2026-01-01
+Veyangoda,Polgahawela,first,weekly,Both,310,2026-01-01
+Veyangoda,Polgahawela,first,monthly,Both,1040,2026-01-01
+Veyangoda,Polgahawela,first,monthly,Government,520,2026-01-01
+Veyangoda,Polgahawela,first,quarterly,Both,2810,2026-01-01
+Veyangoda,Polgahawela,second,weekly,Both,220,2026-01-01
+Veyangoda,Polgahawela,second,monthly,Both,730,2026-01-01
+Veyangoda,Polgahawela,second,monthly,Government,370,2026-01-01
+Veyangoda,Polgahawela,second,quarterly,Both,1970,2026-01-01
+Veyangoda,Polgahawela,third,weekly,Both,160,2026-01-01
+Veyangoda,Polgahawela,third,monthly,Both,520,2026-01-01
+Veyangoda,Polgahawela,third,monthly,Government,260,2026-01-01
+Veyangoda,Polgahawela,third,quarterly,Both,1400,2026-01-01
+Veyangoda,Peradeniya,first,weekly,Both,380,2026-01-01
+Veyangoda,Peradeniya,first,monthly,Both,1280,2026-01-01
+Veyangoda,Peradeniya,first,monthly,Government,640,2026-01-01
+Veyangoda,Peradeniya,first,quarterly,Both,3460,2026-01-01
+Veyangoda,Peradeniya,second,weekly,Both,270,2026-01-01
+Veyangoda,Peradeniya,second,monthly,Both,900,2026-01-01
+Veyangoda,Peradeniya,second,monthly,Government,450,2026-01-01
+Veyangoda,Peradeniya,second,quarterly,Both,2420,2026-01-01
+Veyangoda,Peradeniya,third,weekly,Both,190,2026-01-01
+Veyangoda,Peradeniya,third,monthly,Both,640,2026-01-01
+Veyangoda,Peradeniya,third,monthly,Government,320,2026-01-01
+Veyangoda,Peradeniya,third,quarterly,Both,1730,2026-01-01
+Veyangoda,Kandy,first,weekly,Both,460,2026-01-01
+Veyangoda,Kandy,first,monthly,Both,1520,2026-01-01
+Veyangoda,Kandy,first,monthly,Government,760,2026-01-01
+Veyangoda,Kandy,first,quarterly,Both,4100,2026-01-01
+Veyangoda,Kandy,second,weekly,Both,320,2026-01-01
+Veyangoda,Kandy,second,monthly,Both,1060,2026-01-01
+Veyangoda,Kandy,second,monthly,Government,530,2026-01-01
+Veyangoda,Kandy,second,quarterly,Both,2870,2026-01-01
+Veyangoda,Kandy,third,weekly,Both,230,2026-01-01
+Veyangoda,Kandy,third,monthly,Both,760,2026-01-01
+Veyangoda,Kandy,third,monthly,Government,380,2026-01-01
+Veyangoda,Kandy,third,quarterly,Both,2050,2026-01-01
+Polgahawela,Peradeniya,first,weekly,Both,310,2026-01-01
+Polgahawela,Peradeniya,first,monthly,Both,1040,2026-01-01
+Polgahawela,Peradeniya,first,monthly,Government,520,2026-01-01
+Polgahawela,Peradeniya,first,quarterly,Both,2810,2026-01-01
+Polgahawela,Peradeniya,second,weekly,Both,220,2026-01-01
+Polgahawela,Peradeniya,second,monthly,Both,730,2026-01-01
+Polgahawela,Peradeniya,second,monthly,Government,370,2026-01-01
+Polgahawela,Peradeniya,second,quarterly,Both,1970,2026-01-01
+Polgahawela,Peradeniya,third,weekly,Both,160,2026-01-01
+Polgahawela,Peradeniya,third,monthly,Both,520,2026-01-01
+Polgahawela,Peradeniya,third,monthly,Government,260,2026-01-01
+Polgahawela,Peradeniya,third,quarterly,Both,1400,2026-01-01
+Polgahawela,Kandy,first,weekly,Both,380,2026-01-01
+Polgahawela,Kandy,first,monthly,Both,1280,2026-01-01
+Polgahawela,Kandy,first,monthly,Government,640,2026-01-01
+Polgahawela,Kandy,first,quarterly,Both,3460,2026-01-01
+Polgahawela,Kandy,second,weekly,Both,270,2026-01-01
+Polgahawela,Kandy,second,monthly,Both,900,2026-01-01
+Polgahawela,Kandy,second,monthly,Government,450,2026-01-01
+Polgahawela,Kandy,second,quarterly,Both,2420,2026-01-01
+Polgahawela,Kandy,third,weekly,Both,190,2026-01-01
+Polgahawela,Kandy,third,monthly,Both,640,2026-01-01
+Polgahawela,Kandy,third,monthly,Government,320,2026-01-01
+Polgahawela,Kandy,third,quarterly,Both,1730,2026-01-01
+Peradeniya,Kandy,first,weekly,Both,310,2026-01-01
+Peradeniya,Kandy,first,monthly,Both,1040,2026-01-01
+Peradeniya,Kandy,first,monthly,Government,520,2026-01-01
+Peradeniya,Kandy,first,quarterly,Both,2810,2026-01-01
+Peradeniya,Kandy,second,weekly,Both,220,2026-01-01
+Peradeniya,Kandy,second,monthly,Both,730,2026-01-01
+Peradeniya,Kandy,second,monthly,Government,370,2026-01-01
+Peradeniya,Kandy,second,quarterly,Both,1970,2026-01-01
+Peradeniya,Kandy,third,weekly,Both,160,2026-01-01
+Peradeniya,Kandy,third,monthly,Both,520,2026-01-01
+Peradeniya,Kandy,third,monthly,Government,260,2026-01-01
+Peradeniya,Kandy,third,quarterly,Both,1400,2026-01-01

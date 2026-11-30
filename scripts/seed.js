@@ -1,6 +1,9 @@
 // Demo data for the prototype. EVERYTHING HERE IS SAMPLE DATA: the fares are invented and are not
 // Sri Lanka Railways' real fares, the institutions are examples, and the passwords are demo passwords.
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
+const { importFares } = require('../src/services/fares');
 const db = require('../src/db');
 const { newId } = require('../src/utils/crypto');
 const { nowSql } = require('../src/utils/time');
@@ -39,34 +42,10 @@ async function main() {
   // IDs may already exist from an earlier run: read them back.
   for (const s of await db.query('SELECT id, name FROM stations')) stationIds[s.name] = s.id;
 
-  // fares: base + per-stop, invented numbers. Government concessions = 50% (monthly only).
-  const classMul = { first: 2.0, second: 1.4, third: 1.0 };
-  const periodMul = { weekly: 0.3, monthly: 1.0, quarterly: 2.7 };
-  const done = new Set();
-  for (const names of Object.values(LINES)) {
-    for (let i = 0; i < names.length; i++) {
-      for (let j = i + 1; j < names.length; j++) {
-        const key = [names[i], names[j]].sort().join('|');
-        if (done.has(key)) continue;
-        done.add(key);
-        const stops = j - i;
-        const monthlyThird = 400 + stops * 120;
-        for (const [cls, cm] of Object.entries(classMul)) {
-          for (const [period, pm] of Object.entries(periodMul)) {
-            const amount = Math.round((monthlyThird * cm * pm) / 10) * 10;
-            const rows = [[null, amount]];
-            if (period === 'monthly') rows.push(['government', Math.round(amount * 0.5 / 10) * 10]);
-            for (const [ptype, amt] of rows) {
-              await db.execute(
-                `INSERT IGNORE INTO fares (id, from_station_id, to_station_id, ticket_class, period, passenger_type,
-                                           amount_lkr, effective_from) VALUES (?, ?, ?, ?, ?, ?, ?, '2026-01-01')`,
-                [newId(), stationIds[names[i]], stationIds[names[j]], cls, period, ptype, amt]);
-            }
-          }
-        }
-      }
-    }
-  }
+  // fares: loaded from db/sample-fares.csv (invented numbers). Use `npm run fares:import <file.csv>` for your own.
+  const fares = await importFares(null, { csv: fs.readFileSync(path.join(__dirname, '..', 'db', 'sample-fares.csv'), 'utf8') });
+  console.log(`Fares: ${fares.added} added, ${fares.updated} already there.`);
+  if (fares.errors.length) console.warn('Fare rows skipped:', fares.errors.slice(0, 5));
 
   // institutions
   const institutionIds = {};

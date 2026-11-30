@@ -538,10 +538,34 @@ test('admin: stations, fares and application windows (create + list)', async () 
 
   const fares = await api('GET', '/admin/fares', { token: state.admin });
   assert.equal(fares.status, 200);
-  const mine = fares.data.find((f) => f.fromStation === 'Catalog A' && f.toStation === 'Catalog B');
+  const mine = fares.data.items.find((f) => f.fromStation === 'Catalog A' && f.toStation === 'Catalog B');
   assert.ok(mine, 'new fare is listed');
   assert.equal(mine.amountLkr, 1234);
   assert.equal(mine.passengerType, 'private');
+
+  // filter + categories
+  const only = await api('GET', '/admin/fares?q=catalog%20a&ticketClass=second&passengerType=private', { token: state.admin });
+  assert.equal(only.data.total, 1);
+  assert.equal(only.data.categories.period.monthly, 1);
+  assert.equal((await api('GET', '/admin/fares?ticketClass=first&q=catalog%20a', { token: state.admin })).data.total, 0);
+  assert.equal((await api('GET', '/admin/fares?period=daily', { token: state.admin })).status, 400);
+
+  // edit + delete
+  assert.equal((await api('PATCH', `/admin/fares/${mine.id}`, { token: state.admin, json: { amountLkr: 1500 } })).status, 200);
+  assert.equal((await api('GET', '/admin/fares?q=catalog%20b', { token: state.admin })).data.items[0].amountLkr, 1500);
+  assert.equal((await api('DELETE', `/admin/fares/${mine.id}`, { token: state.admin })).status, 200);
+  assert.equal((await api('DELETE', `/admin/fares/${mine.id}`, { token: state.admin })).status, 404);
+
+  // CSV import: adds, updates, and reports bad rows without stopping
+  const csv = ['From,To,Class,Season,Passenger type,Amount LKR', 'Catalog A,Catalog B,third,weekly,Both,300',
+    '"Catalog A","Catalog B",third,weekly,Both,350', 'Catalog A,Nowhere,third,weekly,Both,1', 'Catalog A,Catalog B,fourth,weekly,Both,1',
+    'Catalog B,Catalog A,second,monthly,Government,600'].join('\n');
+  const imp = await api('POST', '/admin/fares/import', { token: state.admin, json: { csv } });
+  assert.equal(imp.status, 200, JSON.stringify(imp.data));
+  assert.deepEqual([imp.data.added, imp.data.updated, imp.data.errors.length], [2, 1, 2]);
+  assert.match(imp.data.errors[0].message, /Unknown station: Nowhere/);
+  assert.equal((await api('GET', '/admin/fares?q=catalog%20a&period=weekly', { token: state.admin })).data.items[0].amountLkr, 350);
+  assert.equal((await api('POST', '/admin/fares/import', { token: state.station, json: { csv } })).status, 403);
 
   const w = { monthFor: '2031-01-01', opensOn: '2030-12-25', closesOn: '2031-01-05' };
   assert.equal((await api('POST', '/admin/application-windows', { token: state.admin, json: w })).status, 201);

@@ -23,6 +23,7 @@ const employment = require('../services/employment');
 const passwordReset = require('../services/passwordReset');
 const tickets = require('../services/tickets');
 const admin = require('../services/admin');
+const fares = require('../services/fares');
 
 const router = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -261,7 +262,10 @@ router.post('/admin/applications/:id/reject', adminOnly, h(async (req, res) => {
 router.post('/admin/stations', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createStation(req.staff, req.body));
 }));
-router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await admin.listFares())));
+router.get('/admin/fares', adminOnly, h(async (req, res) => res.json(await fares.listFares(req.query))));
+router.post('/admin/fares/import', adminOnly, h(async (req, res) => res.json(await fares.importFares(req.staff, req.body))));
+router.patch('/admin/fares/:id', adminOnly, h(async (req, res) => res.json(await fares.updateFare(req.staff, req.params.id, req.body))));
+router.delete('/admin/fares/:id', adminOnly, h(async (req, res) => res.json(await fares.deleteFare(req.staff, req.params.id))));
 router.get('/admin/application-windows', adminOnly, h(async (req, res) => res.json(await admin.listWindows())));
 router.post('/admin/fares', adminOnly, h(async (req, res) => {
   res.status(201).json(await admin.createFare(req.staff, req.body));
