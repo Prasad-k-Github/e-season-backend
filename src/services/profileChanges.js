@@ -16,7 +16,7 @@ const emailVerification = require('./emailVerification');
 const { isDuplicateError } = require('./registration');
 
 // ---------------------------------------------------------------- photo
-/** The passenger sends a new photo. It waits for an admin; asking again replaces the waiting one. */
+/** The passenger sends a new photo; it replaces the current one immediately. */
 async function requestPhotoChange(user, file) {
   if (!file) throw bad('Choose a photo', 'missing_photo');
   const discard = () => removeFile(file.filename);
@@ -29,16 +29,22 @@ async function requestPhotoChange(user, file) {
     }
   } catch (err) { discard(); throw err; }
 
-  const old = await db.query("SELECT id, file_url FROM photo_changes WHERE user_id = ? AND status = 'pending'", [user.id]);
-  for (const o of old) {
-    await db.execute('DELETE FROM photo_changes WHERE id = ?', [o.id]);
-    removeFile(o.file_url);
-  }
-  const id = newId();
-  await db.execute('INSERT INTO photo_changes (id, user_id, file_url, status, created_at) VALUES (?, ?, ?, ?, ?)',
-    [id, user.id, file.filename, 'pending', nowSql()]);
-  await audit({ userId: user.id, action: 'photo.change_requested', entity: 'user', entityId: user.id });
-  return { id, status: 'pending' };
+  // no approval needed: the new photo replaces the old one straight away
+  const now = nowSql();
+  let oldFile = null;
+  await db.transaction(async (tx) => {
+    const [doc] = await tx.query("SELECT id, file_url FROM verification_docs WHERE user_id = ? AND doc_type = 'photo'", [user.id]);
+    if (doc) {
+      oldFile = doc.file_url;
+      await tx.execute('UPDATE verification_docs SET file_url = ?, uploaded_at = ? WHERE id = ?', [file.filename, now, doc.id]);
+    } else {
+      await tx.execute('INSERT INTO verification_docs (id, user_id, doc_type, file_url, uploaded_at) VALUES (?, ?, ?, ?, ?)',
+        [newId(), user.id, 'photo', file.filename, now]);
+    }
+    await audit({ userId: user.id, action: 'photo.changed', entity: 'user', entityId: user.id }, tx);
+  });
+  removeFile(oldFile);
+  return { status: 'applied' };
 }
 
 async function hasPendingPhoto(userId) {
