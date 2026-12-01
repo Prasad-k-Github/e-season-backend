@@ -30,6 +30,7 @@ const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const realtime = require('../services/realtime');
 const push = require('../services/push');
+const googleAuth = require('../services/googleAuth');
 const reports = require('../services/reports');
 const news = require('../services/news');
 const announcements = require('../services/announcements');
@@ -106,6 +107,7 @@ router.post('/auth/login', limiter(15, 20), h(async (req, res) => {
   res.json(await passengerAuth.login(req.body.identifier || req.body.email || req.body.phone, req.body.password));
 }));
 
+router.post('/auth/google', limiter(15, 20), h(async (req, res) => res.json(await googleAuth.signIn(req.body))));
 router.post('/auth/staff/login', limiter(15, 20), h(async (req, res) => {
   res.json(await staffSvc.login(req.body.email, req.body.password));
 }));

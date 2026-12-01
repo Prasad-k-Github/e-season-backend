@@ -590,6 +590,56 @@ test('live stream: a new notification reaches the open app straight away', async
   assert.equal(realtime.connections(me.id), 0, 'closing the app frees the connection');
 });
 
+test('Google sign-in: signs in an existing e-mail, offers registration to a new one, rejects bad tokens', async () => {
+  const config = require('../src/config');
+  const googleAuth = require('../src/services/googleAuth');
+  const g = state.gov;
+  const gMe = (await api('GET', '/me', { token: g.token })).data;
+  const email = 'gov.google@example.com';
+  await db.execute('UPDATE users SET email = ?, email_verified_at = NULL WHERE id = ?', [email, gMe.id]);
+  const token = 'g'.repeat(60);
+  const claims = { iss: 'https://accounts.google.com', aud: 'my-client.apps.googleusercontent.com', email, email_verified: 'true', name: 'Some Person' };
+  let answer = { ok: true, json: async () => claims };
+  googleAuth._test.setFetcher(async (url) => { assert.match(url, /tokeninfo\?id_token=/); return answer; });
+
+  // switched off until the server has a client id
+  config.google.clientIds = [];
+  assert.equal((await api('POST', '/auth/google', { json: { idToken: token } })).status, 503);
+  config.google.clientIds = ['my-client.apps.googleusercontent.com'];
+
+  assert.equal((await api('POST', '/auth/google', { json: {} })).status, 400);
+  const ok = await api('POST', '/auth/google', { json: { idToken: token } });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.equal(ok.data.registered, true);
+  assert.equal((await api('GET', '/me', { token: ok.data.token })).data.email, email, 'the token works');
+
+  // an e-mail we have never seen: proof for registration, no account created
+  claims.email = 'brand.new@example.com';
+  const fresh = await api('POST', '/auth/google', { json: { idToken: token } });
+  assert.equal(fresh.data.registered, false);
+  assert.equal(fresh.data.email, 'brand.new@example.com');
+  assert.equal(fresh.data.name, 'Some Person');
+  assert.ok(fresh.data.registrationToken);
+  assert.ok(!(await db.one('SELECT id FROM users WHERE email = ?', ['brand.new@example.com'])));
+
+  // tokens that were not made for this app, unverified e-mails and Google refusing are all rejected
+  for (const bad of [{ aud: 'someone-elses-app' }, { email_verified: 'false' }, { iss: 'https://evil.example' }]) {
+    const saved = { ...claims };
+    Object.assign(claims, bad);
+    assert.equal((await api('POST', '/auth/google', { json: { idToken: token } })).status, 400, JSON.stringify(bad));
+    Object.keys(bad).forEach((k) => { claims[k] = saved[k]; });
+  }
+  answer = { ok: false, status: 400, json: async () => ({}) };
+  assert.equal((await api('POST', '/auth/google', { json: { idToken: token } })).status, 400);
+  googleAuth._test.setFetcher(async () => { throw new Error('offline'); });
+  assert.equal((await api('POST', '/auth/google', { json: { idToken: token } })).status, 502);
+
+  assert.ok((await api('GET', '/me', { token: g.token })).data.emailVerified !== false, 'Google proved the address');
+  await db.execute('UPDATE users SET email = NULL, email_verified_at = NULL WHERE id = ?', [gMe.id]);
+  config.google.clientIds = [];
+  googleAuth._test.setFetcher((u, o) => fetch(u, o));
+});
+
 test('push: devices register, notifications are sent through FCM, dead tokens are dropped', async () => {
   const crypto = require('crypto');
   const config = require('../src/config');

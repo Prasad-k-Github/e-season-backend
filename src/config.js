@@ -56,6 +56,10 @@ module.exports = {
       pass: env.SMTP_PASS,
     },
   },
+  // "Continue with Google": the OAuth client IDs the app signs in with (comma separated). Empty = switched off.
+  google: {
+    clientIds: (env.GOOGLE_CLIENT_IDS || '').split(',').map((x) => x.trim()).filter(Boolean),
+  },
   // Push notifications (Firebase Cloud Messaging). Leave unset to switch push off; the in-app live stream still works.
   fcm: {
     serviceAccountPath: env.FCM_SERVICE_ACCOUNT_PATH ? path.resolve(env.FCM_SERVICE_ACCOUNT_PATH) : null,
