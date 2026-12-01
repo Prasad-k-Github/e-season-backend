@@ -135,16 +135,26 @@ async function listPayments(user) {
 
 const scanSchema = z.object({ token: z.string().min(20).max(4096) });
 
+/** How many start/end pairs a passenger may have per day (home -> work, work -> home, and a few extra changes). */
+const MAX_TRIPS_PER_DAY = 5;
+
 /**
- * Today's journey for a ticket, from the start/end check-ins. The order is fixed: start first, then end.
- * `next` is the only check-in the inspector may record now ('start', 'end', or null once the day is complete).
+ * Today's journeys for a ticket, from the start/end check-ins. Each trip is a start followed by an end; up to
+ * MAX_TRIPS_PER_DAY trips a day. `next` is the only check-in the inspector may record now
+ * ('start', 'end', or null once all trips of the day are used). startedAt/endedAt belong to the current trip.
  */
 async function journeyState(ticketId, date = todayLK(), runner) {
-  const rows = await db.query('SELECT kind, created_at FROM ticket_journeys WHERE ticket_id = ? AND journey_date = ?', [ticketId, date], runner);
-  const at = (k) => (rows.find((r) => r.kind === k) || {}).created_at || null;
-  const startedAt = at('start');
-  const endedAt = at('end');
-  return { date, startedAt, endedAt, next: !startedAt ? 'start' : !endedAt ? 'end' : null };
+  const rows = await db.query('SELECT kind, trip_no, created_at FROM ticket_journeys WHERE ticket_id = ? AND journey_date = ?', [ticketId, date], runner);
+  const starts = rows.filter((r) => r.kind === 'start');
+  const trip = starts.reduce((m, r) => Math.max(m, Number(r.trip_no)), 0);
+  const startedAt = (starts.find((r) => Number(r.trip_no) === trip) || {}).created_at || null;
+  const endedAt = (rows.find((r) => r.kind === 'end' && Number(r.trip_no) === trip) || {}).created_at || null;
+  let next;
+  if (trip === 0) next = 'start';
+  else if (!endedAt) next = 'end';
+  else next = trip < MAX_TRIPS_PER_DAY ? 'start' : null;
+  // while the next step is a new start, the trip shown is the one that just finished
+  return { date, trip, maxTrips: MAX_TRIPS_PER_DAY, tripsDone: rows.filter((r) => r.kind === 'end').length, startedAt, endedAt, next };
 }
 
 const checkInSchema = z.object({ ticketId: z.string().min(10).max(64), kind: z.enum(['start', 'end']) });
@@ -162,13 +172,14 @@ async function checkIn(staff, body) {
   }
   const state = await journeyState(t.id, today);
   if (state.next !== d.kind) {
-    const why = state.next === null ? "Today's journey is already complete"
-      : state.next === 'start' ? 'Record the start of the journey first' : 'The start is already recorded today. Record the end';
+    const why = state.next === null ? `All ${MAX_TRIPS_PER_DAY} journeys of today are already recorded`
+      : state.next === 'start' ? 'Record the start of the journey first' : 'The start of this journey is already recorded. Record the end';
     throw conflict(why, 'wrong_journey_step');
   }
   try {
-    await db.execute('INSERT INTO ticket_journeys (id, ticket_id, journey_date, kind, inspector_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [newId(), t.id, today, d.kind, staff.id, nowSql()]);
+    const tripNo = d.kind === 'start' ? state.trip + 1 : state.trip;
+    await db.execute('INSERT INTO ticket_journeys (id, ticket_id, journey_date, trip_no, kind, inspector_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [newId(), t.id, today, tripNo, d.kind, staff.id, nowSql()]);
   } catch (err) {
     // two inspectors pressed at the same moment: the unique key lets only one win
     if (/unique|duplicate/i.test(String(err.message))) throw conflict('That step was just recorded by someone else', 'wrong_journey_step');

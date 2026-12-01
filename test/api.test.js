@@ -396,7 +396,7 @@ test('QR token verifies offline with the public key, and the inspector endpoint 
   assert.ok(scans.length >= 2);
 });
 
-test('journey check-ins: start first, then end, once each per day', async () => {
+test('journey check-ins: start first, then end, up to 5 journeys a day', async () => {
   const id = state.privTicket.id;
   const token = (await api('GET', `/tickets/${id}`, { token: state.priv.token })).data.qrToken;
   const scan = () => api('POST', '/staff/tickets/scan', { token: state.station, json: { token } });
@@ -415,17 +415,28 @@ test('journey check-ins: start first, then end, once each per day', async () => 
   assert.equal(started.status, 200, JSON.stringify(started.data));
   assert.equal(started.data.journey.next, 'end');
   assert.ok(started.data.journey.startedAt);
-  assert.equal((await checkin('start')).status, 409, 'the start cannot be recorded twice');
+  assert.equal((await checkin('start')).status, 409, 'the start cannot be recorded twice in a row');
   r = await scan();
   assert.equal(r.data.journey.next, 'end', 'another scan the same day only offers the end');
 
   const ended = await checkin('end');
   assert.equal(ended.status, 200);
-  assert.equal(ended.data.journey.next, null);
-  assert.equal((await checkin('end')).status, 409);
+  assert.equal(ended.data.journey.next, 'start', 'a return journey may follow');
+  assert.equal(ended.data.journey.tripsDone, 1);
+  assert.equal((await checkin('end')).status, 409, 'no end without a new start');
+
+  // four more journeys fill the day (5 in all); then nothing more is accepted
+  for (let n = 2; n <= 5; n++) {
+    assert.equal((await checkin('start')).data.journey.trip, n);
+    assert.equal((await checkin('end')).status, 200);
+  }
+  const full = await scan();
+  assert.equal(full.data.journey.next, null);
+  assert.equal(full.data.journey.tripsDone, 5);
+  assert.equal(full.data.journey.maxTrips, 5);
   assert.equal((await checkin('start')).status, 409);
-  assert.match((await checkin('start')).data.error.message, /complete/i);
-  assert.equal((await scan()).data.journey.next, null);
+  assert.match((await checkin('start')).data.error.message, /5 journeys/i);
+  assert.equal((await checkin('end')).status, 409);
 
   // who may record, and what is rejected
   assert.equal((await checkin('start', state.edu)).status, 403, 'officers cannot');

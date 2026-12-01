@@ -275,11 +275,12 @@ CREATE TABLE ticket_journeys (
   id            CHAR(36)    NOT NULL DEFAULT (UUID()),
   ticket_id     CHAR(36)    NOT NULL,
   journey_date  DATE        NOT NULL,
+  trip_no       TINYINT     NOT NULL DEFAULT 1,
   kind          ENUM('start','end') NOT NULL,
   inspector_id  CHAR(36)    NULL,
   created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_journey (ticket_id, journey_date, kind),
+  UNIQUE KEY uq_journey_trip (ticket_id, journey_date, trip_no, kind),
   CONSTRAINT fk_journey_ticket    FOREIGN KEY (ticket_id)    REFERENCES season_tickets(id),
   CONSTRAINT fk_journey_inspector FOREIGN KEY (inspector_id) REFERENCES staff_users(id)
 ) ENGINE=InnoDB;
