@@ -247,6 +247,7 @@ CREATE TABLE season_tickets (
   issued_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   revoked_reason   TEXT         NULL,         -- why an admin cancelled it
   revoked_at       DATETIME     NULL,
+  renewal_reminded_at DATETIME  NULL,         -- when the "ends soon" reminder was sent
   PRIMARY KEY (id),
   UNIQUE KEY uq_tickets_application (application_id),
   KEY idx_tickets_user_valid (user_id, valid_to),

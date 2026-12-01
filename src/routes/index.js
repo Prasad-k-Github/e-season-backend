@@ -30,6 +30,7 @@ const institutionImport = require('../services/institutionImport');
 const notifications = require('../services/notify');
 const realtime = require('../services/realtime');
 const push = require('../services/push');
+const renewals = require('../services/renewals');
 const googleAuth = require('../services/googleAuth');
 const reports = require('../services/reports');
 const news = require('../services/news');
@@ -245,6 +246,7 @@ router.post('/me/devices/remove', requireUser, h(async (req, res) => res.json(aw
 router.get('/notifications', requireUser, h(async (req, res) => res.json(await notifications.listMine(req.user))));
 router.post('/notifications/read', requireUser, h(async (req, res) => res.json(await notifications.markAllRead(req.user))));
 router.get('/payments', requireUser, h(async (req, res) => res.json(await tickets.listPayments(req.user))));
+router.get('/tickets/renewal', requireUser, h(async (req, res) => res.json({ renewal: await renewals.renewalInfo(req.user) })));
 router.get('/tickets', requireUser, h(async (req, res) => res.json(await tickets.listMine(req.user))));
 router.get('/tickets/:id', requireUser, h(async (req, res) => res.json(await tickets.getMine(req.user, req.params.id))));
 

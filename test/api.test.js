@@ -700,6 +700,63 @@ test('push: devices register, notifications are sent through FCM, dead tokens ar
   await db.execute('DELETE FROM device_tokens WHERE user_id = ?', [me.id]);
 });
 
+test('renewal: offered near the end, reminder sent once, renewing stops the offer', async () => {
+  const renewals = require('../src/services/renewals');
+  const tok = state.priv.token;
+  const me = (await api('GET', '/me', { token: tok })).data;
+  const today = todayLK();
+
+  assert.equal((await api('GET', '/tickets/renewal')).status, 401);
+  const early = (await api('GET', '/tickets/renewal', { token: tok })).data.renewal;
+  assert.equal(early.canRenew, false, 'a fresh monthly ticket is not up for renewal yet');
+  assert.equal(early.fromStationId, ids.fort);
+  assert.equal(early.ticketClass, 'second');
+  assert.equal(await renewals.sendRenewalReminders(), 0, 'nothing ends soon yet');
+
+  // make the ticket end in 2 days (a weekly ticket that started 4 days ago)
+  const original = await db.one('SELECT a.id AS app_id, a.period, a.start_date, t.id AS ticket_id, t.valid_from, t.valid_to FROM season_tickets t JOIN applications a ON a.id = t.application_id WHERE t.user_id = ?', [me.id]);
+  await db.execute("UPDATE applications SET period = 'weekly', duration_months = NULL, start_date = ? WHERE id = ?", [addDays(today, -4), original.app_id]);
+  await db.execute('UPDATE season_tickets SET valid_from = ?, valid_to = ? WHERE id = ?', [addDays(today, -4), addDays(today, 2), original.ticket_id]);
+
+  const near = (await api('GET', '/tickets/renewal', { token: tok })).data.renewal;
+  assert.equal(near.canRenew, true);
+  assert.equal(near.daysLeft, 2);
+  assert.equal(near.expired, false);
+  assert.equal(near.suggestedStartDate, addDays(today, 3), 'the new season starts the day after this one ends');
+
+  const before = (await api('GET', '/notifications', { token: tok })).data.items.length;
+  assert.equal(await renewals.sendRenewalReminders(), 1);
+  assert.equal(await renewals.sendRenewalReminders(), 0, 'the reminder goes out only once');
+  const list = (await api('GET', '/notifications', { token: tok })).data.items;
+  assert.equal(list.length, before + 1);
+  const reminder = list.find((n) => n.title === 'Your season ticket ends soon');
+  assert.ok(reminder, 'the reminder is in the passenger\'s notifications');
+  assert.match(reminder.body, /ends in 2 days/);
+
+  // renew with the suggestion: the offer disappears and no further reminder is sent
+  const renewed = await api('POST', '/applications', { token: tok, json: {
+    fromStationId: near.fromStationId, toStationId: near.toStationId, ticketClass: near.ticketClass,
+    period: 'monthly', startDate: near.suggestedStartDate } });
+  assert.equal(renewed.status, 201, JSON.stringify(renewed.data));
+  const after = (await api('GET', '/tickets/renewal', { token: tok })).data.renewal;
+  assert.equal(after.canRenew, false);
+  assert.equal(after.alreadyRenewed, true);
+  await db.execute('UPDATE season_tickets SET renewal_reminded_at = NULL WHERE id = ?', [original.ticket_id]);
+  assert.equal(await renewals.sendRenewalReminders(), 0, 'already renewed: no reminder');
+
+  // an ended ticket can be renewed from today
+  await db.execute('UPDATE season_tickets SET valid_from = ?, valid_to = ? WHERE id = ?', [addDays(today, -10), addDays(today, -3), original.ticket_id]);
+  assert.equal((await api('POST', `/applications/${renewed.data.id}/cancel`, { token: tok })).status, 200);
+  const ended = (await api('GET', '/tickets/renewal', { token: tok })).data.renewal;
+  assert.equal(ended.expired, true);
+  assert.equal(ended.canRenew, true);
+  assert.equal(ended.suggestedStartDate, today);
+
+  // put the fixture back for the later tests
+  await db.execute('UPDATE applications SET period = ?, start_date = ? WHERE id = ?', [original.period, original.start_date, original.app_id]);
+  await db.execute('UPDATE season_tickets SET valid_from = ?, valid_to = ? WHERE id = ?', [original.valid_from, original.valid_to, original.ticket_id]);
+});
+
 test('account deletion anonymises the person, removes images and revokes tickets', async () => {
   const id = state.priv.userId;
   const mine = await api('GET', `/tickets/${state.privTicket.id}`, { token: state.priv.token });
