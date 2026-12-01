@@ -396,6 +396,58 @@ test('QR token verifies offline with the public key, and the inspector endpoint 
   assert.ok(scans.length >= 2);
 });
 
+test('journey check-ins: start first, then end, once each per day', async () => {
+  const id = state.privTicket.id;
+  const token = (await api('GET', `/tickets/${id}`, { token: state.priv.token })).data.qrToken;
+  const scan = () => api('POST', '/staff/tickets/scan', { token: state.station, json: { token } });
+  const checkin = (kind, tok = state.station) => api('POST', '/staff/tickets/checkin', { token: tok, json: { ticketId: id, kind } });
+
+  let r = await scan();
+  assert.equal(r.data.result, 'valid');
+  assert.equal(r.data.ticketId, id);
+  assert.equal(r.data.journey.next, 'start', 'nothing recorded yet: only start is allowed');
+
+  const early = await checkin('end');
+  assert.equal(early.status, 409);
+  assert.match(early.data.error.message, /start/i);
+
+  const started = await checkin('start');
+  assert.equal(started.status, 200, JSON.stringify(started.data));
+  assert.equal(started.data.journey.next, 'end');
+  assert.ok(started.data.journey.startedAt);
+  assert.equal((await checkin('start')).status, 409, 'the start cannot be recorded twice');
+  r = await scan();
+  assert.equal(r.data.journey.next, 'end', 'another scan the same day only offers the end');
+
+  const ended = await checkin('end');
+  assert.equal(ended.status, 200);
+  assert.equal(ended.data.journey.next, null);
+  assert.equal((await checkin('end')).status, 409);
+  assert.equal((await checkin('start')).status, 409);
+  assert.match((await checkin('start')).data.error.message, /complete/i);
+  assert.equal((await scan()).data.journey.next, null);
+
+  // who may record, and what is rejected
+  assert.equal((await checkin('start', state.edu)).status, 403, 'officers cannot');
+  assert.equal((await api('POST', '/staff/tickets/checkin', { json: { ticketId: id, kind: 'start' } })).status, 401);
+  assert.equal((await api('POST', '/staff/tickets/checkin', { token: state.station, json: { ticketId: id, kind: 'middle' } })).status, 400);
+  assert.equal((await api('POST', '/staff/tickets/checkin', { token: state.station, json: { ticketId: 'no-such-ticket-id', kind: 'start' } })).status, 404);
+
+  // a cancelled ticket cannot be checked in; an invalid scan carries no journey
+  await db.execute("UPDATE season_tickets SET status = 'revoked' WHERE id = ?", [id]);
+  assert.equal((await checkin('start')).status, 409);
+  const revoked = await scan();
+  assert.equal(revoked.data.result, 'revoked');
+  assert.equal(revoked.data.journey, undefined);
+  await db.execute("UPDATE season_tickets SET status = 'active' WHERE id = ?", [id]);
+
+  // tomorrow is a new day
+  const key = await db.one('SELECT journey_date FROM ticket_journeys WHERE ticket_id = ? LIMIT 1', [id]);
+  await db.execute('UPDATE ticket_journeys SET journey_date = ? WHERE ticket_id = ?', [addDays(String(key.journey_date).slice(0, 10), -1), id]);
+  assert.equal((await scan()).data.journey.next, 'start');
+  await db.execute('DELETE FROM ticket_journeys WHERE ticket_id = ?', [id]);
+});
+
 test('scan history: the holder sees checks of their own ticket, admins see all of them', async () => {
   const id = state.privTicket.id;
   const mine = await api('GET', `/tickets/${id}/scans`, { token: state.priv.token });

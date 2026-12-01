@@ -295,6 +295,7 @@ router.post('/staff/employment-changes/:id/decision', officerOnly, h(async (req,
 router.get('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.getOwnAccount(req.staff))));
 router.patch('/staff/me', anyStaff, h(async (req, res) => res.json(await staffSvc.updateOwnAccount(req.staff, req.body))));
 
+router.post('/staff/tickets/checkin', requireStaff('station_staff', 'admin'), h(async (req, res) => res.json(await tickets.checkIn(req.staff, req.body))));
 router.post('/staff/tickets/scan', requireStaff('station_staff', 'admin'), h(async (req, res) => {
   res.json(await tickets.scanTicket(req.staff, req.body));
 }));

@@ -269,6 +269,21 @@ CREATE TABLE ticket_scans (
   CONSTRAINT fk_scan_inspector FOREIGN KEY (inspector_id) REFERENCES staff_users(id)
 ) ENGINE=InnoDB;
 
+-- Journey check-ins: at the first station the inspector records "start", at the last one "end".
+-- Per ticket and day: start first, then end (the UNIQUE key also stops two inspectors recording the same one).
+CREATE TABLE ticket_journeys (
+  id            CHAR(36)    NOT NULL DEFAULT (UUID()),
+  ticket_id     CHAR(36)    NOT NULL,
+  journey_date  DATE        NOT NULL,
+  kind          ENUM('start','end') NOT NULL,
+  inspector_id  CHAR(36)    NULL,
+  created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_journey (ticket_id, journey_date, kind),
+  CONSTRAINT fk_journey_ticket    FOREIGN KEY (ticket_id)    REFERENCES season_tickets(id),
+  CONSTRAINT fk_journey_inspector FOREIGN KEY (inspector_id) REFERENCES staff_users(id)
+) ENGINE=InnoDB;
+
 -- ========== AUDIT ==========
 CREATE TABLE audit_logs (
   id              BIGINT       NOT NULL AUTO_INCREMENT,

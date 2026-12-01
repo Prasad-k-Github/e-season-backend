@@ -135,6 +135,48 @@ async function listPayments(user) {
 
 const scanSchema = z.object({ token: z.string().min(20).max(4096) });
 
+/**
+ * Today's journey for a ticket, from the start/end check-ins. The order is fixed: start first, then end.
+ * `next` is the only check-in the inspector may record now ('start', 'end', or null once the day is complete).
+ */
+async function journeyState(ticketId, date = todayLK(), runner) {
+  const rows = await db.query('SELECT kind, created_at FROM ticket_journeys WHERE ticket_id = ? AND journey_date = ?', [ticketId, date], runner);
+  const at = (k) => (rows.find((r) => r.kind === k) || {}).created_at || null;
+  const startedAt = at('start');
+  const endedAt = at('end');
+  return { date, startedAt, endedAt, next: !startedAt ? 'start' : !endedAt ? 'end' : null };
+}
+
+const checkInSchema = z.object({ ticketId: z.string().min(10).max(64), kind: z.enum(['start', 'end']) });
+
+/** Inspector records that the passenger is starting (first station) or ending (last station) today's journey. */
+async function checkIn(staff, body) {
+  const d = checkInSchema.parse(body || {});
+  const today = todayLK();
+  const t = await db.one(
+    `SELECT t.id, t.status, t.valid_from, t.valid_to, u.deleted_at AS user_deleted
+       FROM season_tickets t JOIN users u ON u.id = t.user_id WHERE t.id = ?`, [d.ticketId]);
+  if (!t) throw notFound('Ticket not found');
+  if (t.status !== 'active' || t.user_deleted || t.valid_to < today || t.valid_from > today) {
+    throw conflict('This ticket is not valid today', 'ticket_not_valid');
+  }
+  const state = await journeyState(t.id, today);
+  if (state.next !== d.kind) {
+    const why = state.next === null ? "Today's journey is already complete"
+      : state.next === 'start' ? 'Record the start of the journey first' : 'The start is already recorded today. Record the end';
+    throw conflict(why, 'wrong_journey_step');
+  }
+  try {
+    await db.execute('INSERT INTO ticket_journeys (id, ticket_id, journey_date, kind, inspector_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [newId(), t.id, today, d.kind, staff.id, nowSql()]);
+  } catch (err) {
+    // two inspectors pressed at the same moment: the unique key lets only one win
+    if (/unique|duplicate/i.test(String(err.message))) throw conflict('That step was just recorded by someone else', 'wrong_journey_step');
+    throw err;
+  }
+  return { ticketId: t.id, journey: await journeyState(t.id, today) };
+}
+
 /** Inspector scan: signature + dates + live status (revoked tickets, deleted accounts). */
 async function scanTicket(staff, body) {
   const { token } = scanSchema.parse(body);
@@ -165,6 +207,8 @@ async function scanTicket(staff, body) {
 
   return {
     result,
+    ticketId: t.id,
+    ...(result === 'valid' ? { journey: await journeyState(t.id, today) } : {}),
     holder: { name: t.holder_name, photoUrl: `/api/staff/users/${t.user_id}/docs/photo` },
     fromStation: t.from_name,
     toStation: t.to_name,
@@ -177,4 +221,4 @@ async function scanTicket(staff, body) {
   };
 }
 
-module.exports = { payForApplication, listPayments, listMine, getMine, scanTicket };
+module.exports = { payForApplication, listPayments, listMine, getMine, scanTicket, checkIn, journeyState };
