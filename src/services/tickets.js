@@ -159,19 +159,35 @@ async function journeyState(ticketId, date = todayLK(), runner) {
 }
 
 /**
+ * Does `here` lie on the ticket's route? The two ends always do. Stations in between are known from line_order:
+ * on the same line, between the two ends. If the ticket changes lines, the part of the line up to the end that is on
+ * it counts (a line starts at order 1). Without line_order data only the two ends count.
+ */
+function onRoute(here, from, to) {
+  if (here.id === from.id || here.id === to.id) return true;
+  if (!here.line || here.line_order == null) return false;
+  const ends = [from, to].filter((e) => e.line === here.line && e.line_order != null).map((e) => Number(e.line_order));
+  if (!ends.length) return false;
+  const o = Number(here.line_order);
+  const lo = ends.length === 2 ? Math.min(...ends) : 1;
+  return o >= lo && o <= Math.max(...ends);
+}
+
+/**
  * Is the inspector's own station a sensible place to record the next step for this ticket? A journey starts and ends
- * at the two stations of the ticket (either direction, so return trips work) and the end is the other one than the start.
+ * at stations on the ticket's route (either direction, so return trips work) and it cannot end where it started.
  * Returns an explanation when it is not, otherwise null. Staff with no station assigned are not checked.
  */
 async function stationProblem(t, staff, state, kind) {
   if (!staff.station_id || !kind) return null;
+  const st = (id) => db.one('SELECT id, name, line, line_order FROM stations WHERE id = ?', [id]);
+  const [here, from, to] = await Promise.all([st(staff.station_id), st(t.from_station_id), st(t.to_station_id)]);
   const route = `${t.from_name} to ${t.to_name}`;
-  const here = (await db.one('SELECT name FROM stations WHERE id = ?', [staff.station_id])) || { name: 'this station' };
-  if (staff.station_id !== t.from_station_id && staff.station_id !== t.to_station_id) {
-    return `This ticket is for ${route}. A journey cannot ${kind === 'start' ? 'start' : 'end'} at ${here.name}`;
+  if (!here || !onRoute(here, from, to)) {
+    return `This ticket is for ${route}. A journey cannot ${kind === 'start' ? 'start' : 'end'} at ${here ? here.name : 'this station'}`;
   }
   if (kind === 'end' && state.startStationId && staff.station_id === state.startStationId) {
-    return `The journey started at ${here.name}. It must end at the other end of ${route}`;
+    return `The journey started at ${here.name}. It must end at another station of ${route}`;
   }
   return null;
 }

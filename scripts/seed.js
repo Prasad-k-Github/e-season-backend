@@ -32,12 +32,12 @@ async function main() {
   // stations
   const stationIds = {};
   for (const [line, names] of Object.entries(LINES)) {
-    for (const name of names) {
+    for (const [i, name] of names.entries()) {
       if (!stationIds[name]) {
         stationIds[name] = newId();
         await db.execute(
-          'INSERT IGNORE INTO stations (id, name, line, has_seat_reservation) VALUES (?, ?, ?, ?)',
-          [stationIds[name], name, line, SEAT_RESERVATION.has(name) ? 1 : 0]);
+          'INSERT IGNORE INTO stations (id, name, line, line_order, has_seat_reservation) VALUES (?, ?, ?, ?, ?)',
+          [stationIds[name], name, line, i + 1, SEAT_RESERVATION.has(name) ? 1 : 0]);
       }
     }
   }
@@ -69,6 +69,7 @@ async function main() {
   const staff = [
     ['Demo Admin', 'admin@eseason.test', 'admin', null, null],
     ['Demo Station Staff (Colombo Fort)', 'station@eseason.test', 'station_staff', stationIds['Colombo Fort'], null],
+    ['Demo Station Staff (Galle)', 'galle@eseason.test', 'station_staff', stationIds['Galle'], null],
     ['Demo Officer (Education)', 'officer.edu@eseason.test', 'institution_officer', null,
       institutionIds['Ministry of Education (demo)']],
     ['Demo Officer (Health)', 'officer.health@eseason.test', 'institution_officer', null,

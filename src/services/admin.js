@@ -66,7 +66,9 @@ const staffSchema = z.object({
   stationId: z.string().optional(),
   institutionId: z.string().optional(),
 }).refine((v) => v.role !== 'institution_officer' || v.institutionId,
-  { message: 'institutionId is required for institution officers', path: ['institutionId'] });
+  { message: 'institutionId is required for institution officers', path: ['institutionId'] })
+  .refine((v) => v.role !== 'station_staff' || v.stationId,
+    { message: 'stationId is required for station staff (the station they work at)', path: ['stationId'] });
 
 async function createStaff(admin, body) {
   const d = staffSchema.parse(body);
@@ -250,6 +252,7 @@ async function setStaffActive(admin, staffId, body) {
 const stationSchema = z.object({
   name: z.string().trim().min(2).max(150),
   line: z.string().trim().max(100).optional(),
+  lineOrder: z.number().int().min(1).max(999).nullable().optional(),
   hasSeatReservation: z.boolean().optional(),
 });
 
@@ -257,8 +260,8 @@ async function createStation(admin, body) {
   const d = stationSchema.parse(body);
   const id = newId();
   await insertOrConflict(() => db.execute(
-    'INSERT INTO stations (id, name, line, has_seat_reservation) VALUES (?, ?, ?, ?)',
-    [id, d.name, d.line || null, d.hasSeatReservation ? 1 : 0]), 'A station with this name already exists');
+    'INSERT INTO stations (id, name, line, line_order, has_seat_reservation) VALUES (?, ?, ?, ?, ?)',
+    [id, d.name, d.line || null, d.lineOrder ?? null, d.hasSeatReservation ? 1 : 0]), 'A station with this name already exists');
   await audit({ staffId: admin.id, action: 'station.created', entity: 'station', entityId: id });
   return { id, name: d.name };
 }
@@ -268,6 +271,7 @@ async function updateStation(admin, id, body) {
   const sets = []; const params = [];
   if (d.name !== undefined) { sets.push('name = ?'); params.push(d.name); }
   if (d.line !== undefined) { sets.push('line = ?'); params.push(d.line || null); }
+  if (d.lineOrder !== undefined) { sets.push('line_order = ?'); params.push(d.lineOrder); }
   if (d.hasSeatReservation !== undefined) { sets.push('has_seat_reservation = ?'); params.push(d.hasSeatReservation ? 1 : 0); }
   if (!sets.length) throw bad('Nothing to change', 'no_change');
   const r = await insertOrConflict(() => db.execute(`UPDATE stations SET ${sets.join(', ')} WHERE id = ?`, [...params, id]),

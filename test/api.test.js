@@ -75,7 +75,9 @@ test.before(async () => {
 
   ids.fort = 'st-fort'; ids.galle = 'st-galle';
   await x("INSERT INTO stations (id, name, line, has_seat_reservation) VALUES ('st-fort','Colombo Fort','Coastal',1)");
+  await x("UPDATE stations SET line_order = 1 WHERE id = 'st-fort'");
   await x("INSERT INTO stations (id, name, line, has_seat_reservation) VALUES ('st-galle','Galle','Coastal',1)");
+  await x("UPDATE stations SET line_order = 11 WHERE id = 'st-galle'");
   // fares (sample numbers): generic private fares + a cheaper government monthly fare
   const fare = (id, cls, period, ptype, amt) => x(
     `INSERT INTO fares (id, from_station_id, to_station_id, ticket_class, period, passenger_type, amount_lkr, effective_from)
@@ -95,6 +97,12 @@ test.before(async () => {
   await staff('s-station', 'station@t.test', 'station_staff', 'st-fort', null);
   await x("INSERT INTO stations (id, name, line, has_seat_reservation) VALUES ('st-mid','Panadura','Coastal',0)");
   await staff('s-galle', 'galle@t.test', 'station_staff', 'st-galle', null);
+  await x("INSERT INTO stations (id, name, line, line_order, has_seat_reservation) VALUES ('st-between','Moratuwa','Coastal',6,0)");
+  await x("INSERT INTO stations (id, name, line, line_order, has_seat_reservation) VALUES ('st-beyond','Kalutara South','Coastal',20,0)");
+  await x("INSERT INTO stations (id, name, line, line_order, has_seat_reservation) VALUES ('st-kandy','Kandy','Main',8,0)");
+  await staff('s-between', 'between@t.test', 'station_staff', 'st-between', null);
+  await staff('s-beyond', 'beyond@t.test', 'station_staff', 'st-beyond', null);
+  await staff('s-kandy', 'kandy@t.test', 'station_staff', 'st-kandy', null);
   await staff('s-mid', 'mid@t.test', 'station_staff', 'st-mid', null);
   await staff('s-nowhere', 'nowhere@t.test', 'station_staff', null, null);
   await staff('s-edu', 'edu@t.test', 'institution_officer', null, 'inst-edu');
@@ -107,6 +115,9 @@ test.before(async () => {
   state.station = await login('station@t.test');
   state.galle = await login('galle@t.test');
   state.mid = await login('mid@t.test');
+  state.between = await login('between@t.test');
+  state.beyond = await login('beyond@t.test');
+  state.kandy = await login('kandy@t.test');
   state.nowhere = await login('nowhere@t.test');
   state.edu = await login('edu@t.test');
   state.health = await login('health@t.test');
@@ -125,7 +136,7 @@ test('health and auth guards', async () => {
   assert.equal((await api('GET', '/me', { token: 'junk' })).status, 401);
   assert.equal((await api('GET', '/nope')).status, 404);
   const stations = await api('GET', '/stations');
-  assert.equal(stations.data.length, 3);
+  assert.equal(stations.data.length, 6);
   const inst = await api('GET', '/institutions');
   assert.equal(inst.data.length, 2);
   assert.equal(JSON.stringify(inst.data).includes('CODE'), false, 'org codes must never be public');
@@ -420,6 +431,14 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   assert.equal(mid.status, 409);
   assert.equal(mid.data.error.code, 'wrong_station');
   assert.match(mid.data.error.message, /Colombo Fort to Galle.*Panadura/);
+  // stations in between (by line order) are fine; past the end or on another line are not
+  for (const tok of [state.beyond, state.kandy]) {
+    const far = await checkin('start', tok);
+    assert.equal(far.status, 409);
+    assert.equal(far.data.error.code, 'wrong_station');
+  }
+  const viaBetween = await api('POST', '/staff/tickets/scan', { token: state.between, json: { token } });
+  assert.equal(viaBetween.data.journey.stationNote, null, 'Moratuwa lies between Colombo Fort and Galle');
   const midScan = await api('POST', '/staff/tickets/scan', { token: state.mid, json: { token } });
   assert.match(midScan.data.journey.stationNote, /Panadura/, 'the scan already explains why the buttons are off');
 
@@ -432,6 +451,8 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   assert.equal(started.data.journey.next, 'end');
   assert.ok(started.data.journey.startedAt);
   assert.equal((await checkin('start')).status, 409, 'the start cannot be recorded twice in a row');
+  // a passenger boarding at a station in between starts there; the journey then ends at an end of the ticket
+  // (checked with a fresh day below), here the start was recorded at Colombo Fort
   const sameEnd = await checkin('end', state.station);
   assert.equal(sameEnd.status, 409, 'the journey cannot end where it started');
   assert.equal(sameEnd.data.error.code, 'wrong_station');
@@ -464,6 +485,21 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   assert.equal((await checkin('start')).status, 409);
   assert.match((await checkin('start')).data.error.message, /5 journeys/i);
   assert.equal((await checkin('end')).status, 409);
+
+  // boarding at a station in between: start there, it cannot end there, the end is at another station of the route
+  await db.execute('DELETE FROM ticket_journeys WHERE ticket_id = ?', [id]);
+  assert.equal((await checkin('start', state.between)).status, 200);
+  assert.equal((await checkin('end', state.between)).status, 409);
+  assert.equal((await checkin('end', state.galle)).status, 200);
+  assert.equal((await db.one("SELECT station_id FROM ticket_journeys WHERE ticket_id = ? AND kind = 'start'", [id])).station_id, 'st-between');
+  await db.execute('DELETE FROM ticket_journeys WHERE ticket_id = ?', [id]);
+  await api('POST', '/staff/tickets/checkin', { token: state.station, json: { ticketId: id, kind: 'start' } });
+  await api('POST', '/staff/tickets/checkin', { token: state.galle, json: { ticketId: id, kind: 'end' } });
+  await api('POST', '/staff/tickets/checkin', { token: state.station, json: { ticketId: id, kind: 'start' } });
+
+  // station staff accounts must name their station
+  const noStation = await api('POST', '/admin/staff', { token: state.admin, json: { fullName: 'No Station', email: 'ns@t.test', password: 'Staff#12345', role: 'station_staff' } });
+  assert.equal(noStation.status, 400);
 
   // who may record, and what is rejected
   assert.equal((await checkin('start', state.edu)).status, 403, 'officers cannot');

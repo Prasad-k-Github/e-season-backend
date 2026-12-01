@@ -26,6 +26,7 @@
     "db:add-device-tokens": "node scripts/add-device-tokens.js",
     "db:add-renewal-reminders": "node scripts/add-renewal-reminders.js",
     "db:add-journeys": "node scripts/add-journeys.js",
+    "db:add-station-order": "node scripts/add-station-order.js",
     "db:add-announcements": "node scripts/add-announcements.js",
     "db:add-timetable": "node scripts/add-timetable.js",
     "institutions:import": "node scripts/import-institutions.js",

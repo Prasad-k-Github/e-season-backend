@@ -26,6 +26,7 @@ CREATE TABLE stations (
   id                    CHAR(36)     NOT NULL DEFAULT (UUID()),
   name                  VARCHAR(150) NOT NULL,
   line                  VARCHAR(100),               -- Main, Coastal, Kelani Valley, ...
+  line_order            SMALLINT     NULL,          -- position along the line (1 = first station); tells which stations lie between two ends
   has_seat_reservation  TINYINT(1)   NOT NULL DEFAULT 0,   -- can verify accounts
   PRIMARY KEY (id),
   UNIQUE KEY uq_stations_name (name)

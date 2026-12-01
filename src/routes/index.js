@@ -71,8 +71,8 @@ router.get('/news', h(async (req, res) => {
   res.json(await news.latest());
 }));
 router.get('/stations', h(async (req, res) => {
-  const rows = await db.query('SELECT id, name, line, has_seat_reservation FROM stations ORDER BY name');
-  res.json(rows.map((s) => ({ id: s.id, name: s.name, line: s.line, hasSeatReservation: !!s.has_seat_reservation })));
+  const rows = await db.query('SELECT id, name, line, line_order, has_seat_reservation FROM stations ORDER BY name');
+  res.json(rows.map((s) => ({ id: s.id, name: s.name, line: s.line, lineOrder: s.line_order == null ? null : Number(s.line_order), hasSeatReservation: !!s.has_seat_reservation })));
 }));
 
 router.get('/timetable', h(async (req, res) => res.json(await timetable.search(req.query))));
