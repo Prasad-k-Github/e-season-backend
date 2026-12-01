@@ -31,6 +31,7 @@ const notifications = require('../services/notify');
 const realtime = require('../services/realtime');
 const push = require('../services/push');
 const renewals = require('../services/renewals');
+const scans = require('../services/scans');
 const googleAuth = require('../services/googleAuth');
 const reports = require('../services/reports');
 const news = require('../services/news');
@@ -248,6 +249,7 @@ router.post('/notifications/read', requireUser, h(async (req, res) => res.json(a
 router.get('/payments', requireUser, h(async (req, res) => res.json(await tickets.listPayments(req.user))));
 router.get('/tickets/renewal', requireUser, h(async (req, res) => res.json({ renewal: await renewals.renewalInfo(req.user) })));
 router.get('/tickets', requireUser, h(async (req, res) => res.json(await tickets.listMine(req.user))));
+router.get('/tickets/:id/scans', requireUser, h(async (req, res) => res.json(await scans.listForPassenger(req.user, req.params.id))));
 router.get('/tickets/:id', requireUser, h(async (req, res) => res.json(await tickets.getMine(req.user, req.params.id))));
 
 // ---------------------------------------------------------------- staff
@@ -309,6 +311,7 @@ router.post('/admin/passengers/:id/active', adminOnly, h(async (req, res) => res
 router.patch('/admin/passengers/:id', adminOnly, h(async (req, res) => res.json(await people.updatePassengerContact(req.staff, req.params.id, req.body))));
 router.post('/admin/passengers/:id/password', adminOnly, h(async (req, res) => res.json(await people.setPassengerPassword(req.staff, req.params.id, req.body))));
 router.get('/admin/payments', adminOnly, h(async (req, res) => res.json(await people.listPayments(req.query))));
+router.get('/admin/scans', adminOnly, h(async (req, res) => res.json(await scans.listForAdmin(req.query))));
 router.get('/admin/tickets', adminOnly, h(async (req, res) => res.json(await people.listTickets(req.query))));
 router.post('/admin/tickets/:id/cancel', adminOnly, h(async (req, res) => res.json(await people.cancelTicket(req.staff, req.params.id, req.body))));
 router.post('/admin/institutions/:id/active', adminOnly, h(async (req, res) => res.json(await admin.setInstitutionActive(req.staff, req.params.id, req.body))));

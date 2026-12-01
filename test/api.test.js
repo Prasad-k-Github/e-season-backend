@@ -396,6 +396,31 @@ test('QR token verifies offline with the public key, and the inspector endpoint 
   assert.ok(scans.length >= 2);
 });
 
+test('scan history: the holder sees checks of their own ticket, admins see all of them', async () => {
+  const id = state.privTicket.id;
+  const mine = await api('GET', `/tickets/${id}/scans`, { token: state.priv.token });
+  assert.equal(mine.status, 200);
+  const results = mine.data.items.map((x) => x.result).sort();
+  assert.ok(results.includes('valid') && results.includes('expired'), JSON.stringify(results));
+  assert.ok(mine.data.items[0].scannedAt);
+  assert.equal(JSON.stringify(mine.data).includes('inspector'), false, 'inspector identity is not shown to passengers');
+
+  assert.equal((await api('GET', `/tickets/${id}/scans`)).status, 401);
+  assert.equal((await api('GET', `/tickets/${id}/scans`, { token: state.gov.token })).status, 404, 'not somebody else\'s ticket');
+
+  const all = await api('GET', '/admin/scans', { token: state.admin });
+  assert.equal(all.status, 200);
+  assert.ok(all.data.total >= 2);
+  assert.equal(all.data.items[0].holderName, 'Kasun Perera');
+  assert.ok('inspector' in all.data.items[0] && 'station' in all.data.items[0]);
+  const expiredOnly = await api('GET', '/admin/scans?result=expired', { token: state.admin });
+  assert.ok(expiredOnly.data.items.length >= 1 && expiredOnly.data.items.every((x) => x.result === 'expired'));
+  assert.equal((await api('GET', '/admin/scans?result=bogus', { token: state.admin })).status, 400);
+  assert.equal((await api('GET', '/admin/scans?q=nobody-like-this', { token: state.admin })).data.total, 0);
+  assert.equal((await api('GET', '/admin/scans', { token: state.station })).status, 403);
+  assert.equal((await api('GET', '/admin/scans', { token: state.priv.token })).status, 401);
+});
+
 test('government applications: monthly only, go straight to payment (no officer step)', async () => {
   const tok = state.gov.token;
   const body = { fromStationId: ids.fort, toStationId: ids.galle, ticketClass: 'second', startDate: todayLK() };
