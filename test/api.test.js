@@ -93,6 +93,10 @@ test.before(async () => {
      VALUES (?, ?, ?, ?, ?, ?, ?, 1, '2026-01-01 00:00:00')`, [id, id, email, hash, role, stationId, instId]);
   await staff('s-admin', 'admin@t.test', 'admin', null, null);
   await staff('s-station', 'station@t.test', 'station_staff', 'st-fort', null);
+  await x("INSERT INTO stations (id, name, line, has_seat_reservation) VALUES ('st-mid','Panadura','Coastal',0)");
+  await staff('s-galle', 'galle@t.test', 'station_staff', 'st-galle', null);
+  await staff('s-mid', 'mid@t.test', 'station_staff', 'st-mid', null);
+  await staff('s-nowhere', 'nowhere@t.test', 'station_staff', null, null);
   await staff('s-edu', 'edu@t.test', 'institution_officer', null, 'inst-edu');
   await staff('s-health', 'health@t.test', 'institution_officer', null, 'inst-health');
 
@@ -101,6 +105,9 @@ test.before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
   state.admin = await login('admin@t.test');
   state.station = await login('station@t.test');
+  state.galle = await login('galle@t.test');
+  state.mid = await login('mid@t.test');
+  state.nowhere = await login('nowhere@t.test');
   state.edu = await login('edu@t.test');
   state.health = await login('health@t.test');
 });
@@ -118,7 +125,7 @@ test('health and auth guards', async () => {
   assert.equal((await api('GET', '/me', { token: 'junk' })).status, 401);
   assert.equal((await api('GET', '/nope')).status, 404);
   const stations = await api('GET', '/stations');
-  assert.equal(stations.data.length, 2);
+  assert.equal(stations.data.length, 3);
   const inst = await api('GET', '/institutions');
   assert.equal(inst.data.length, 2);
   assert.equal(JSON.stringify(inst.data).includes('CODE'), false, 'org codes must never be public');
@@ -400,12 +407,21 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   const id = state.privTicket.id;
   const token = (await api('GET', `/tickets/${id}`, { token: state.priv.token })).data.qrToken;
   const scan = () => api('POST', '/staff/tickets/scan', { token: state.station, json: { token } });
-  const checkin = (kind, tok = state.station) => api('POST', '/staff/tickets/checkin', { token: tok, json: { ticketId: id, kind } });
+  const checkin = (kind, tok = kind === 'end' ? state.galle : state.station) => api('POST', '/staff/tickets/checkin', { token: tok, json: { ticketId: id, kind } });
 
   let r = await scan();
   assert.equal(r.data.result, 'valid');
   assert.equal(r.data.ticketId, id);
   assert.equal(r.data.journey.next, 'start', 'nothing recorded yet: only start is allowed');
+
+  // the inspector's station must fit the ticket's route (Colombo Fort - Galle)
+  assert.equal(r.data.journey.stationNote, null, 'Colombo Fort is an end of this ticket');
+  const mid = await checkin('start', state.mid);
+  assert.equal(mid.status, 409);
+  assert.equal(mid.data.error.code, 'wrong_station');
+  assert.match(mid.data.error.message, /Colombo Fort to Galle.*Panadura/);
+  const midScan = await api('POST', '/staff/tickets/scan', { token: state.mid, json: { token } });
+  assert.match(midScan.data.journey.stationNote, /Panadura/, 'the scan already explains why the buttons are off');
 
   const early = await checkin('end');
   assert.equal(early.status, 409);
@@ -416,6 +432,10 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   assert.equal(started.data.journey.next, 'end');
   assert.ok(started.data.journey.startedAt);
   assert.equal((await checkin('start')).status, 409, 'the start cannot be recorded twice in a row');
+  const sameEnd = await checkin('end', state.station);
+  assert.equal(sameEnd.status, 409, 'the journey cannot end where it started');
+  assert.equal(sameEnd.data.error.code, 'wrong_station');
+  assert.equal((await checkin('end', state.mid)).status, 409, 'nor at a station that is not on the ticket');
   r = await scan();
   assert.equal(r.data.journey.next, 'end', 'another scan the same day only offers the end');
 
@@ -426,10 +446,17 @@ test('journey check-ins: start first, then end, up to 5 journeys a day', async (
   assert.equal((await checkin('end')).status, 409, 'no end without a new start');
 
   // four more journeys fill the day (5 in all); then nothing more is accepted
-  for (let n = 2; n <= 5; n++) {
+  // the return trip starts at Galle and ends at Colombo Fort
+  assert.equal((await checkin('start', state.galle)).data.journey.trip, 2);
+  assert.equal((await checkin('end', state.station)).status, 200);
+  for (let n = 3; n <= 5; n++) {
     assert.equal((await checkin('start')).data.journey.trip, n);
     assert.equal((await checkin('end')).status, 200);
   }
+  // an inspector with no station assigned is not checked
+  await db.execute("DELETE FROM ticket_journeys WHERE ticket_id = ? AND trip_no = 5", [id]);
+  assert.equal((await checkin('start', state.nowhere)).status, 200);
+  assert.equal((await checkin('end', state.nowhere)).status, 200);
   const full = await scan();
   assert.equal(full.data.journey.next, null);
   assert.equal(full.data.journey.tripsDone, 5);

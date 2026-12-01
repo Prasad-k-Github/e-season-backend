@@ -144,17 +144,36 @@ const MAX_TRIPS_PER_DAY = 5;
  * ('start', 'end', or null once all trips of the day are used). startedAt/endedAt belong to the current trip.
  */
 async function journeyState(ticketId, date = todayLK(), runner) {
-  const rows = await db.query('SELECT kind, trip_no, created_at FROM ticket_journeys WHERE ticket_id = ? AND journey_date = ?', [ticketId, date], runner);
+  const rows = await db.query('SELECT kind, trip_no, station_id, created_at FROM ticket_journeys WHERE ticket_id = ? AND journey_date = ?', [ticketId, date], runner);
   const starts = rows.filter((r) => r.kind === 'start');
   const trip = starts.reduce((m, r) => Math.max(m, Number(r.trip_no)), 0);
   const startedAt = (starts.find((r) => Number(r.trip_no) === trip) || {}).created_at || null;
   const endedAt = (rows.find((r) => r.kind === 'end' && Number(r.trip_no) === trip) || {}).created_at || null;
+  const startStationId = (starts.find((r) => Number(r.trip_no) === trip) || {}).station_id || null;
   let next;
   if (trip === 0) next = 'start';
   else if (!endedAt) next = 'end';
   else next = trip < MAX_TRIPS_PER_DAY ? 'start' : null;
   // while the next step is a new start, the trip shown is the one that just finished
-  return { date, trip, maxTrips: MAX_TRIPS_PER_DAY, tripsDone: rows.filter((r) => r.kind === 'end').length, startedAt, endedAt, next };
+  return { date, trip, maxTrips: MAX_TRIPS_PER_DAY, tripsDone: rows.filter((r) => r.kind === 'end').length, startedAt, endedAt, next, startStationId };
+}
+
+/**
+ * Is the inspector's own station a sensible place to record the next step for this ticket? A journey starts and ends
+ * at the two stations of the ticket (either direction, so return trips work) and the end is the other one than the start.
+ * Returns an explanation when it is not, otherwise null. Staff with no station assigned are not checked.
+ */
+async function stationProblem(t, staff, state, kind) {
+  if (!staff.station_id || !kind) return null;
+  const route = `${t.from_name} to ${t.to_name}`;
+  const here = (await db.one('SELECT name FROM stations WHERE id = ?', [staff.station_id])) || { name: 'this station' };
+  if (staff.station_id !== t.from_station_id && staff.station_id !== t.to_station_id) {
+    return `This ticket is for ${route}. A journey cannot ${kind === 'start' ? 'start' : 'end'} at ${here.name}`;
+  }
+  if (kind === 'end' && state.startStationId && staff.station_id === state.startStationId) {
+    return `The journey started at ${here.name}. It must end at the other end of ${route}`;
+  }
+  return null;
 }
 
 const checkInSchema = z.object({ ticketId: z.string().min(10).max(64), kind: z.enum(['start', 'end']) });
@@ -164,8 +183,10 @@ async function checkIn(staff, body) {
   const d = checkInSchema.parse(body || {});
   const today = todayLK();
   const t = await db.one(
-    `SELECT t.id, t.status, t.valid_from, t.valid_to, u.deleted_at AS user_deleted
-       FROM season_tickets t JOIN users u ON u.id = t.user_id WHERE t.id = ?`, [d.ticketId]);
+    `SELECT t.id, t.status, t.valid_from, t.valid_to, t.from_station_id, t.to_station_id, fs.name AS from_name, ts.name AS to_name,
+            u.deleted_at AS user_deleted
+       FROM season_tickets t JOIN users u ON u.id = t.user_id
+       JOIN stations fs ON fs.id = t.from_station_id JOIN stations ts ON ts.id = t.to_station_id WHERE t.id = ?`, [d.ticketId]);
   if (!t) throw notFound('Ticket not found');
   if (t.status !== 'active' || t.user_deleted || t.valid_to < today || t.valid_from > today) {
     throw conflict('This ticket is not valid today', 'ticket_not_valid');
@@ -176,16 +197,25 @@ async function checkIn(staff, body) {
       : state.next === 'start' ? 'Record the start of the journey first' : 'The start of this journey is already recorded. Record the end';
     throw conflict(why, 'wrong_journey_step');
   }
+  const problem = await stationProblem(t, staff, state, d.kind);
+  if (problem) throw conflict(problem, 'wrong_station');
   try {
     const tripNo = d.kind === 'start' ? state.trip + 1 : state.trip;
-    await db.execute('INSERT INTO ticket_journeys (id, ticket_id, journey_date, trip_no, kind, inspector_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [newId(), t.id, today, tripNo, d.kind, staff.id, nowSql()]);
+    await db.execute('INSERT INTO ticket_journeys (id, ticket_id, journey_date, trip_no, kind, station_id, inspector_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [newId(), t.id, today, tripNo, d.kind, staff.station_id || null, staff.id, nowSql()]);
   } catch (err) {
     // two inspectors pressed at the same moment: the unique key lets only one win
     if (/unique|duplicate/i.test(String(err.message))) throw conflict('That step was just recorded by someone else', 'wrong_journey_step');
     throw err;
   }
-  return { ticketId: t.id, journey: await journeyState(t.id, today) };
+  return { ticketId: t.id, journey: await journeyForStaff(t, staff, today) };
+}
+
+/** The journey state plus, when this inspector's station does not fit the next step, why (stationProblem). */
+async function journeyForStaff(t, staff, today) {
+  const state = await journeyState(t.id, today);
+  const stationNote = await stationProblem(t, staff, state, state.next);
+  return { ...state, stationNote };
 }
 
 /** Inspector scan: signature + dates + live status (revoked tickets, deleted accounts). */
@@ -219,7 +249,7 @@ async function scanTicket(staff, body) {
   return {
     result,
     ticketId: t.id,
-    ...(result === 'valid' ? { journey: await journeyState(t.id, today) } : {}),
+    ...(result === 'valid' ? { journey: await journeyForStaff(t, staff, today) } : {}),
     holder: { name: t.holder_name, photoUrl: `/api/staff/users/${t.user_id}/docs/photo` },
     fromStation: t.from_name,
     toStation: t.to_name,

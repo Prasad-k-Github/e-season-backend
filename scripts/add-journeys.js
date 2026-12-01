@@ -15,6 +15,7 @@ const config = require('../src/config');
   journey_date  DATE        NOT NULL,
   trip_no       TINYINT     NOT NULL DEFAULT 1,
   kind          ENUM('start','end') NOT NULL,
+  station_id    CHAR(36)    NULL,               -- the inspector's station when it was recorded
   inspector_id  CHAR(36)    NULL,
   created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -30,6 +31,8 @@ const config = require('../src/config');
       // the old key must go second: the foreign key on ticket_id leans on one of the two
       await conn.query('ALTER TABLE ticket_journeys DROP INDEX uq_journey');
     }
+    const [st] = await conn.query("SHOW COLUMNS FROM ticket_journeys LIKE 'station_id'");
+    if (st.length === 0) await conn.query('ALTER TABLE ticket_journeys ADD COLUMN station_id CHAR(36) NULL AFTER kind');
     console.log('ticket_journeys table is ready.');
   } finally {
     await conn.end();

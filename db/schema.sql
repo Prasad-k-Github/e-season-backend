@@ -277,6 +277,7 @@ CREATE TABLE ticket_journeys (
   journey_date  DATE        NOT NULL,
   trip_no       TINYINT     NOT NULL DEFAULT 1,
   kind          ENUM('start','end') NOT NULL,
+  station_id    CHAR(36)    NULL,               -- the inspector's station when it was recorded
   inspector_id  CHAR(36)    NULL,
   created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
